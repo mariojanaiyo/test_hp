@@ -3256,5 +3256,89 @@ S.push({
   }
 });
 
-window.SCENES=[S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+S.push({
+  id:'lignin',pin:{t:12,text:'菌がかじった！'},hook:['炭素が埋まらなくなる','のは、菌のせい？'],tag:'菌と石炭紀',dur:24,
+  title:'木を分解する菌の登場と、石炭づくりの終わりは重なった？',
+  beats:[
+    {t:0,text:'石炭紀。倒れた木は、<b>腐らず</b>積もっていった'},
+    {t:5,text:'木が硬いのは<b>リグニン</b>のせい'},
+    {t:10,text:'リグニンを分解できるのは、<b>白色腐朽菌</b>'},
+    {t:15,text:'菌の遺伝子を比べると、分解の力は<b>先祖で広がった</b>'},
+    {t:20,text:'石炭紀の終わり、<b>埋まる炭素が急減</b>。重なる？'}
+  ],
+  more:'2012年、Floudas らは31種の菌のゲノム(うち12種は今回新たに解読)を比べました。木のリグニンを大きく分解できる生きものは、ハラタケ綱の白色腐朽菌だけです。リグニンを分解する酵素(ペルオキシダーゼ)は、ハラタケ綱の祖先につながる系統で増え、その祖先は白色腐朽菌だったと再構成されました。のちに褐色腐朽菌や菌根菌の系統では、この酵素が減っています。分子時計の分析から、リグニン分解の起源は、石炭紀の終わりごろの有機炭素の埋まる速さの急な低下と重なっていたかもしれない、と抄録は述べています。',
+  caveat:'これは模式図です。丸太の数、菌の広がり方は絵で、実測ではありません。確認したのは論文の抄録(OSTI と USDA の記録ページ)で、本文は未確認です。抄録は「重なっていたかもしれない」という時期の一致で、菌が石炭の終わりの原因だとは言っていません。年代の数字は抄録になかったため、動画には出していません。石炭紀に石炭が多くできた理由は、この説のほかにも議論があります。',
+  source:{short:'Floudas et al. 2012, Science',cite:'Floudas, D., Binder, M., Riley, R., Barry, K., Blanchette, R. A., Henrissat, B., Martinez, A. T., Otillar, R., Spatafora, J. W., Yadav, J. S., et al., Grigoriev, I. V., & Hibbett, D. S. (2012). The Paleozoic origin of enzymatic lignin decomposition reconstructed from 31 fungal genomes. Science, 336, 1715-1719.',query:'The Paleozoic origin of enzymatic lignin decomposition reconstructed from 31 fungal genomes'},
+  init(W,H){const r=rng(4242);
+    const logs=Array.from({length:30},(_,i)=>({layer:Math.floor(i/6),k:i%6,x:40+r()*280,a:(r()-.5)*0.5,l:34+r()*22,o:i*0.28,e:11+r()*3.5,p:r()*6}));
+    const co=Array.from({length:46},()=>({x:30+r()*300,o:r()*5,sp:10+r()*8,p:r()*6}));
+    const hy=Array.from({length:22},()=>({x:r()*W,y:r(),a:r()*TAU,l:16+r()*26,o:r()}));
+    return{logs,co,hy,st:mkStars(30,W,H*.2,3)}},
+  draw(c,t,W,H,s){
+    const top=H*0.08,bot=H*0.52,h=bot-top;
+    c.fillStyle='#000';c.fillRect(0,0,W,H);
+    vgrad(c,0,top,W,h*0.34,[[0,'#17302a'],[1,'#26402f']]);
+    // 空に立つ木(石炭紀の森)
+    const fall=sm(t,0.4,4);
+    for(let i=0;i<7;i++){
+      const x=30+i*50,hh=h*0.3*(1-0.12*(i%3));
+      c.strokeStyle='#5a4326';c.lineWidth=5;c.beginPath();c.moveTo(x,top+h*0.34);c.lineTo(x,top+h*0.34-hh);c.stroke();
+      c.fillStyle='#2f6a3c';c.beginPath();c.ellipse(x,top+h*0.34-hh,13,7,0,0,TAU);c.fill();
+    }
+    // 地面
+    const gy=top+h*0.34;
+    vgrad(c,0,gy,W,top+h-gy,[[0,'#2b1f14'],[1,'#120d08']]);
+    // 丸太(ふえて積もる)。菌が来ると消える
+    const eat=sm(t,11,19);
+    c.lineCap='round';
+    s.logs.forEach(g=>{
+      const grow=sm(t,g.o,g.o+0.9);if(grow<=0)return;
+      const y=gy+h*0.62-g.layer*h*0.1-(g.k%2)*3;
+      const vis=1-clamp(eat*1.5-g.layer*0.12-(g.k*0.04),0,1);
+      if(vis<=0.02)return;
+      c.globalAlpha=grow*vis;
+      c.strokeStyle='#6b4a2a';c.lineWidth=g.e;c.beginPath();c.moveTo(g.x-g.l/2,y+g.a*20);c.lineTo(g.x+g.l/2,y-g.a*20);c.stroke();
+      c.strokeStyle='#8a6a40';c.lineWidth=g.e*0.35;c.beginPath();c.moveTo(g.x-g.l/2+2,y+g.a*20-2);c.lineTo(g.x+g.l/2-2,y-g.a*20-2);c.stroke();
+      c.globalAlpha=1;
+    });
+    // リグニンのラベル
+    const lg=sm(t,5,6.2)*(1-sm(t,9.5,10.5));
+    if(lg>0){
+      txt(c,'硬い成分: リグニン',W*0.5,gy+h*0.16,12.5,'rgba(255,225,160,'+lg+')','center',700);
+    }
+    // 菌糸(白く光る)
+    const hy=sm(t,10,14);
+    if(hy>0){
+      c.globalCompositeOperation='lighter';
+      s.hy.forEach((m,i)=>{
+        const L=m.l*hy,x0=m.x,y0=gy+h*0.3+m.y*h*0.32;
+        c.strokeStyle='rgba(235,245,255,'+0.55*hy*(1-0.5*sm(t,19,23))+')';c.lineWidth=1.1;
+        c.beginPath();c.moveTo(x0,y0);c.quadraticCurveTo(x0+Math.cos(m.a)*L*0.5+Math.sin(t*1.4+i)*3,y0+Math.sin(m.a)*L*0.5,x0+Math.cos(m.a)*L,y0+Math.sin(m.a)*L);c.stroke();
+        glow(c,x0+Math.cos(m.a)*L,y0+Math.sin(m.a)*L,7,'200,235,255',0.5*hy);
+      });
+      // 空にのぼる炭素(CO2)
+      s.co.forEach(p=>{
+        const u=(t-11.5-p.o)/6;if(u<0||u>1)return;
+        const x=p.x+Math.sin(t*1.5+p.p)*5,y=gy+h*0.55-u*h*0.55;
+        glow(c,x,y,6,'255,200,140',0.7*Math.sin(u*Math.PI));
+      });
+      c.globalCompositeOperation='source-over';
+    }
+    const fb=sm(t,11,12.5)*(1-sm(t,16,17));
+    if(fb>0)txt(c,'白色腐朽菌が、木をかじる',W*0.5,gy+h*0.16,12.5,'rgba(225,240,255,'+fb+')','center',700);
+    // 埋まる炭素の量(模式グラフ: 数字なし)
+    const gx=W-92,gyy=top+h*0.03;
+    c.fillStyle='rgba(0,0,0,.45)';c.beginPath();c.roundRect(gx-6,gyy-2,88,46,8);c.fill();
+    txt(c,'炭素が埋まる量',gx+38,gyy+8,9,'rgba(225,238,250,.85)','center',700);
+    c.strokeStyle='rgba(255,215,140,.95)';c.lineWidth=2;c.beginPath();
+    const n=44,prog=sm(t,1,22);
+    for(let i=0;i<=n*prog;i++){const u=i/n,x=gx+u*76,v=u<0.55?0.75:mix(0.75,0.08,sm(u,0.55,0.8));const y=gyy+40-v*24;i?c.lineTo(x,y):c.moveTo(x,y)}
+    c.stroke();
+    const f5=sm(t,19.5,21);
+    if(f5>0)txt(c,'時期が重なった？',W*0.5,top+h*0.97,12,'rgba(255,230,170,'+f5+')','center',700);
+    txt(c,'模式図',W-12,top+h+12,10,'rgba(225,238,250,.8)','right');
+  }
+});
+
+window.SCENES=[S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
