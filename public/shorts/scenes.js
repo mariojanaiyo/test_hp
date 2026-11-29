@@ -2685,6 +2685,102 @@ S.push({
   }
 });
 
+S.push({
+  id:'finch',pin:{t:12,text:'家系の中だけで！'},hook:['迷いこんだ1羽から、','新しい種は生まれる？'],tag:'進化',dur:24,
+  title:'ガラパゴスの小島で、雑種の家系が3世代で独立した',
+  beats:[
+    {t:0,text:'1981年、ガラパゴスの小島に<b>よそ者</b>のフィンチが1羽来た'},
+    {t:5,text:'100km以上はなれた島の、<b>別の種</b>のオスだった'},
+    {t:8.5,text:'島の<b>ガラパゴスフィンチ</b>のメスと子をつくった'},
+    {t:12,text:'2代目からは、<b>その家系どうし</b>でしか子をつくらない'},
+    {t:16,text:'6世代・31年で最大<b>36羽</b>。くちばしも歌も独特'},
+    {t:20,text:'新しい種が、<b>3世代</b>で？'}
+  ],
+  more:'1981年、ガラパゴス諸島の小島ダフネ・メジャーに、100km以上はなれたエスパニョーラ島から別の種(オオサボテンフィンチ)のオスが1羽やってきて、島のガラパゴスフィンチのメスと子をつくりました。2代目からは、この家系は家系の中だけで子をつくるようになり、強い近親交配にもかかわらず数を増やしました。研究者は31年・6世代を追い、ふつう数百世代かかる「繁殖の壁」が3世代でできたと報告しています。',
+  caveat:'これは模式図です。家系図の羽数・つながりは簡略化しています(論文では、最大で2010年に8つがい36羽)。例外として、1代目の1羽がもう一度ガラパゴスフィンチのメスとつがいになっています。著者はこれを「雑種から生まれた新しい種」の直接の記録としていますが、正式に新種として名前が付いたわけではなく、羽数は少なく、将来ほかの種と混ざって消える可能性もあります。「種」と呼ぶかには慎重な見方もあります。',
+  source:{short:'Lamichhaney et al. 2018, Science',cite:'Lamichhaney, S., Han, F., Webster, M.T., Andersson, L., Grant, B.R. & Grant, P.R. (2018). Rapid hybrid speciation in Darwin\'s finches. Science, 359(6372), 224-228. doi:10.1126/science.aao4593',query:'Rapid hybrid speciation in Darwin\'s finches'},
+  init(W,H){const r=rng(224);
+    // 家系図: 世代ごとのノード。p=親ペア[a,b](前世代の添字。'F'はガラパゴスフィンチのメス)
+    const sizes=[1,3,4,4,5,7,8],gens=[];
+    gens.push([{x:0,p:null}]);
+    for(let g=1;g<sizes.length;g++){const prev=gens[g-1],arr=[];
+      for(let i=0;i<sizes[g];i++){let p;
+        if(g===1)p=[0,'F'];
+        else if(g===2)p=i<2?[0,'F']:[1,2];
+        else if(g>=4){p=g===4?[1,2]:[Math.floor(r()*prev.length),Math.floor(r()*prev.length)]}
+        else p=[Math.floor(r()*prev.length),Math.floor(r()*prev.length)];
+        arr.push({x:0,p,j:r()})}
+      gens.push(arr)}
+    const fortis=Array.from({length:34},()=>({x:r(),y:r(),f:0.5+r(),p:r()*6}));
+    return{gens,fortis}},
+  draw(c,t,W,H,s){
+    const top=H*0.12,mid=W/2,bot=H*0.56;
+    c.fillStyle='#06101a';c.fillRect(0,0,W,H);
+    // ── 海と島(上) ──
+    const my=top+10,mh=H*0.12;
+    vgrad(c,0,my,W,mh,[[0,'rgba(20,60,95,0.55)'],[1,'rgba(10,30,55,0.15)']]);
+    const isl=(x,y,rx,ry,col)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);c.fill()};
+    const ex=46,ey=my+mh*0.7,dx=W-70,dy=my+mh*0.42;
+    isl(ex,ey,30,11,'rgba(150,135,95,0.7)');isl(dx,dy,13,6,'rgba(170,150,100,0.85)');
+    txt(c,'エスパニョーラ島',ex,ey+18,10,'rgba(220,225,235,0.8)','center');
+    txt(c,'ダフネ・メジャー島',dx,dy+16,10,'rgba(220,225,235,0.8)','center');
+    const fu=sm(t,0.6,5.5);
+    // 飛んだ道
+    c.setLineDash([3,4]);c.strokeStyle='rgba(255,200,120,'+(0.5*Math.min(1,fu*3))+')';c.lineWidth=1;
+    c.beginPath();for(let k=0;k<=20;k++){const q=k/20*fu,x=mix(ex,dx,q),y=mix(ey,dy,q)-Math.sin(q*Math.PI)*mh*0.45;k?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();c.setLineDash([]);
+    {const x=mix(ex,dx,fu),y=mix(ey,dy,fu)-Math.sin(fu*Math.PI)*mh*0.45,fl=Math.sin(t*14)*3*(fu<1?1:0.2);
+      c.globalCompositeOperation='lighter';glow(c,x,y,12,'255,170,80',0.9);c.globalCompositeOperation='source-over';
+      c.strokeStyle='#ffd08a';c.lineWidth=1.6;c.beginPath();c.moveTo(x-6,y-fl);c.lineTo(x,y);c.lineTo(x+6,y-fl);c.stroke()}
+    if(t>2.5){const q=sm(t,2.5,3.3)*(1-sm(t,7,8));if(q>0)txt(c,'100km以上',mid-10,my+8,11,'rgba(255,215,160,'+q+')','center')}
+    // 年
+    const yr=Math.round(mix(1981,2012,sm(t,7.5,19)));
+    txt(c,yr+'年',W-14,top-6,12,'rgba(230,235,245,0.9)','right');
+    // ── 家系図(下) ──
+    const gy0=my+mh+30,rowH=(bot-gy0-12)/6;
+    const tg=g=>7.5+g*1.7; // 世代gが現れる時刻
+    // まわりのガラパゴスフィンチ(青)
+    s.fortis.forEach(b=>{const x=10+b.x*(W-20)+Math.sin(t*b.f+b.p)*4,y=gy0-8+b.y*(bot-gy0)+Math.cos(t*b.f*0.8+b.p)*3;
+      if(Math.abs(x-mid)<92)return;
+      c.fillStyle='rgba(110,170,255,'+0.55*sm(t,6.5,8)+')';c.beginPath();c.arc(x,y,2.2,0,TAU);c.fill()});
+    const pos=(g,i)=>{const n=s.gens[g].length,sp=Math.min(22,150/n);return[mid+(i-(n-1)/2)*sp,gy0+g*rowH]};
+    const fPos=g=>[mid+(g===0?34:-62),gy0+g*rowH];
+    const colOf=g=>{const w=g===0?1:Math.min(1,0.55+g*0.08);return[Math.round(mix(110,255,w)),Math.round(mix(170,175,w)),Math.round(mix(255,85,w))]};
+    for(let g=0;g<s.gens.length;g++){const a=sm(t,tg(g),tg(g)+0.8);if(a<=0)continue;
+      // 親から子への線
+      s.gens[g].forEach((nd,i)=>{if(!nd.p)return;
+        const pa=pos(g-1,nd.p[0]),pb=nd.p[1]==='F'?fPos(g-1):pos(g-1,nd.p[1]),pm=[(pa[0]+pb[0])/2,(pa[1]+pb[1])/2],q=pos(g,i);
+        c.strokeStyle=nd.p[1]==='F'?'rgba(150,180,255,'+0.45*a+')':'rgba(255,200,120,'+0.45*a+')';c.lineWidth=1;
+        c.beginPath();c.moveTo(pm[0],pm[1]);c.lineTo(mix(pm[0],q[0],a),mix(pm[1],q[1],a));c.stroke()});
+      // ガラパゴスフィンチのメス(外から入った相手)
+      if(g<=1){const f=fPos(g),a0=pos(g,0);
+        c.strokeStyle='rgba(150,180,255,'+0.6*a+')';c.beginPath();c.moveTo(a0[0],a0[1]);c.lineTo(f[0],f[1]);c.stroke();
+        c.fillStyle='rgba(110,170,255,'+a+')';c.beginPath();c.arc(f[0],f[1],4,0,TAU);c.fill()}
+      const cl=colOf(g);
+      s.gens[g].forEach((nd,i)=>{const q=pos(g,i);
+        c.globalCompositeOperation='lighter';glow(c,q[0],q[1],9,cl.join(','),0.5*a);c.globalCompositeOperation='source-over';
+        c.fillStyle='rgba('+cl.join(',')+','+a+')';c.beginPath();c.arc(q[0],q[1],g===0?5:3.6,0,TAU);c.fill()});
+      txt(c,g+'',mid-96,gy0+g*rowH,9.5,'rgba(200,210,225,'+0.7*a+')','center')}
+    if(t>tg(0))txt(c,'世代',mid-96,gy0-17,9.5,'rgba(200,210,225,'+0.7*sm(t,tg(0),tg(0)+1)+')','center');
+    // ピン: 家系のまわりに見えない壁
+    const wl=sm(t,11.6,13);
+    if(wl>0){const y0=gy0+rowH*1.5,y1=bot-4,rx=86,ry=(y1-y0)/2+8,cyw=(y0+y1)/2;
+      c.setLineDash([5,4]);c.lineDashOffset=-t*8;c.strokeStyle='rgba(255,215,140,'+0.85*wl+')';c.lineWidth=1.6;
+      c.beginPath();c.ellipse(mid,cyw,rx,ry*mix(0.6,1,wl),0,0,TAU);c.stroke();c.setLineDash([]);
+      txt(c,'繁殖の壁',mid+rx-6,y0-4,10.5,'rgba(255,220,160,'+wl+')','left')}
+    if(t>=16){const q=sm(t,16,17);
+      txt(c,'最大 36羽',14,bot-6,11.5,'rgba(255,220,160,'+q+')','left')}
+    const cp=(a,b,s1)=>{const q=sm(t,a,a+0.8)*(1-sm(t,b-0.8,b));if(q>0)txt(c,s1,W/2,bot+60,12,'rgba(240,248,255,'+q+')','center')};
+    cp(0,5,'1981年、よそ者の1羽が海をこえる');
+    cp(5,8.5,'別の種のオス(オオサボテンフィンチ)');
+    cp(8.5,12,'島のガラパゴスフィンチ(青)と子をつくる');
+    cp(12,16,'2代目から、家系の中だけでつがう');
+    cp(16,20,'近親交配でも、数を増やした');
+    if(t>=20){const b=sm(t,20,21.5);
+      txt(c,'ふつうは数百世代。それが3世代で？',W/2,bot+60,12,'rgba(255,235,190,'+b+')','center');
+      txt(c,'家系図は簡略化した模式',W/2,bot+76,10.5,'rgba(200,210,220,'+b+')','center')}
+  }
+});
 
-window.SCENES=[S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+
+window.SCENES=[S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();

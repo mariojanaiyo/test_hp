@@ -28,6 +28,7 @@
 | janzen | 同じ種の近くや密集した所では、種と芽の生存が低い傾向(過去40年あまりの実験のメタ解析)。原因が天敵と決めたわけではない | Comita et al. 2014, J Ecol 102(4):845-856 | 主張確認済み (2026-11-18、抄録まで) |
 | shark | 大型のサメの減少(35年)のあと、獲物14種中12種が増え、エイを通じてホタテ漁が終わったと報告された。2016年の再検討は時期が合わないと反論 | Myers et al. 2007, Science 315:1846 / Grubbs et al. 2016, Sci Rep 6:20970 | 主張確認済み=抄録まで (2026-11-19) |
 | taxi | ロンドンのタクシー運転手(16人)は、運転しない男性(50人)より海馬の後ろ側が大きく前側が小さい。運転歴の長さと相関(右の海馬)。全体の大きさは同じ | Maguire et al. 2000, PNAS 97(8):4398-4403 / Woollett & Maguire 2011, Curr Biol 21:2109 | 主張確認済み (2026-11-27、PMC本文まで。2011年は抄録まで) |
+| finch | 1981年、ダフネ・メジャー島に来た別種(G. conirostris)のオスが島のガラパゴスフィンチ(G. fortis)と交雑。2代目から家系内でだけ繁殖し、6世代・31年で最大36羽。繁殖の隔離が3世代でできたと著者は報告 | Lamichhaney et al. 2018, Science 359(6372):224-228 | 主張確認済み (2026-11-29、抄録=Europe PMC、本文=Science in the Classroom の転載まで) |
 
 ## 確認メモ
 
@@ -96,3 +97,5 @@
 
 - **taxi** (2026-11-27): 書誌(Maguire, Gadian, Johnsrude, Good, Ashburner, Frackowiak, Frith / PNAS 97(8):4398-4403 / DOI 10.1073/pnas.070039597 / PMID 10716738 / PMC18253 / 2000-04)と抄録を Europe PMC で、本文を PMC(https://pmc.ncbi.nlm.nih.gov/articles/PMC18253/)で照合。運転手は右利き男性16人(平均44歳、運転歴1.5〜42年、平均14.3年)、対照は運転しない右利き男性50人(体積測定は年齢をそろえた16人)。The Knowledge の習得は平均約2年。運転手は海馬の後ろ側が大きく、前側は対照が大きい。海馬全体の体積に差はなく、配分の違い。運転歴と相関したのは右海馬の後ろ側(正)と前側(負)のみ(42年の1人は外れ値として除外、次点は28年)。動画の「運転歴 28年」まではこの範囲の模式。反論・更新: 因果の向き(元から形が違う人が運転手になる)は論文自身が論じ、Woollett & Maguire 2011(Curr Biol 21(24):2109-2114, DOI 10.1016/j.cub.2011.11.018)の4年追跡で、試験に受かった人だけ海馬後部の灰白質が増えたと抄録で確認。2011年の本文は未確認。
   Artifact: https://claude.ai/artifact/7QaWhQyf3Ek7LMQBeXKhZU 録画: shorts_video/taxi.webm YouTube: 未投稿(2026-11-27、toriaezu_test にログインしたブラウザが無かった。Browser 1〜3 は YouTube からログアウト状態(アカウント選択画面)、4=UChixX3… は別チャンネル)
+
+- **finch** (2026-11-29): 書誌(Lamichhaney, Han, Webster, Andersson, Grant BR, Grant PR / Science 359(6372):224-228 / DOI 10.1126/science.aao4593 / PMID 29170277 / 2018-01)と抄録を Europe PMC API で確認。本文は Science in the Classroom(https://www.scienceintheclassroom.org/node/2041)の転載で確認: 1981年に未成熟のオスが到着、6世代・31年追跡、1代目の1羽が再び G. fortis のメスとつがった以外は家系内で繁殖、4〜6代目は3代目のきょうだい1組から、最大は2010年の8つがい36羽、歌は独特。science.org と PubMed は自動取得を拒否され、Princeton の発表文も 403 で未確認。反論・更新: 被引用259件。Grant & Grant 2018 PNAS 115:E10879(抄録)は、親の形態と歌の刷り込みが交雑の壁になり、交雑から新しい種ができうると述べ、支持側。批判論文は見つけられず未確認。正式な新種の記載はなく、「種」と呼ぶかは慎重な見方がありうると caveat に記載。
