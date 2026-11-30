@@ -3340,5 +3340,98 @@ S.push({
   }
 });
 
-window.SCENES=[S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+S.push({
+  id:'seabird',pin:{t:12,text:'ふんが海へ！'},hook:['島のネズミが、','サンゴ礁を変える？'],tag:'海鳥と礁',dur:24,
+  title:'ネズミのいない島のそばの礁は、魚が多かった',
+  beats:[
+    {t:0,text:'同じ環礁の島。<b>ネズミのいない島</b>と、いる島'},
+    {t:5,text:'海鳥の密度は、いない島で<b>約760倍</b>'},
+    {t:10,text:'鳥のふんの窒素が、<b>海にしみ出す</b>'},
+    {t:15,text:'そばの礁は、魚の量が<b>約48%多い</b>'},
+    {t:20,text:'海鳥が礁を育てる？ <b>自然の実験</b>'}
+  ],
+  more:'2018年、Graham らはインド洋のチャゴス諸島で、ネズミが入った島(6島)と、ネズミのいない島(6島)を比べました。ネズミは海鳥のひなや卵を食べるため、いない島では海鳥の密度が約760倍、鳥のふんなどに由来する窒素の流入が約251倍と見積もられました。いない島のそばの礁では、魚の総量が約48%多く、藻を食べる回数や、サンゴをけずる働きも大きい結果でした。著者は、島のネズミの駆除を優先すべきだと述べています。',
+  caveat:'これは模式図です。鳥や魚の数、窒素の粒の動きは絵で、実測ではありません。確認したのは論文の抄録と本文(著者機関が公開するPDFの大半)で、補足資料と図の数値は未確認です。島は自然に分かれた12島の比較で、ネズミ以外の違いが混ざる可能性があります。窒素の流入は著者の見積もりで、窒素同位体の差は、土・低木・大型藻類では明確ですが、海綿・ターフ藻・スズメダイでは区間が0をまたぎます。サンゴの被度に差はありませんでした。',
+  source:{short:'Graham et al. 2018, Nature',cite:'Graham, N. A. J., Wilson, S. K., Carr, P., Hoey, A. S., Jennings, S., … MacNeil, M. A. (2018). Seabirds enhance coral reef productivity and functioning in the absence of invasive rats. Nature, 559(7713), 250–253. https://doi.org/10.1038/s41586-018-0202-3',query:'Seabirds enhance coral reef productivity and functioning in the absence of invasive rats'},
+  init(W,H){const r=rng(5151);
+    const birds=Array.from({length:26},()=>({x:r()*170,y:r(),sp:6+r()*8,p:r()*6,o:r()*4}));
+    const pts=Array.from({length:40},()=>({x:20+r()*140,o:r()*5,p:r()*6}));
+    const fl=Array.from({length:12},()=>({x:r(),y:r(),sp:5+r()*5,p:r()*6,sz:.8+r()*.4}));
+    const fr=Array.from({length:6},()=>({x:r(),y:r(),sp:5+r()*5,p:r()*6,sz:.7+r()*.3}));
+    return{birds,pts,fl,fr,st:mkStars(0,W,H,1)}},
+  draw(c,t,W,H,s){
+    const top=H*0.08,bot=H*0.56,h=bot-top,hw=W/2;
+    c.fillStyle='#000';c.fillRect(0,0,W,H);
+    vgrad(c,0,top,W,h*0.34,[[0,'#16304a'],[1,'#2a5470']]);
+    const sy=top+h*0.34; // 海面
+    vgrad(c,0,sy,W,bot-sy,[[0,'#0f4a63'],[1,'#07202e']]);
+    // 島(左: ネズミなし / 右: あり)
+    const isl=sm(t,0.2,2);
+    [0,1].forEach(k=>{
+      const cx=k*hw+hw/2;
+      c.fillStyle='#d9c58f';c.beginPath();c.ellipse(cx,sy,58*isl,10,0,Math.PI,TAU);c.fill();
+      c.fillStyle='#3f7a45';c.beginPath();c.ellipse(cx,sy-9*isl,32*isl,12*isl,0,Math.PI,TAU);c.fill();
+    });
+    // 仕切り
+    c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=1;c.beginPath();c.moveTo(hw,top);c.lineTo(hw,bot);c.stroke();
+    // ラベル
+    const lb=sm(t,0.6,1.8);
+    txt(c,'ネズミ なし',hw/2,sy+14,12,'rgba(210,255,220,'+lb+')','center',700);
+    txt(c,'ネズミ あり',hw+hw/2,sy+14,12,'rgba(255,215,200,'+lb+')','center',700);
+    // ネズミ(右の島)
+    if(lb>0){c.fillStyle='rgba(190,170,150,'+lb+')';c.beginPath();c.ellipse(hw+hw/2+8,sy-14,6,3.2,0,0,TAU);c.fill();c.beginPath();c.arc(hw+hw/2+13,sy-15,2.6,0,TAU);c.fill();
+      c.strokeStyle='rgba(190,170,150,'+lb+')';c.lineWidth=1;c.beginPath();c.moveTo(hw+hw/2+2,sy-14);c.quadraticCurveTo(hw+hw/2-4,sy-18,hw+hw/2-8,sy-12);c.stroke()}
+    // 海鳥: 左に多数、右はごく少数
+    const bd=sm(t,4,6);
+    if(bd>0){
+      s.birds.forEach((b,i)=>{
+        const right=i<2; if(i>=2&&i>=26)return;
+        const nShow=sm(t,4+b.o*0.25,5.5+b.o*0.25);
+        const bx0=(b.x+t*b.sp)%170;
+        const x=bx0+(right?hw:0)+4,y=top+h*0.12+b.y*h*0.15+Math.sin(t*2+b.p)*3;
+        const wing=Math.sin(t*9+b.p)*3;
+        c.strokeStyle='rgba(255,255,255,'+0.95*nShow+')';c.lineWidth=1.4;
+        c.beginPath();c.moveTo(x-5,y+wing);c.quadraticCurveTo(x,y-3,x+5,y+wing);c.stroke();
+      });
+      txt(c,'海鳥 多い',hw/2,top+h*0.3,10.5,'rgba(255,255,255,'+bd*0.9+')','center',700);
+      txt(c,'ほぼいない',hw+hw/2,top+h*0.3,10.5,'rgba(255,255,255,'+bd*0.8+')','center',700);
+    }
+    // ふん(窒素)が海へ: 左の島のまわりだけ緑に光る
+    const fn=sm(t,10,13);
+    if(fn>0){
+      c.globalCompositeOperation='lighter';
+      glow(c,hw/2,sy+22,70*fn,'120,255,150',0.28*fn);
+      s.pts.forEach(p=>{
+        const u=((t-10-p.o*0.4)/4);if(u<0)return;const v=u%1;
+        const x=p.x+Math.sin(t*1.3+p.p)*4,y=sy-12+v*(bot-sy)*0.6;
+        glow(c,x,y,5,'150,255,170',0.8*Math.sin(v*Math.PI));
+      });
+      glow(c,hw+hw/2,sy+22,22*fn,'120,255,150',0.05*fn);
+      c.globalCompositeOperation='source-over';
+    }
+    // 礁と魚
+    const reefY=bot-h*0.1;
+    [0,1].forEach(k=>{
+      c.fillStyle=k?'#4a4a42':'#5a6b4a';
+      for(let i=0;i<9;i++){const x=k*hw+12+i*18;c.beginPath();c.ellipse(x,reefY+4,11,6+((i*7)%4),0,Math.PI,TAU);c.fill()}
+    });
+    const fp=sm(t,14,17);
+    if(fp>0){
+      s.fl.forEach((f,i)=>{
+        const x=6+((f.x*160+t*f.sp)%160)+0,y=sy+16+f.y*(reefY-sy-24);
+        fish(c,x,y,f.sz*1.05,1,'rgba(255,200,110,'+fp+')');
+      });
+      s.fr.forEach(f=>{
+        const x=hw+6+((f.x*160+t*f.sp)%160),y=sy+16+f.y*(reefY-sy-24);
+        fish(c,x,y,f.sz*0.9,1,'rgba(220,170,120,'+fp*0.85+')');
+      });
+      txt(c,'魚の量 約48%多い',hw/2,bot+h*0.07,11,'rgba(255,225,160,'+fp+')','center',700);
+    }
+    const f5=sm(t,19.5,21);
+    if(f5>0)txt(c,'海鳥が、礁を育てた？',W*0.5,bot+h*0.16,12.5,'rgba(255,240,180,'+f5+')','center',700);
+    txt(c,'模式図',W-12,bot+h*0.16,10,'rgba(225,238,250,.8)','right');
+  }
+});
+
+window.SCENES=[S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
