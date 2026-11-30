@@ -29,6 +29,7 @@
 | shark | 大型のサメの減少(35年)のあと、獲物14種中12種が増え、エイを通じてホタテ漁が終わったと報告された。2016年の再検討は時期が合わないと反論 | Myers et al. 2007, Science 315:1846 / Grubbs et al. 2016, Sci Rep 6:20970 | 主張確認済み=抄録まで (2026-11-19) |
 | taxi | ロンドンのタクシー運転手(16人)は、運転しない男性(50人)より海馬の後ろ側が大きく前側が小さい。運転歴の長さと相関(右の海馬)。全体の大きさは同じ | Maguire et al. 2000, PNAS 97(8):4398-4403 / Woollett & Maguire 2011, Curr Biol 21:2109 | 主張確認済み (2026-11-27、PMC本文まで。2011年は抄録まで) |
 | finch | 1981年、ダフネ・メジャー島に来た別種(G. conirostris)のオスが島のガラパゴスフィンチ(G. fortis)と交雑。2代目から家系内でだけ繁殖し、6世代・31年で最大36羽。繁殖の隔離が3世代でできたと著者は報告 | Lamichhaney et al. 2018, Science 359(6372):224-228 | 主張確認済み (2026-11-29、抄録=Europe PMC、本文=Science in the Classroom の転載まで) |
+| iron | 1995年5月、赤道太平洋(南緯3.5°・西経104°)の約72km²に鉄を3回(225kg+112kg+112kg、0・3・7日目)まくと、葉緑素は0.15〜0.20から約4µg/Lへ、最大で周囲の約27倍。珪藻が約85倍、硝酸約5µM減、海水のCO2は約90µatm低下。鉄は最後の追加から3日で元以下、17日目に葉緑素0.30µg/L | Coale et al. 1996, Nature 383:495-501 | 主張確認済み (2026-11-30、本文PDFまで) |
 
 ## 確認メモ
 
@@ -100,3 +101,5 @@
 
 - **finch** (2026-11-29): 書誌(Lamichhaney, Han, Webster, Andersson, Grant BR, Grant PR / Science 359(6372):224-228 / DOI 10.1126/science.aao4593 / PMID 29170277 / 2018-01)と抄録を Europe PMC API で確認。本文は Science in the Classroom(https://www.scienceintheclassroom.org/node/2041)の転載で確認: 1981年に未成熟のオスが到着、6世代・31年追跡、1代目の1羽が再び G. fortis のメスとつがった以外は家系内で繁殖、4〜6代目は3代目のきょうだい1組から、最大は2010年の8つがい36羽、歌は独特。science.org と PubMed は自動取得を拒否され、Princeton の発表文も 403 で未確認。反論・更新: 被引用259件。Grant & Grant 2018 PNAS 115:E10879(抄録)は、親の形態と歌の刷り込みが交雑の壁になり、交雑から新しい種ができうると述べ、支持側。批判論文は見つけられず未確認。正式な新種の記載はなく、「種」と呼ぶかは慎重な見方がありうると caveat に記載。
   Artifact: https://claude.ai/artifact/HGr1KUV1pzwH4G6nq9kzb6 録画: shorts_video/finch.webm YouTube: 未投稿(2026-11-29、toriaezu_test にログインしたブラウザが無かった。Browser 1=UChixX3… は別チャンネルで toriaezu_test の Studio は権限なし、Browser 2 は Studio に入れず youtube.com に戻された)
+
+- **iron** (2026-11-30): 書誌(Coale, Johnson, Fitzwater ほか / Nature 383(6600):495-501 / DOI 10.1038/383495a0 / 1996-10-10)を doi.org・SERC の記録で、本文を著者側の PDF(https://ftp.soest.hawaii.edu/dkarl/misc/dave/Oxford/14-Microbial%20Dynamics%20in%20Time%20and%20Space%20-%20Selected%20Case%20Studies/1996Nature383-495-501-Coale.pdf)で照合。72km²・225kg+112kg×2・0/3/7日目・初期2nM Fe、葉緑素0.15〜0.20→約4µg/L(9日目)・最大27倍・17日目0.30µg/L、珪藻85倍、硝酸約5µM減、fCO2 約90µatm減(この海はCO2の放出源で、放出が大きく減った)、鉄は最後の追加から3日で<0.02nM。炭素の深層への輸送は推定(5〜12µM C)で多くは混合による流出と著者。反論・更新: Boyd et al. 2007, Science 315:612-617(DOI 10.1126/science.1131669)の抄録で、12回の実験から鉄が生産を制限することは確かめた一方、鉄と炭素輸送の結びつきの定量は今後の課題とされる(本文は未確認)。「鉄をまけば温暖化が止まる」とは言わないよう caveat に記載。

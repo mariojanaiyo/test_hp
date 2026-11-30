@@ -2782,5 +2782,84 @@ S.push({
 });
 
 
-window.SCENES=[S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+S.push({
+  id:'iron',pin:{t:12,text:'緑が約27倍！'},hook:['海に鉄をまくと、','海は緑になる？'],tag:'地球×生物',dur:24,
+  title:'栄養があるのに緑が少ない海に、鉄をまいたら？',
+  beats:[
+    {t:0,text:'赤道の太平洋は、<b>栄養があるのに</b>緑が少ない'},
+    {t:4,text:'1995年、船が<b>鉄</b>を3回に分けてまいた'},
+    {t:8,text:'<b>珪藻</b>が増え、海が緑に染まっていく'},
+    {t:12,text:'葉緑素は最大<b>約27倍</b>、CO2も吸われた'},
+    {t:18,text:'鉄が尽きると、<b>緑は引いた</b>'}
+  ],
+  more:'赤道太平洋の東部(南緯3.5度・西経104度)は、植物プランクトンの栄養になる硝酸がたくさん残っているのに、緑(葉緑素)が少ない海です。1995年のIronEx II実験では、約72km²の海に硫酸鉄を3回(合計約450kg)まきました。葉緑素はまく前の約27倍まで増え、増えたのは主に珪藻(約85倍)。硝酸は約5µM減り、海水のCO2は約90µatm下がって、この海から大気へ出るCO2が大きく減りました。足りなかったのは鉄だった、という「鉄仮説」を強く支えた実験です。',
+  caveat:'これは模式図です。粒の数や広がり方は実際のデータではありません。緑は鉄をまいてから9日目ごろがピークで、鉄は最後の追加から3日で元の濃さ以下に戻り、17日目には葉緑素も大きく下がりました。吸われた炭素が深い海へ沈んだ量は推定で、多くは混ざって流れ出たと著者は書いています。その後12回の鉄散布実験をまとめた総説(Boyd et al. 2007, Science)も、鉄が生産を制限することは確かめた一方、炭素が深海へ運ばれる量との結びつきは今後の課題としています。鉄をまけば温暖化が止まる、という話ではありません。私が確認できたのは論文本文(PDF)と総説の抄録までです。',
+  source:{short:'Coale et al. 1996, Nature',cite:'Coale, K.H., Johnson, K.S., Fitzwater, S.E. et al. (1996). A massive phytoplankton bloom induced by an ecosystem-scale iron fertilization experiment in the equatorial Pacific Ocean. Nature, 383, 495-501. / 総説: Boyd, P.W. et al. (2007). Mesoscale iron enrichment experiments 1993-2005: synthesis and future directions. Science, 315, 612-617.',query:'A massive phytoplankton bloom induced by an ecosystem-scale iron fertilization experiment in the equatorial Pacific Ocean'},
+  init(W,H){const r=rng(1995);
+    const cells=Array.from({length:170},()=>{const a=r()*Math.PI*2,d=Math.sqrt(r());return{a,d,ph:r()*6,big:r()<0.6}});
+    const bub=Array.from({length:34},()=>({x:r(),u:r(),sp:0.5+r()*0.6}));
+    return{cells,bub}},
+  draw(c,t,W,H,s){
+    const top=H*0.12,bot=H*0.56,mid=W/2,cy=(top+bot)/2-6;
+    c.fillStyle='#030a14';c.fillRect(0,0,W,H);
+    vgrad(c,0,top,W,bot-top,[[0,'#08243e'],[1,'#051628']]);
+    // 波の筋
+    c.strokeStyle='rgba(120,180,230,0.08)';c.lineWidth=1;
+    for(let i=0;i<9;i++){const y=top+12+i*(bot-top-20)/8;c.beginPath();
+      for(let x=0;x<=W;x+=12){const yy=y+Math.sin(x*0.04+t*0.8+i)*2;x?c.lineTo(x,yy):c.moveTo(x,yy)}c.stroke()}
+    const R=78+12*sm(t,8,18);
+    // 鉄をまく(3回): t=4,6,8
+    const ironA=sm(t,4,4.6)*(1-sm(t,10.5,12.5));
+    if(ironA>0){c.globalCompositeOperation='lighter';
+      for(let k=0;k<7;k++){const y=cy-R*0.8+k*R*0.27,w=Math.sqrt(Math.max(0,1-((y-cy)/R)**2))*R;
+        const reach=clamp((t-4-k*0.25)/1.2);
+        c.strokeStyle='rgba(255,150,60,'+(0.35*ironA)+')';c.lineWidth=3;
+        c.beginPath();c.moveTo(mid-w,y);c.lineTo(mid-w+2*w*reach,y);c.stroke()}
+      c.globalCompositeOperation='source-over'}
+    // 船
+    if(t>3.5&&t<9.5){const ph=((t-4)/2)%1,k=Math.floor(((t-4)%2)/2*7);
+      const y=cy-R*0.8+Math.min(6,Math.floor(ph*7))*R*0.27,w=Math.sqrt(Math.max(0,1-((y-cy)/R)**2))*R;
+      const x=mix(mid-w,mid+w,(ph*7)%1);
+      c.fillStyle='rgba(235,240,250,'+(1-sm(t,9,9.5))+')';c.fillRect(x-6,y-2.5,12,5);
+      glow(c,x,y,10,'255,170,90',0.5*(1-sm(t,9,9.5)))}
+    // 植物プランクトン(緑)
+    const bloom=sm(t,6.5,12)*(1-0.85*sm(t,17.5,21));
+    c.globalCompositeOperation='lighter';
+    glow(c,mid,cy,R*1.15,'40,200,110',0.35*bloom);
+    s.cells.forEach((q,i)=>{const show=bloom*(q.big?1:0.35);if(show<0.02)return;
+      const d=q.d*R*(0.9+0.1*Math.sin(t*0.5+q.ph));
+      const x=mid+Math.cos(q.a+t*0.03)*d,y=cy+Math.sin(q.a+t*0.03)*d*0.85;
+      glow(c,x,y,q.big?6:4,'90,255,150',0.75*show)});
+    // 外の少ない緑
+    s.cells.forEach((q,i)=>{if(i%5)return;const x=(q.a/6.283)*W,y=top+8+q.d*(bot-top-16);
+      if(Math.hypot(x-mid,(y-cy)/0.85)<R+6)return;glow(c,x,y,3,'90,255,150',0.25)});
+    c.globalCompositeOperation='source-over';
+    // CO2 の泡: 海から空へ。緑の内側では減る
+    s.bub.forEach(q=>{const u=(t*0.09*q.sp+q.u)%1,x=8+q.x*(W-16),y=mix(bot-6,top+6,u);
+      const inside=Math.hypot(x-mid,(y-cy)/0.85)<R;
+      const a=0.45*(inside?1-0.85*sm(t,9,12)*(1-sm(t,18,21)):1)*Math.sin(u*Math.PI);
+      if(a<0.02)return;c.strokeStyle='rgba(220,235,255,'+a+')';c.lineWidth=1;c.beginPath();c.arc(x,y,2.6,0,TAU);c.stroke()});
+    // 葉緑素メーター(右)
+    const mx=W-26,my0=bot-14,mh=bot-top-60;
+    const lvl=0.05+0.95*bloom;
+    c.fillStyle='rgba(255,255,255,0.08)';c.fillRect(mx-5,my0-mh,10,mh);
+    c.fillStyle='rgba(110,255,160,0.85)';c.fillRect(mx-5,my0-mh*lvl,10,mh*lvl);
+    txt(c,'葉緑素',mx,my0-mh-12,10,'rgba(200,240,215,0.85)','center');
+    // ラベル
+    txt(c,'赤道太平洋(南緯3.5°・西経104°)',14,bot-12,10.5,'rgba(190,215,240,0.8)');
+    const cp=(a,b,s1)=>{const q=sm(t,a,a+0.8)*(1-sm(t,b-0.8,b));if(q>0)txt(c,s1,W/2,bot+60,12,'rgba(240,248,255,'+q+')','center')};
+    cp(0,4,'硝酸は余っている。でも緑が少ない');
+    cp(4,8,'鉄を3回に分けて(約72km²)');
+    cp(8,12,'鉄が足りれば、珪藻が一気に増える');
+    const na=sm(t,12,13.5)*(1-sm(t,18,19));
+    if(na>0){txt(c,'葉緑素 最大 約27倍',W/2,bot+14,14,'rgba(170,255,200,'+na+')','center');
+      txt(c,'海水のCO2 約90µatm 低下',W/2,bot+32,11,'rgba(220,235,255,'+na+')','center')}
+    if(t>=13.5&&t<18)cp(13.5,18.01,'足りなかったのは、鉄だった');
+    if(t>=18){const b=sm(t,18,19.5);
+      txt(c,'鉄が尽きると、緑は引いていった',W/2,bot+60,12,'rgba(255,235,190,'+b+')','center');
+      txt(c,'粒は模式。深海へ沈んだ炭素の量は推定',W/2,bot+76,10.5,'rgba(200,210,220,'+b+')','center')}
+  }
+});
+
+window.SCENES=[S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
