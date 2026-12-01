@@ -2861,5 +2861,114 @@ S.push({
   }
 });
 
-window.SCENES=[S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+S.push({
+  id:'squid',pin:{t:12,text:'影が消えた！'},hook:['イカは細菌の光で、','影を消している？'],tag:'共生',dur:24,
+  title:'月夜の海で、イカのおなかが光るわけ',
+  beats:[
+    {t:0,text:'月夜の海。下から見上げると、イカは<b>黒い影</b>'},
+    {t:4,text:'おなかの発光器に、光る細菌<b>ビブリオ</b>がすむ'},
+    {t:8,text:'細菌の光を、<b>下向き</b>に出すと…'},
+    {t:12,text:'上の光にそろえ、<b>影が消えた</b>'},
+    {t:17,text:'上が暗いと、イカも<b>暗くなった</b>'}
+  ],
+  more:'ハワイミミイカ(Euprymna scolopes)は、おなか側の「発光器」に光る細菌ビブリオ・フィシェリ(Vibrio fischeri)をすまわせています。月や星の光が上から差す海では、下から見上げた捕食者にイカの影が見えてしまいます。2004年の実験では、上から当てる光の強さを変えると、イカの発光器の光の強さもそれに合わせて変わりました。細菌の光で影を目立たなくする「カウンターイルミネーション」に使っている、と著者は考えています。',
+  caveat:'これは模式図です。光の強さや影の消え方は、実際の測定値ではありません。この実験は水槽での測定で、イカの光の強さが上からの光と相関することを示したものです。野外で本当に捕食者から見えにくくなっているかは、この論文では確かめていません。カウンターイルミネーションの測り方や、身を隠す以外の役割の可能性については、その後の総説でも議論があります。イカが光の強さを変えるしくみ(墨袋や反射板の動きなど)は別の解剖研究によるもので、この論文の抄録には書かれていません。私が確認できたのは抄録までで、本文(実験した数や数値)は未確認です。',
+  source:{short:'Jones & Nishiguchi 2004, Mar Biol',cite:'Jones, B.W. & Nishiguchi, M.K. (2004). Counterillumination in the Hawaiian bobtail squid, Euprymna scolopes Berry (Mollusca: Cephalopoda). Marine Biology, 144, 1151-1155. doi:10.1007/s00227-003-1285-3',query:'Counterillumination in the Hawaiian bobtail squid, Euprymna scolopes'},
+  init(W,H){const r=rng(2004);
+    const bac=Array.from({length:70},()=>({a:r()*TAU,d:Math.sqrt(r()),ph:r()*6}));
+    const mote=Array.from({length:40},()=>({x:r(),y:r(),sp:0.2+r()*0.5,ph:r()*6}));
+    return{bac,mote}},
+  draw(c,t,W,H,s){
+    const top=H*0.12,bot=H*0.56,mid=W/2;
+    // 上からの光(月): 14.5〜16.5秒で弱まる
+    const moon=1-0.6*sm(t,14.5,16.5);
+    // イカの光: 8〜12秒で上の光に追いつき、その後は少し遅れて追う
+    const moonLag=1-0.6*sm(t,15.2,17.4);
+    const own=sm(t,8,12)*moonLag;
+    const bg=v=>{const k=0.25+0.75*v;return[Math.round(14+40*k),Math.round(40+80*k),Math.round(70+110*k)]};
+    c.fillStyle='#02060e';c.fillRect(0,0,W,H);
+    const b0=bg(moon),b1=bg(moon*0.35);
+    vgrad(c,0,top,W,bot-top,[[0,'rgb('+b0+')'],[1,'rgb('+b1+')']]);
+    // 月の光の筋
+    c.globalCompositeOperation='lighter';
+    for(let i=0;i<6;i++){const x=40+i*58+Math.sin(t*0.3+i)*8;
+      const g=c.createLinearGradient(0,top,0,bot);g.addColorStop(0,'rgba(200,225,255,'+(0.10*moon)+')');g.addColorStop(1,'rgba(200,225,255,0)');
+      c.fillStyle=g;c.beginPath();c.moveTo(x-10,top);c.lineTo(x+10,top);c.lineTo(x+30,bot);c.lineTo(x-20,bot);c.fill()}
+    glow(c,mid,top+4,60,'220,235,255',0.35*moon);
+    s.mote.forEach(q=>{const y=top+((q.y+t*0.02*q.sp)%1)*(bot-top),x=q.x*W+Math.sin(t*0.5+q.ph)*4;
+      glow(c,x,y,2,'200,220,255',0.25)});
+    c.globalCompositeOperation='source-over';
+    // イカ(横から)
+    const sx=mid+Math.sin(t*0.4)*10,sy=top+(bot-top)*0.40+Math.sin(t*0.9)*3;
+    // 影の濃さ: 上の光とイカの光の差
+    const vis=t<8?1:clamp(Math.abs(moon-own)/Math.max(moon,0.2)*1.4);
+    const here=bg(moon*0.72);
+    const dark=[6,10,18];
+    const col=dark.map((d,i)=>Math.round(mix(here[i],d,vis)));
+    const fill='rgb('+col+')';
+    c.save();c.translate(sx,sy);
+    c.fillStyle=fill;
+    // ひれ
+    c.beginPath();c.ellipse(6,-19,10,8,-0.4,0,TAU);c.fill();
+    c.beginPath();c.ellipse(20,-16,9,7,0.4,0,TAU);c.fill();
+    // 胴
+    c.beginPath();c.ellipse(4,0,34,24,0,0,TAU);c.fill();
+    // 頭と腕(左)
+    c.beginPath();c.ellipse(-30,2,14,13,0,0,TAU);c.fill();
+    c.strokeStyle=fill;c.lineCap='round';
+    for(let k=0;k<6;k++){c.lineWidth=4-k*0.3;c.beginPath();c.moveTo(-38,-4+k*3);
+      const w=Math.sin(t*2+k)*4;c.quadraticCurveTo(-52,-8+k*4+w,-64,-6+k*5+w*1.5);c.stroke()}
+    // 目
+    c.fillStyle='rgba(180,200,230,'+(0.25+0.4*(1-vis))+')';c.beginPath();c.arc(-30,-2,3.5,0,TAU);c.fill();
+    c.restore();
+    // 下向きの光
+    if(own>0.01){c.globalCompositeOperation='lighter';
+      const g=c.createLinearGradient(0,sy+10,0,bot);g.addColorStop(0,'rgba(120,210,255,'+(0.35*own)+')');g.addColorStop(1,'rgba(120,210,255,0)');
+      c.fillStyle=g;c.beginPath();c.moveTo(sx-20,sy+14);c.lineTo(sx+28,sy+14);c.lineTo(sx+60,bot);c.lineTo(sx-52,bot);c.fill();
+      glow(c,sx+4,sy+16,26,'130,220,255',0.6*own);
+      c.globalCompositeOperation='source-over'}
+    // 発光器のズーム(4〜11秒)
+    const za=sm(t,4,5)*(1-sm(t,10.5,11.5));
+    if(za>0){const zx=W-72,zy=top+52,zr=42;
+      c.strokeStyle='rgba(180,230,255,'+(0.5*za)+')';c.lineWidth=1;c.setLineDash([3,3]);
+      c.beginPath();c.moveTo(sx+4,sy+18);c.lineTo(zx-zr*0.7,zy+zr*0.7);c.stroke();c.setLineDash([]);
+      c.fillStyle='rgba(4,12,24,'+(0.85*za)+')';c.beginPath();c.arc(zx,zy,zr,0,TAU);c.fill();
+      c.strokeStyle='rgba(180,230,255,'+(0.7*za)+')';c.lineWidth=1.5;c.beginPath();c.arc(zx,zy,zr,0,TAU);c.stroke();
+      c.globalCompositeOperation='lighter';
+      const on=0.35+0.65*sm(t,6,8);
+      s.bac.forEach(q=>{const d=q.d*(zr-6),x=zx+Math.cos(q.a+t*0.2)*d,y=zy+Math.sin(q.a+t*0.2)*d;
+        c.strokeStyle='rgba(140,230,255,'+(0.8*za)+')';c.lineWidth=2.2;c.beginPath();
+        c.moveTo(x-2.5*Math.cos(q.a),y-2.5*Math.sin(q.a));c.lineTo(x+2.5*Math.cos(q.a),y+2.5*Math.sin(q.a));c.stroke();
+        glow(c,x,y,5,'120,220,255',0.35*za*on*(0.7+0.3*Math.sin(t*3+q.ph)))});
+      c.globalCompositeOperation='source-over';
+      txt(c,'光る細菌(ビブリオ)',zx,zy+zr+14,10,'rgba(200,235,255,'+za+')','center')}
+    // 下の魚(見上げる捕食者)
+    const fx=56,fy=bot-26;
+    c.fillStyle='rgba(30,45,60,0.95)';c.beginPath();c.ellipse(fx,fy,22,9,-0.35,0,TAU);c.fill();
+    c.beginPath();c.moveTo(fx-18,fy+8);c.lineTo(fx-32,fy+2);c.lineTo(fx-28,fy+18);c.fill();
+    c.fillStyle='rgba(220,230,240,0.9)';c.beginPath();c.arc(fx+12,fy-6,2.2,0,TAU);c.fill();
+    c.strokeStyle='rgba(255,230,160,'+(0.45*(0.3+0.7*vis))+')';c.lineWidth=1;c.setLineDash([4,4]);
+    c.beginPath();c.moveTo(fx+14,fy-8);c.lineTo(sx-6,sy+22);c.stroke();c.setLineDash([]);
+    // メーター(右下): 上からの光 / イカの光
+    const mx=W-46,my0=bot-12,mh=70;
+    const bar=(x,v,rgb,lab)=>{c.fillStyle='rgba(255,255,255,0.08)';c.fillRect(x-5,my0-mh,10,mh);
+      c.fillStyle='rgba('+rgb+',0.9)';c.fillRect(x-5,my0-mh*v,10,mh*v);
+      txt(c,lab,x,my0+11,9,'rgba(220,235,250,0.85)','center')};
+    if(t>=8){const ma=sm(t,8,9);c.globalAlpha=ma;
+      bar(mx,moon,'230,235,255','上の光');bar(mx+28,own,'120,215,255','イカ');c.globalAlpha=1}
+    // キャプション
+    const cp=(a,b,s1)=>{const q=sm(t,a,a+0.8)*(1-sm(t,b-0.8,b));if(q>0)txt(c,s1,W/2,bot+60,12,'rgba(240,248,255,'+q+')','center')};
+    cp(0,4,'月の光の下で、影は下から丸見え');
+    cp(4,8,'イカは細菌に、すみかと栄養をあげる');
+    cp(8,12,'細菌の光で、おなかを照らすと');
+    const na=sm(t,12,13)*(1-sm(t,16.5,17.2));
+    if(na>0){txt(c,'上の光 ＝ イカの光',W/2,bot+18,15,'rgba(170,230,255,'+na+')','center');
+      txt(c,'下からは、まわりと同じ明るさに',W/2,bot+38,11,'rgba(220,235,255,'+na+')','center')}
+    if(t>=17){const b=sm(t,17,18.5);
+      txt(c,'上の光が変わると、イカの光も変わった',W/2,bot+60,12,'rgba(255,235,190,'+b+')','center');
+      txt(c,'水槽での測定。野外の効果は議論あり',W/2,bot+76,10.5,'rgba(200,210,220,'+b+')','center')}
+  }
+});
+
+window.SCENES=[S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
