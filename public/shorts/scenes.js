@@ -2970,5 +2970,107 @@ S.push({
   }
 });
 
-window.SCENES=[S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+
+S.push({
+  id:'gnu',pin:{t:12,text:'骨が7年残る！'},hook:['ヌーが川で溺れると、','川には何が起きる？'],tag:'連鎖',dur:24,
+  title:'ヌーの大移動と、川の栄養',
+  beats:[
+    {t:0,text:'毎年、約120万頭のヌーが<b>川を渡る</b>'},
+    {t:4,text:'数千頭が溺れる。平均で年に約<b>6250頭</b>'},
+    {t:8,text:'肉は<b>2〜10週</b>で消え、栄養が川にとける'},
+    {t:12,text:'骨は<b>約7年</b>かけて、少しずつ溶ける'},
+    {t:17,text:'魚の食べ物の<b>約3〜5割</b>がヌー由来'}
+  ],
+  more:'東アフリカのマラ川は、毎年ヌーの大移動が渡る川です。2011〜2015年の調査では、1年に平均で約6250頭、約1100トンのヌーが川の中で死に、そのままマラ川に入っていました。肉は数週間で分解され、魚や微生物の栄養になります。骨は平均で約7年かけて分解され、リンなどを少しずつ出し続けます。死体がある間、魚が食べたものの34〜50%はヌー由来でした。',
+  caveat:'これは模式図です。ヌーの数や粒は、実際の配置ではありません。数字は、2011〜2015年の現地調査からの推定で、この論文自身が「最初の一歩」「データが限られる」と書いています。養分の行き先は、炭素と窒素の約半分、リンの大部分しか追えておらず、残りは不明です。魚への影響は一部の魚種のデータです。私が確認できたのは本文の主要部分(PMC)までで、補足資料は未確認です。',
+  source:{short:'Subalusky et al. 2017, PNAS',cite:'Subalusky, A.L., Dutton, C.L., Rosi, E.J. & Post, D.M. (2017). Annual mass drownings of the Serengeti wildebeest migration influence nutrient cycling and storage in the Mara River. PNAS, 114(29), 7647-7652. doi:10.1073/pnas.1614778114',query:'Annual mass drownings of the Serengeti wildebeest migration influence nutrient cycling and storage in the Mara River'},
+  init(W,H){const r=rng(2017);
+    const an=Array.from({length:16},(_,i)=>({t0:i*0.45,d:i%3!==2,by:r(),bx:r(),ph:r()*6,sp:42+r()*8}));
+    const fish=Array.from({length:4},()=>({x:r(),y:r(),ph:r()*6,sp:0.5+r()*0.6}));
+    const pt=Array.from({length:60},()=>({k:Math.floor(r()*16),a:r(),ph:r()*6,sp:0.4+r()}));
+    return{an,fish,pt}},
+  draw(c,t,W,H,s){
+    const top=H*0.12,bot=H*0.56,wt=top+(bot-top)*0.30,xe=104;
+    c.fillStyle='#03080c';c.fillRect(0,0,W,H);
+    vgrad(c,0,top,W,wt-top,[[0,'#2a2418'],[1,'#4a3c22']]);
+    vgrad(c,0,wt,W,bot-wt,[[0,'#1c4a50'],[1,'#07191f']]);
+    // 左の岸
+    c.fillStyle='#5a4726';c.beginPath();c.moveTo(0,wt-2);c.lineTo(xe,wt-2);c.lineTo(xe+16,wt+26);c.lineTo(xe+6,bot);c.lineTo(0,bot);c.fill();
+    c.fillStyle='#6b5a2e';c.fillRect(0,wt-4,xe,4);
+    // 川底
+    c.fillStyle='#0e1d1c';c.fillRect(xe+6,bot-6,W,6);
+    // 水面のゆれ
+    c.strokeStyle='rgba(160,220,225,0.35)';c.lineWidth=1;c.beginPath();
+    for(let x=xe;x<=W;x+=6){const y=wt+Math.sin(x*0.08+t*1.5)*1.2;x===xe?c.moveTo(x,y):c.lineTo(x,y)}c.stroke();
+    const diss=sm(t,8,12.5);
+    const body=(x,y,sc,rot,al,bone)=>{
+      c.save();c.translate(x,y);c.rotate(rot);c.scale(sc,sc);
+      if(al>0.01){c.fillStyle='rgba(70,52,36,'+al+')';
+        c.beginPath();c.ellipse(0,0,15,8,0,0,TAU);c.fill();
+        c.beginPath();c.ellipse(-16,-3,6,5,0,0,TAU);c.fill();
+        c.lineWidth=2.4;c.strokeStyle='rgba(70,52,36,'+al+')';
+        [-8,-3,4,9].forEach(l=>{c.beginPath();c.moveTo(l,5);c.lineTo(l-1,13);c.stroke()})}
+      if(bone>0.01){c.strokeStyle='rgba(235,228,205,'+bone+')';c.lineWidth=1.4;
+        c.beginPath();c.moveTo(-12,0);c.lineTo(13,0);c.stroke();
+        for(let k=-9;k<=9;k+=4.5){c.beginPath();c.moveTo(k,0);c.quadraticCurveTo(k+1,7,k-1,9);c.stroke()}
+        c.beginPath();c.arc(-17,-1,3.5,0,TAU);c.stroke()}
+      c.restore()};
+    const pos=[];
+    s.an.forEach((a,i)=>{
+      const ta=t-a.t0,xw=-24+ta*a.sp;
+      if(ta<0)return;
+      const bw=Math.sin(t*9+a.ph)*1.2;
+      if(xw<xe){body(xw,wt-9+bw,0.9,0,1,0);return}
+      const tf=(xe+24)/a.sp+a.t0,tw=t-tf;
+      if(a.d){
+        const sink=clamp(tw/3.2),ease=sink*sink*(3-2*sink);
+        const bx=xe+14+a.bx*(W-xe-60)*0.55+tw*3,by=wt+8+ease*((bot-wt)-22-a.by*10);
+        const rot=ease*(Math.PI*0.96)+Math.sin(t*2+a.ph)*0.08*(1-ease);
+        const bxx=Math.min(bx,W-30);
+        body(bxx,by,0.9,rot,(1-diss)*(0.95),clamp(0.05+0.95*diss)*Math.min(1,sink+0.1)*(t>8?1:0));
+        pos[i]={x:bxx,y:by};
+      } else {
+        const tt=tw,sx=xe+10+tt*26,sy=wt+1+Math.sin(t*3+a.ph)*1;
+        if(sx<W+20)body(sx,sy,0.8,0,0.95,0)
+      }
+    });
+    // 栄養の粒(肉がとけるとき)
+    c.globalCompositeOperation='lighter';
+    const pa=sm(t,8,9.5)*(1-sm(t,16,18));
+    if(pa>0)s.pt.forEach(q=>{const p=pos[q.k];if(!p)return;
+      const u=((t*q.sp*0.15+q.a)%1),x=p.x+u*60+Math.sin(t+q.ph)*4,y=p.y-u*(p.y-wt-6)*0.8;
+      glow(c,x,y,3,'170,255,170',0.55*pa*(1-u))});
+    // 骨のうっすらした光
+    const ba=sm(t,11.5,13)*(1-sm(t,19,21)*0.5);
+    s.an.forEach((a,i)=>{const p=pos[i];if(p&&ba>0)glow(c,p.x,p.y,16,'255,236,190',0.22*ba*(0.8+0.2*Math.sin(t*2+i)))});
+    c.globalCompositeOperation='source-over';
+    // 魚
+    const fa=sm(t,8,10);
+    s.fish.forEach((f,i)=>{
+      const cx=xe+30+f.x*(W-xe-60),cy=wt+16+f.y*(bot-wt-40);
+      const x=cx+Math.sin(t*f.sp+f.ph)*22,y=cy+Math.sin(t*0.9+f.ph)*5;
+      const dir=Math.cos(t*f.sp+f.ph)>=0?1:-1;
+      c.save();c.translate(x,y);c.scale(dir,1);
+      c.fillStyle='rgba(200,215,225,0.85)';c.beginPath();c.ellipse(0,0,9,3.6,0,0,TAU);c.fill();
+      c.beginPath();c.moveTo(-8,0);c.lineTo(-14,-4);c.lineTo(-14,4);c.fill();
+      c.restore()});
+    // 字幕・数字
+    const cp=(a,b,s1)=>{const q=sm(t,a,a+0.8)*(1-sm(t,b-0.8,b));if(q>0)txt(c,s1,W/2,bot+60,12,'rgba(245,240,225,'+q+')','center')};
+    cp(0,4,'1.2 million 頭のヌーが、川へ向かう'.replace('1.2 million','約120万'));
+    cp(4,8,'川に落ちて、浮かんだり、沈んだり');
+    cp(8,12,'肉は数週間で消えて、栄養が川にとける');
+    const na=sm(t,12,13)*(1-sm(t,16.5,17.2));
+    if(na>0){txt(c,'骨 ＝ 約7年の栄養タンク',W/2,bot+18,15,'rgba(255,236,190,'+na+')','center');
+      txt(c,'リンの多くは骨にたまる',W/2,bot+38,11,'rgba(235,235,225,'+na+')','center')}
+    if(t>=17){const b=sm(t,17,18.5),bx=W/2-80,by=bot+14;
+      txt(c,'魚が食べたもののうち、ヌー由来',W/2,by,11,'rgba(235,240,235,'+b+')','center');
+      c.fillStyle='rgba(255,255,255,'+(0.12*b)+')';c.fillRect(bx,by+8,160,9);
+      c.fillStyle='rgba(170,255,170,'+(0.85*b)+')';c.fillRect(bx+160*0.34,by+8,160*0.16,9);
+      c.fillStyle='rgba(120,200,140,'+(0.85*b)+')';c.fillRect(bx,by+8,160*0.34,9);
+      txt(c,'34〜50%(死体があるあいだ)',W/2,by+31,11,'rgba(255,236,190,'+b+')','center');
+      txt(c,'模式図。数字は現地調査からの推定',W/2,bot+76,10.5,'rgba(200,210,220,'+b+')','center')}
+  }
+});
+
+window.SCENES=[S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
