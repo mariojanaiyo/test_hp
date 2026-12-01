@@ -3433,5 +3433,68 @@ S.push({
   }
 });
 
-window.SCENES=[S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+// 43 ─────────── 乳糖耐性(別々に生まれた) ───────────
+S.push({
+  id:'lactase',pin:{t:12,text:'別々に生まれた！'},hook:['ミルクを飲める力は、','何度も生まれた？'],tag:'遺伝子と文化',dur:24,
+  title:'大人がミルクを飲める力は、別々の場所で生まれた？',
+  beats:[
+    {t:0,text:'大人でも<b>ミルクを消化できる</b>力がある人'},
+    {t:5,text:'ヨーロッパでは<b>ある1か所の変異</b>と関連'},
+    {t:9,text:'東アフリカで、<b>別の3つの変異</b>が見つかった'},
+    {t:15,text:'変異は<b>たがいに別のもと</b>から生まれた'},
+    {t:20,text:'家畜とミルクの文化が、<b>遺伝子を選んだ？</b>'}
+  ],
+  more:'乳糖を分解する酵素ラクターゼは、多くの人で大人になると働きが弱まります。ミルクを大人になっても消化できる性質を「ラクターゼ活性持続(乳糖耐性)」と呼びます。2007年、Tishkoff らはタンザニア・ケニア・スーダンの470人を調べ、この性質と関連する3つの変異(G/C-14010、T/G-13915、C/G-13907)を見つけました。これらは、ヨーロッパで知られていた変異(C/T-13910)ともたがいにも、別の遺伝子型の背景から生まれていました。著者は、家畜の飼育と大人のミルク飲用という共通の文化が強い選択をかけた、収斂進化の例だとしています。',
+  caveat:'これは模式図です。点の数・色・広がりは絵で、実際の割合ではありません。確認したのは論文の抄録(PubMed ほか)までで、本文・方法・標本数の内訳・選択の強さの数字は未確認です。「約7000年」は、変異のうちC-14010をもつ染色体で見られた selective sweep(選択による広がり)の痕跡が、過去約7000年のあいだと「合う」という推定で、牧畜がその原因だと証明したわけではありません。',
+  source:{short:'Tishkoff et al. 2007, Nat. Genet.',cite:'Tishkoff, S. A., Reed, F. A., Ranciaro, A., Voight, B. F., Babbitt, C. C., Silverman, J. S., … Deloukas, P. (2007). Convergent adaptation of human lactase persistence in Africa and Europe. Nature Genetics, 39(1), 31–40. https://doi.org/10.1038/ng1946',query:'Convergent adaptation of human lactase persistence in Africa and Europe'},
+  init(W,H){const r=rng(7007);
+    const mk=(x0,n)=>Array.from({length:n},(_,i)=>({x:x0+(i%6)*22+(r()-.5)*5,y:(Math.floor(i/6))*22+(r()-.5)*5,o:r(),on:r()<.62,p:r()*6}));
+    return{eu:mk(30,30),af:mk(200,30),milk:Array.from({length:14},()=>({o:r()*6,sp:.25+r()*.15,k:r()}))}},
+  draw(c,t,W,H,s){
+    const top=H*0.14,bot=H*0.6;
+    vgrad(c,0,0,W,H,[[0,'#10161f'],[1,'#07090d']]);
+    const y0=top+H*0.17;
+    const cols=['255,215,90','110,220,255','205,150,255'];
+    // 牛
+    const cow=(x,y)=>{c.fillStyle='rgba(235,225,210,.9)';c.beginPath();c.ellipse(x,y,13,7,0,0,TAU);c.fill();c.beginPath();c.ellipse(x+14,y-4,5,4,0,0,TAU);c.fill();
+      c.strokeStyle='rgba(235,225,210,.9)';c.lineWidth=1.6;[-7,-3,4,8].forEach(d=>{c.beginPath();c.moveTo(x+d,y+5);c.lineTo(x+d,y+12);c.stroke()})};
+    const ca=sm(t,0.3,2);
+    c.globalAlpha=ca;cow(70,top+22);cow(112,top+30);cow(250,top+22);cow(292,top+30);c.globalAlpha=1;
+    // ミルクの粒(牛→人)
+    const ml=sm(t,3,5)*(1-sm(t,9,11)*0.6);
+    c.globalCompositeOperation='lighter';
+    s.milk.forEach((m,i)=>{const v=((t*m.sp+m.o)%1);const side=i%2?200:30;
+      const x=(side+10+m.k*120),y=top+40+v*(y0-top-34);
+      glow(c,x,y,5,'255,250,235',0.7*ml*Math.sin(v*Math.PI))});
+    c.globalCompositeOperation='source-over';
+    // 人(点)
+    const drawP=(arr,eu)=>arr.forEach((p,i)=>{
+      const x=p.x,y=y0+p.y;
+      const tu=(eu?5.5:9)+p.o*(eu?5:5);
+      const k=p.on?sm(t,tu,tu+1.2):0;
+      let rgb=eu?'255,140,100':cols[i%3];
+      c.fillStyle='rgba(170,180,195,.75)';c.beginPath();c.arc(x,y,4.2,0,TAU);c.fill();
+      if(k>0){c.globalCompositeOperation='lighter';glow(c,x,y,13*k,rgb,0.8*k);c.fillStyle='rgba('+rgb+','+k+')';c.beginPath();c.arc(x,y,4.2,0,TAU);c.fill();c.globalCompositeOperation='source-over'}
+    });
+    drawP(s.eu,true);drawP(s.af,false);
+    // ラベル
+    const lb=sm(t,0.6,2);
+    txt(c,'ヨーロッパ',92,top+4,12,'rgba(255,225,205,'+lb+')','center',700);
+    txt(c,'東アフリカ(3集団)',262,top+4,12,'rgba(225,240,255,'+lb+')','center',700);
+    const a1=sm(t,6,8);
+    txt(c,'変異 C/T-13910',92,y0+5*22+6,10.5,'rgba(255,170,130,'+a1+')','center',700);
+    const a2=sm(t,10,12);
+    txt(c,'3つの別の変異',262,y0+5*22+6,10.5,'rgba(255,230,160,'+a2+')','center',700);
+    const a3=sm(t,15.5,17);
+    if(a3>0){const mx=180,my=y0+3*22;
+      c.strokeStyle='rgba(255,255,255,'+0.5*a3+')';c.lineWidth=1;c.setLineDash([3,3]);c.beginPath();c.moveTo(140,my);c.lineTo(220,my);c.stroke();c.setLineDash([]);
+      txt(c,'≠',mx,my-9,16,'rgba(255,240,180,'+a3+')','center',900);
+      txt(c,'別の起源',mx,my+11,10,'rgba(255,240,180,'+a3+')','center',700)}
+    const f5=sm(t,20,21.5);
+    if(f5>0)txt(c,'ミルクの文化が、遺伝子を選んだ？',W*0.5,bot-H*0.02,12.5,'rgba(255,240,180,'+f5+')','center',700);
+    txt(c,'模式図',W-12,bot+H*0.03,10,'rgba(225,238,250,.8)','right');
+  }
+});
+
+window.SCENES=[S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
