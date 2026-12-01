@@ -107,4 +107,4 @@
   Artifact: https://claude.ai/artifact/Vreikdy9HYEp2XU6Brrdbe 録画: shorts_video/iron.webm YouTube: 未投稿(2026-11-30、toriaezu_test にログインしたブラウザが無かった。Browser 1〜3 とも toriaezu_test の Studio は「表示する権限がありません」、Browser 2 の既定は UChixX3… の別チャンネル)
 
 - **squid** (2026-12-01): 書誌(Jones, B.W. & Nishiguchi, M.K. / Marine Biology 144(6):1151-1155 / DOI 10.1007/s00227-003-1285-3 / 2004-06、オンライン2004-01-10)を Crossref・OpenAlex で照合し一致。抄録を Springer の論文ページ(https://link.springer.com/article/10.1007/s00227-003-1285-3)で読み、核心の主張(上からの光の強さを変えるとイカが細菌の光の強さを変え、両者は直接相関する。それまでは発光器の形からの推測だけで、実験室で確かめられていなかった)を確認。本文は購読が必要で開けず、実験した個体数・光の強さの数値は未確認なので、動画に数字は出していない。反論・更新: CRC Press の書籍の章(doi:10.1201/9781420069327-14)の見出しに、カウンターイルミネーションの測定がどこまで決定的か、身を隠す以外の役割の可能性の節があり、議論が続いていると判断して caveat に書いた(章の本文は未確認)。光の強さを変えるしくみ(墨袋・反射板)は McFall-Ngai & Montgomery 1990 などの解剖研究によるもので、この論文の抄録にはないため、動画では断定していない。
-  Artifact: https://claude.ai/artifact/WYZbkMRYhwvaCVLMaxNHk5 録画: shorts_video/squid.webm
+  Artifact: https://claude.ai/artifact/WYZbkMRYhwvaCVLMaxNHk5 録画: shorts_video/squid.webm YouTube: 未投稿(2026-12-01、toriaezu_test にログインしたブラウザが無かった。Browser 1〜4 とも toriaezu_test の Studio は「このページを表示する権限がありません」)
