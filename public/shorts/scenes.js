@@ -3496,5 +3496,86 @@ S.push({
   }
 });
 
-window.SCENES=[S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+S.push({
+  id:'volatile',pin:{t:12,text:'やってきた！'},hook:['かじられた草は、','敵を呼んでいる？'],tag:'植物と虫',dur:24,
+  title:'かじられた植物が出す香りは、防衛になる？',
+  beats:[
+    {t:0,text:'野生のタバコの仲間に、<b>ガがたまごを産む</b>'},
+    {t:5,text:'かじられると、葉は<b>香りの成分</b>を出す'},
+    {t:10,text:'成分を<b>1つずつ</b>、野外でまねて試した'},
+    {t:14.5,text:'3つの成分で、<b>たまごを食べる捕食者</b>が増えた'},
+    {t:19.5,text:'一部の成分と全体で、<b>産まれるたまごは減った</b>'}
+  ],
+  more:'植物は動けませんが、虫にかじられると特有の香りの成分(揮発性物質)を出します。1990年代から、この香りが虫の天敵を呼ぶかもしれないと言われてきましたが、自然の中での確認は多くありませんでした。2001年、Kessler と Baldwin は、アメリカ西部の野生のタバコの仲間(Nicotiana attenuata)で、葉を食べる3種の虫に食べられたときの香りを調べ、よく出る5つの成分を1つずつまねて放出しました。その結果、3つの成分(cis-3-hexen-1-ol、linalool、cis-alpha-bergamotene)で、たまごが食べられる率が上がり、linalool と成分全体では、ガの産卵が減りました。著者は、こうした香りで虫の数を90%以上減らせる可能性があると見積もり、自然の中でも間接防衛が働きうると結論しています。',
+  caveat:'これは模式図です。虫・粒・動きは絵で、実際の量や割合ではありません。確認したのは論文の書誌と抄録の要旨(MPI の記録・Pherobase の MEDLINE 記載)までで、本文・方法・数字の内訳は未確認です。「90%以上」は抄録の見積もりで、実験の直接の結果ではありません。香りの成分を人工的に放出する野外実験が1つの種で行われた報告で、すべての植物にあてはまるとは言えません。のちの研究(Schuman ら 2012, eLife)でも、この種で香りが植物の適応度を高めうることが示されています。',
+  source:{short:'Kessler & Baldwin 2001, Science',cite:'Kessler, A., & Baldwin, I. T. (2001). Defensive function of herbivore-induced plant volatile emissions in nature. Science, 291(5511), 2141–2144. https://doi.org/10.1126/science.291.5511.2141',query:'Defensive function of herbivore-induced plant volatile emissions in nature'},
+  init(W,H){const r=rng(4411);
+    return{eggs:Array.from({length:7},(_,i)=>({k:i,a:r()*6,tk:13.5+i*0.75+r()*.3})),
+      vol:Array.from({length:26},()=>({o:r(),sp:.12+r()*.1,x:(r()-.5)*70,k:r(),w:r()*6})),
+      leaves:[[-1,.62,38],[1,.52,40],[-1,.38,34],[1,.28,30],[-1,.2,26]]}},
+  draw(c,t,W,H,s){
+    const top=H*0.14,bot=H*0.6;
+    vgrad(c,0,0,W,H,[[0,'#0d1a14'],[1,'#060b08']]);
+    const gy=bot-H*0.04,cx=150,ph=gy-top-16;
+    // 地面
+    c.fillStyle='rgba(60,80,50,.5)';c.fillRect(0,gy,W,3);
+    // 茎
+    c.strokeStyle='rgba(120,200,120,.9)';c.lineWidth=3;c.beginPath();c.moveTo(cx,gy);c.lineTo(cx,gy-ph);c.stroke();
+    const bite=sm(t,5,9);
+    // 葉
+    const lp=[];
+    s.leaves.forEach((L,i)=>{const lx=cx,ly=gy-ph*L[1];const d=L[0];
+      c.fillStyle='rgba(100,200,110,.85)';c.beginPath();c.ellipse(lx+d*L[2]*.55,ly-4,L[2]*.55,7,d*-.35,0,TAU);c.fill();
+      c.strokeStyle='rgba(60,130,70,.9)';c.lineWidth=1;c.beginPath();c.moveTo(lx,ly);c.lineTo(lx+d*L[2]*1.05,ly-12);c.stroke();
+      lp.push([lx+d*L[2]*.55,ly-4,d]);
+      if(i<=1&&bite>0){c.fillStyle='#0d1a14';[.3,.6,.9].forEach(f=>{c.beginPath();c.arc(lx+d*L[2]*(.7+f*.3)+d*2,ly-4-6+f*3,2.2*bite,0,TAU);c.fill()})}
+    });
+    // たまご(ガが産む)
+    const eg=sm(t,1,4);
+    s.eggs.forEach(e=>{const l=lp[e.k%4];const ex=l[0]+(e.k%3-1)*9,ey=l[1]-3+(e.k%2)*3;
+      const gone=sm(t,e.tk,e.tk+.7);
+      const vis=eg*(1-gone);
+      if(vis>0){c.fillStyle='rgba(250,245,225,'+vis+')';c.beginPath();c.arc(ex,ey,2.3,0,TAU);c.fill()}});
+    // ガ(産卵のとき)
+    const mt=sm(t,0.2,2);
+    const mothDraw=(x,y,a)=>{c.fillStyle='rgba(215,200,170,'+a+')';const f=Math.sin(t*14)*.5;
+      c.beginPath();c.ellipse(x-5,y,6,2.5+f,-.5,0,TAU);c.fill();c.beginPath();c.ellipse(x+5,y,6,2.5+f,.5,0,TAU);c.fill();
+      c.fillStyle='rgba(120,100,80,'+a+')';c.fillRect(x-1,y-4,2,8)};
+    if(t<3.5)mothDraw(lp[1][0]+10-8*sm(t,0,3),lp[1][1]-22+6*sm(t,0,3),mt*(1-sm(t,3,3.5)));
+    // イモムシ(かじる)
+    const ca=sm(t,4.5,5.5)*(1-sm(t,16,18)*.0);
+    if(ca>0){const lx=lp[0][0]-8,ly=lp[0][1]-12;
+      c.fillStyle='rgba(210,230,110,'+ca+')';
+      for(let i=0;i<4;i++){c.beginPath();c.arc(lx+i*5+Math.sin(t*5+i)*.8,ly-Math.abs(Math.sin(t*5+i))*1.5,3.2,0,TAU);c.fill()}}
+    // 香りの粒
+    const vv=sm(t,8,10.5)*(1-sm(t,21.5,23.5)*.7);
+    c.globalCompositeOperation='lighter';
+    s.vol.forEach((v,i)=>{const u=((t*v.sp+v.o)%1);
+      const x=cx+v.x*(.3+u*1.3)+Math.sin(t*1.5+v.w)*6,y=gy-ph*.55-u*(ph*.55+8);
+      glow(c,x,y,7+u*5,i%3?'200,255,150':'255,235,140',.55*vv*Math.sin(u*Math.PI))});
+    c.globalCompositeOperation='source-over';
+    // 捕食者(右から来て、たまごを食べる)
+    const pa=sm(t,11,14);
+    if(pa>0){const bx=mix(W+20,cx+34,pa)+Math.sin(t*3)*2,by=gy-ph*.5-8*Math.sin(t*2);
+      c.fillStyle='rgba(255,150,110,.95)';c.beginPath();c.ellipse(bx,by,9,4.2,0,0,TAU);c.fill();
+      c.beginPath();c.arc(bx-9,by-1,3,0,TAU);c.fill();
+      c.strokeStyle='rgba(255,170,130,.9)';c.lineWidth=1;[-3,0,3].forEach(d=>{c.beginPath();c.moveTo(bx+d,by+3);c.lineTo(bx+d-2,by+8);c.stroke()});
+      c.globalCompositeOperation='lighter';glow(c,bx,by,16,'255,140,100',.35*pa);c.globalCompositeOperation='source-over'}
+    // ガが引き返す(産卵が減る)
+    const mr=sm(t,19.5,21);
+    if(mr>0&&t<23.5){const mx=mix(W-30,W+30,sm(t,20.5,23)),my=top+H*.1+Math.sin(t*2)*4;
+      c.globalAlpha=mr*(1-sm(t,22.5,23.5));mothDraw(mx,my,1);c.globalAlpha=1}
+    // ラベル
+    txt(c,'野生のタバコの仲間',cx,gy+H*0.025,11,'rgba(210,240,210,'+sm(t,.3,1.5)+')','center',700);
+    const l2=sm(t,9,10.5);
+    if(l2>0)txt(c,'香りの成分',cx+70,top+H*.05,11,'rgba(225,255,170,'+l2+')','left',700);
+    const l3=sm(t,12.5,14);
+    if(l3>0)txt(c,'捕食者',W-52,gy-ph*.5-24,11,'rgba(255,190,160,'+l3+')','center',700);
+    const f5=sm(t,21.5,23);
+    if(f5>0)txt(c,'香りが、植物の防衛になる？',W*0.5,bot+H*0.015,12.5,'rgba(235,255,190,'+f5+')','center',700);
+    txt(c,'模式図',W-12,bot+H*0.045,10,'rgba(225,238,250,.8)','right');
+  }
+});
+
+window.SCENES=[S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
