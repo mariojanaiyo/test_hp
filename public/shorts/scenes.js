@@ -3577,5 +3577,87 @@ S.push({
   }
 });
 
-window.SCENES=[S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+S.push({
+  id:'azolla',pin:{t:12,text:'シダが、浮かんだ！'},hook:['北極の海に、','シダが浮いていた？'],tag:'地球史と植物',dur:24,
+  title:'約5000万年前の北極海に、浮きシダがいた？',
+  beats:[
+    {t:0,text:'約5000万年前、<b>北極海</b>の海底の泥を掘った'},
+    {t:5,text:'泥の層に、<b>浮きシダ(アゾラ)</b>の化石があった'},
+    {t:10,text:'真水に近い海面で、<b>シダが育って増えた</b>'},
+    {t:15,text:'この状態は、<b>約80万年</b>つづいたとみられる'},
+    {t:20,text:'塩辛い水が入ると、<b>シダの時代は終わった</b>'}
+  ],
+  more:'北極海の海底を掘る国際調査(ACEX)で、約5000万年前(始新世の中ごろ)の泥の層から、水に浮かんで育つシダ「アゾラ」の化石が大量に見つかりました。Brinkhuis らは、いっしょに見つかった淡水の微化石とあわせて、当時の北極海の海面が時どき真水に近づき、アゾラがそこで育って増えたと考えました。この時期は約80万年つづき、終わりごろには海面の水温が約10℃から約13℃へ上がっています。著者らは、まわりの海から塩辛くて暖かい水が入りやすくなったためだと考えています。',
+  caveat:'これは模式図です。シダ・波・粒は絵で、本当の量や分布ではありません。確認したのは、論文の書誌と、抄録・本文(機関リポジトリのPDF)です。約5000万年前・約80万年・約10℃→13℃は論文の記述にもとづきます。年代は他の海の記録との対応づけで決めた部分があり、アゾラの種は正式に特定されていません(新種の可能性)。著者は、水の入れ替わりがシダの時代を決めたという説明を仮説として述べています。アゾラが二酸化炭素を減らして地球を冷やした、という話はこの論文には出てきません(別の議論)ので、この動画では扱いません。',
+  source:{short:'Brinkhuis et al. 2006, Nature',cite:'Brinkhuis, H., Schouten, S., Collinson, M. E., Sluijs, A., Sinninghe Damsté, J. S., Dickens, G. R., et al. (2006). Episodic fresh surface waters in the Eocene Arctic Ocean. Nature, 441(7093), 606–609. https://doi.org/10.1038/nature04692',query:'Episodic fresh surface waters in the Eocene Arctic Ocean'},
+  init(W,H){const r=rng(5051);
+    return{ferns:Array.from({length:46},()=>({x:r(),y:r(),s:.7+r()*.8,a:r()*6,k:r()})),
+      sed:Array.from({length:9},(_,i)=>({y:i/9,c:r()}))}},
+  draw(c,t,W,H,s){
+    const top=H*0.14,bot=H*0.6;
+    vgrad(c,0,0,W,H,[[0,'#0b1620'],[1,'#050a10']]);
+    const sy=top+(bot-top)*0.34;        // 海面
+    const fy=top+(bot-top)*0.86;        // 海底(泥)
+    const fresh=sm(t,6,10)*(1-sm(t,19,21.5));   // 海面の真水っぽさ
+    const growth=sm(t,8,14)*(1-sm(t,19.5,22.5)); // シダの量
+    // 水
+    vgrad(c,0,sy,W,fy-sy,[[0,lerpColor([30,80,120],[60,150,150],fresh)],[1,'#0a1c2c']]);
+    // 海面の波
+    c.strokeStyle='rgba(180,230,255,.55)';c.lineWidth=1.4;c.beginPath();
+    for(let x=0;x<=W;x+=6){const y=sy+Math.sin(x*.05+t*1.6)*1.6;x?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();
+    // 真水が広がる(上層だけ緑がかる)
+    if(fresh>0){c.fillStyle='rgba(120,230,150,'+(.16*fresh)+')';c.fillRect(0,sy,W,(fy-sy)*.22)}
+    // 海底の泥の層(縞)
+    const dig=sm(t,0,4);
+    s.sed.forEach((l,i)=>{const y=fy+i*(H*0.007);
+      const al=.35+.25*l.c;
+      c.fillStyle='rgba('+Math.round(70+l.c*40)+','+Math.round(60+l.c*25)+','+Math.round(48+l.c*20)+','+al+')';
+      c.fillRect(0,y,W,H*0.007)});
+    // コアを掘る(縦の筒)
+    const cx=W*0.5;
+    if(dig>0){const cy2=fy+(H*0.007*9)*dig;
+      c.fillStyle='rgba(235,225,200,'+(.8*dig)+')';c.fillRect(cx-4,sy-14,8,0);
+      c.strokeStyle='rgba(235,225,200,'+(.85*dig)+')';c.lineWidth=2;c.beginPath();c.moveTo(cx,sy-18);c.lineTo(cx,cy2);c.stroke();
+      c.fillStyle='rgba(235,225,200,'+dig+')';c.fillRect(cx-5,cy2-2,10,4)}
+    // 泥の層に、シダの化石(5秒から)
+    const fos=sm(t,5,8);
+    if(fos>0){for(let i=0;i<5;i++){const x=cx-34+i*17,y=fy+H*0.016+(i%2)*H*0.012;
+      c.strokeStyle='rgba(150,235,140,'+(.9*fos)+')';c.lineWidth=1.3;
+      c.beginPath();c.moveTo(x-5,y);c.lineTo(x+5,y);c.stroke();
+      for(let k=-2;k<=2;k++){c.beginPath();c.moveTo(x+k*2,y);c.lineTo(x+k*2,y-3-(2-Math.abs(k)));c.stroke()}}
+      c.globalCompositeOperation='lighter';glow(c,cx,fy+H*0.03,34,'140,255,150',.28*fos*(.7+.3*Math.sin(t*3)));c.globalCompositeOperation='source-over'}
+    // 海面のシダ
+    if(growth>0){s.ferns.forEach(f=>{
+      const show=clamp(growth*1.4-f.k*.6);if(show<=0)return;
+      const x=f.x*W,y=sy+2+(f.y-.5)*4+Math.sin(t*1.3+f.a)*1.2;
+      const sz=4.5*f.s*show;
+      c.fillStyle='rgba('+Math.round(90+f.k*40)+',220,110,'+(.9*show)+')';
+      c.beginPath();c.ellipse(x,y-sz*.3,sz*1.3,sz*.55,0,0,TAU);c.fill();
+      c.beginPath();c.ellipse(x+sz*.9,y-sz*.1,sz*.8,sz*.4,.4,0,TAU);c.fill();
+      c.beginPath();c.ellipse(x-sz*.9,y-sz*.1,sz*.8,sz*.4,-.4,0,TAU);c.fill()});
+      c.globalCompositeOperation='lighter';
+      glow(c,W*.5,sy-3,W*.55,'110,230,120',.14*growth);
+      c.globalCompositeOperation='source-over'}
+    // 塩辛い水が横から入る(終わり)
+    const salt=sm(t,19.5,22.5);
+    if(salt>0){c.globalCompositeOperation='lighter';
+      for(let i=0;i<14;i++){const u=((t*.25+i*.37)%1);const y=sy+8+(i*13%(fy-sy-16));
+        const x=mix(W+10,W*.2,sm(salt*(.6+.4*(i%3)/2)+u*.2,0,1));
+        glow(c,x,y,8,'255,200,140',.4*salt)}
+      c.globalCompositeOperation='source-over'}
+    // ラベル
+    txt(c,'北極海(約5000万年前)',W*0.5,top+H*0.03,11.5,'rgba(215,235,250,'+sm(t,.3,1.5)+')','center',700);
+    const l2=sm(t,5.5,7);
+    if(l2>0)txt(c,'泥の中のアゾラ化石',cx+68,fy+H*0.04,11,'rgba(190,255,170,'+l2+')','left',700);
+    const l3=sm(t,10.5,12);
+    if(l3>0)txt(c,'浮きシダ(アゾラ)',W*0.5,sy-H*0.045,11.5,'rgba(190,255,170,'+l3+')','center',700);
+    const l4=sm(t,15,16.5)*(1-sm(t,19,20));
+    if(l4>0)txt(c,'約80万年',W*0.5,sy+H*0.07,13,'rgba(235,255,210,'+l4+')','center',700);
+    const l5=sm(t,21.5,23);
+    if(l5>0)txt(c,'海の水の入れ替わりで決まった？',W*0.5,bot+H*0.065,12,'rgba(255,225,190,'+l5+')','center',700);
+    txt(c,'模式図',W-12,bot+H*0.045,10,'rgba(225,238,250,.8)','right');
+  }
+});
+
+window.SCENES=[S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
