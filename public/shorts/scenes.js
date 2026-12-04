@@ -3659,5 +3659,91 @@ S.push({
   }
 });
 
-window.SCENES=[S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+S.push({
+  id:'locust',pin:{t:12,text:'群れ型に！'},hook:['脚をさわると、','バッタは群れる？'],tag:'脳と群れ',dur:25,
+  title:'脚への刺激で、バッタは群れ型に変わる？',
+  beats:[
+    {t:0,text:'ひとり育ちのバッタは<br><b>仲間を避ける</b>'},
+    {t:5,text:'<b>後ろ脚</b>をなで続けると…'},
+    {t:10,text:'約2時間で<br>仲間に<b>寄っていく</b>'},
+    {t:15,text:'このとき胸の神経で<br><b>セロトニン</b>が増える'},
+    {t:20,text:'薬で働きを止めると<br><b>群れ型にならない</b>'}
+  ],
+  more:'サバクトビバッタは、ふだんは仲間を避けてくらす「孤独型」ですが、混み合うと寄り集まる「群生型」に変わります。Anstey らの実験では、後ろ脚への刺激や、仲間の姿とにおいで、数時間のうちに行動が群生型に切り替わりました。このとき胸の神経節のセロトニンが増え、いちばん群れ型の行動をした個体は、いちばん孤独型の個体の約3倍でした。セロトニンの働きを薬で止めると切り替わらず、逆にセロトニンを与えると、混み合わせなくても群れ型の行動が出ました。',
+  caveat:'これは模式図です。バッタの形・数・動き・光る粒は絵で、実験の配置ではありません。確かめたのは実験室での「行動」の切り替わりで、体の色や形の変化や、野外で大群ができる過程そのものを示したものではありません。確認したのは Anstey ら 2009 の本文(大学サーバーのPDF)です。反論・別の結果もあります。別の種のトノサマバッタでは、脳のセロトニンは逆に孤独型の行動を強めたと報告されています(Guo ら 2013)。サバクトビバッタでも、行動の切り替わりはもっと遅いとする批判があり、原著の著者を含むチームは反論しています(Rogers ら 2014)。',
+  source:{short:'Anstey et al. 2009, Science',cite:'Anstey, M. L., Rogers, S. M., Ott, S. R., Burrows, M., & Simpson, S. J. (2009). Serotonin mediates behavioral gregarization underlying swarm formation in desert locusts. Science, 323(5914), 627–630. https://doi.org/10.1126/science.1165939 / 別の結果: Guo, X., Ma, Z., & Kang, L. (2013). Frontiers in Behavioral Neuroscience, 7, 129.',query:'Serotonin mediates behavioral gregarization underlying swarm formation in desert locusts'},
+  init(W,H){const r=rng(6061);
+    const home=[[.13,.12],[.5,.05],[.87,.15],[.24,.45],[.72,.40],[.08,.80],[.46,.62],[.91,.70],[.30,.95],[.68,.92]];
+    return{bugs:home.map((h,i)=>({hx:h[0],hy:h[1],a:r()*TAU,p:r()*TAU,
+      gx:.5+Math.cos(i*2.4)*(.05+.021*i),gy:.5+Math.sin(i*2.4)*(.07+.031*i)}))}},
+  draw(c,t,W,H,s){
+    const top=H*0.14;
+    vgrad(c,0,0,W,H,[[0,'#1c140c'],[0.55,'#2a1c0e'],[1,'#0c0805']]);
+    // バッタ1匹(横から/上から見た簡単な形)。dir=向き
+    const bug=(x,y,sc,ang,ph,col)=>{
+      c.save();c.translate(x,y);c.rotate(ang);if(Math.cos(ang)<0)c.scale(1,-1);c.scale(sc,sc);
+      c.strokeStyle=col;c.fillStyle=col;c.lineCap='round';c.lineJoin='round';
+      c.beginPath();c.ellipse(-2,0,12,3.6,0,0,TAU);c.fill();
+      c.beginPath();c.arc(11,-1,3.6,0,TAU);c.fill();
+      c.lineWidth=.8;c.beginPath();c.moveTo(13,-3);c.quadraticCurveTo(17,-10,22,-10);c.stroke();
+      const k=Math.sin(ph)*1.2;
+      c.lineWidth=1.8;c.beginPath();c.moveTo(-1,1);c.lineTo(-10,-8+k);c.lineTo(-15,7);c.stroke(); // 後ろ脚
+      c.lineWidth=1.1;[[3,6],[8,11]].forEach(l=>{c.beginPath();c.moveTo(l[0],2);c.lineTo(l[1]+k,8);c.stroke()});
+      c.fillStyle='#1c140c';c.beginPath();c.arc(12,-2,1,0,TAU);c.fill();
+      c.restore();
+    };
+    // ── 上段: 1匹の拡大図 ──
+    const bx=W*0.5,by=top+H*0.085,S0=4.2;
+    const ly=Math.max(top+H*0.012,116); // 分類タグと重ならない高さ
+    const blocked=sm(t,19.4,20.4);
+    c.globalCompositeOperation='lighter';glow(c,bx,by,90,'255,180,90',.12);c.globalCompositeOperation='source-over';
+    bug(bx,by,S0,0,t*1.5,'#c9a46a');
+    // 後ろ脚をなでる筆
+    const brush=sm(t,4.6,5.6)*(1-sm(t,12,13)*.0)*(1-sm(t,14.2,15));
+    const brush2=sm(t,20.4,21.2);
+    const br=Math.max(brush,brush2);
+    if(br>0){const kx=bx-10*S0,ky=by-8*S0,w=Math.sin(t*7)*11;
+      c.globalAlpha=br;c.strokeStyle='#e9eef5';c.lineWidth=3;c.lineCap='round';
+      c.beginPath();c.moveTo(kx-34+w,ky-24);c.lineTo(kx-8+w,ky+2);c.stroke();
+      c.lineWidth=1;for(let i=-3;i<=3;i++){c.beginPath();c.moveTo(kx-8+w,ky+2);c.lineTo(kx+w+i*2.4,ky+13-Math.abs(i));c.stroke()}
+      c.globalAlpha=1;
+      txt(c,'後ろ脚をなでる',16,ly,11.5,'rgba(235,240,250,'+br+')','left',700)}
+    // 胸の神経のセロトニン
+    const ser=sm(t,15,17.5);
+    if(ser>0){c.globalCompositeOperation='lighter';
+      for(let i=0;i<18;i++){const on=clamp(ser*1.5-i/36);if(on<=0)continue;
+        const x=bx+8+Math.cos(i*2.4+t*.9)*(3+i*1.25),y=by+Math.sin(i*2.4+t*.9)*(2+i*.55);
+        glow(c,x,y,6,'60,235,200',.42*on);c.fillStyle='rgba(190,255,235,'+on+')';c.beginPath();c.arc(x,y,1.5,0,TAU);c.fill()}
+      c.globalCompositeOperation='source-over';
+      txt(c,'胸の神経のセロトニン',W-14,by+H*0.058,11.5,'rgba(160,255,215,'+ser+')','right',700)}
+    // 薬で働きを止める
+    if(blocked>0){const x=bx+14,y=by;c.globalAlpha=blocked;c.strokeStyle='#ff8a78';c.lineWidth=4;c.lineCap='round';
+      c.beginPath();c.moveTo(x-17,y-17);c.lineTo(x+17,y+17);c.moveTo(x+17,y-17);c.lineTo(x-17,y+17);c.stroke();c.globalAlpha=1;
+      txt(c,'働きを止める薬',W-14,ly,11.5,'rgba(255,170,150,'+blocked+')','right',700)}
+    // ── 下段: 仲間との距離 ──
+    const fx=20,fw=W-40,fy=H*0.355,fh=H*0.195;
+    c.strokeStyle='rgba(255,220,170,.22)';c.lineWidth=1;c.strokeRect(fx-8,fy-14,fw+16,fh+28);
+    // 群れる度合い: 10→12秒で集まる。薬の場面は別のバッタで、集まらない
+    const swap=sm(t,19.2,19.8)*(1-sm(t,19.8,20.4));   // 場面の切り替え
+    const greg=t<19.8?sm(t,9.8,12.2):0;
+    const col=lerpColor([186,170,130],[255,196,92],greg);
+    c.globalAlpha=1-swap;
+    s.bugs.forEach((b,i)=>{
+      const j=Math.sin(t*1.4+b.p);
+      const x=fx+mix(b.hx,b.gx,greg)*fw+Math.cos(t*.9+b.p)*4,y=fy+mix(b.hy,b.gy,greg)*fh+j*3;
+      // 孤独型は外向き、群れ型は中心向き
+      const out=Math.atan2(b.hy-.5,b.hx-.5),inw=Math.atan2((.5-b.gy)*fh,(.5-b.gx)*fw)+j*.25;
+      bug(x,y,1.35,greg>.5?inw:out+j*.2,t*6+i,col);
+    });
+    c.globalAlpha=1;
+    if(greg>0){c.globalCompositeOperation='lighter';glow(c,fx+fw*.5,fy+fh*.5,100,'255,170,60',.2*greg);c.globalCompositeOperation='source-over'}
+    const lab=t<10.8?'仲間を避ける(孤独型)':t<19.8?'仲間に寄る(群れ型)':'別のバッタ: 寄っていかない';
+    txt(c,lab,fx,fy-26,11.5,'rgba(255,232,195,'+sm(t,.3,1.5)+')','left',700);
+    const l2=sm(t,10.5,11.5)*(1-sm(t,18.8,19.4));
+    if(l2>0)txt(c,'約2時間後',W-14,fy-26,11.5,'rgba(255,215,130,'+l2+')','right',700);
+    txt(c,'模式図',W-12,fy+fh+27,10,'rgba(240,232,215,.8)','right');
+  }
+});
+
+window.SCENES=[S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
