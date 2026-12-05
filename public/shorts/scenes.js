@@ -3745,5 +3745,115 @@ S.push({
   }
 });
 
-window.SCENES=[S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+S.push({
+  id:'raft',pin:{t:12,text:'生きて到着！'},hook:['津波の漂流物で、','命が海を渡る？'],tag:'海を越える命',dur:25,
+  title:'津波の漂流物が、生きものを運んだ？',
+  beats:[
+    {t:0,text:'2011年の津波で<br>多くの物が<b>海へ流れた</b>'},
+    {t:5,text:'そこには日本の海辺の<br><b>生きもの</b>がついていた'},
+    {t:10,text:'太平洋を渡り<br><b>北米やハワイ</b>に着いた'},
+    {t:15,text:'生きて着いたのは<br>少なくとも<b>289種</b>'},
+    {t:20,text:'長旅の多くは<br><b>腐らない物</b>に乗って'}
+  ],
+  more:'多くの命が失われた2011年の東日本大震災の津波では、たくさんの物が海へ流れ出ました。Carlton らは、北米やハワイに流れ着いた日本の漂流物を調べ、日本の沿岸の生きもの289種(16の門にわたる)が生きて海を渡っていたと報告しました。ブイや船、浮き桟橋などで、多くはガラス繊維強化プラスチックや発泡スチロールのような腐らない素材でした。木の漂流物はフナクイムシに壊されやすく、長くはもちませんでした。生きものの到着は、約6年たった2017年にも続いていました。',
+  caveat:'これは模式図です。漂流物の形、生きものの種類や数、航路、時間の縮め方は絵です。289種は調べた漂流物で確認できた数で、原生生物なども含み、著者は実際にはもっと多いとみています。渡ってきたことは、住みついたこととは別です。論文の時点では、この漂流物が原因で定着した例は見つかっていませんでした(定着が分かるまで何年もかかることがあります)。プラスチックや嵐が外来種の侵入を増やすかもしれない、という点は著者の見通しです。確認したのは Carlton ら 2017 の本文(PDF)と、スミソニアンの機関リポジトリの記録です。',
+  source:{short:'Carlton et al. 2017, Science',cite:'Carlton, J. T., Chapman, J. W., Geller, J. B., Miller, J. A., Carlton, D. A., McCuller, M. I., Treneman, N. C., Steves, B. P., & Ruiz, G. M. (2017). Tsunami-driven rafting: Transoceanic species dispersal and implications for marine biogeography. Science, 357(6358), 1402–1406. https://doi.org/10.1126/science.aao1498',query:'Tsunami-driven rafting: Transoceanic species dispersal and implications for marine biogeography'},
+  init(W,H){const r=rng(4711);
+    return{
+      barn:Array.from({length:26},()=>({u:r(),v:r(),s:1.6+r()*2.2,d:r()})),
+      weed:Array.from({length:11},(_,i)=>({u:(i+.3+r()*.4)/11,l:18+r()*28,p:r()*TAU})),
+      wave:Array.from({length:46},()=>({x:r()*W,y:r(),l:8+r()*22,v:10+r()*22})),
+      st:mkStars(40,W,H*.25,77)}},
+  draw(c,t,W,H,s){
+    const top=H*0.14,sea=H*0.31;
+    vgrad(c,0,0,W,sea,[[0,'#071022'],[1,'#1d3a5c']]);
+    vgrad(c,0,sea,W,H-sea,[[0,'#10516b'],[0.35,'#08283f'],[1,'#030b14']]);
+    stars(c,W,H,s.st,t,H*0.22);
+    // 流れ(西→東)
+    c.strokeStyle='rgba(150,220,240,.22)';c.lineWidth=1;
+    s.wave.forEach(w=>{const x=(w.x+t*w.v)%(W+40)-20,y=sea+4+w.y*H*0.13;c.beginPath();c.moveTo(x,y);c.lineTo(x+w.l,y);c.stroke()});
+    const bob=Math.sin(t*1.5)*3,tilt=Math.sin(t*1.1)*.035;
+    const cmp=sm(t,19.4,20.8);           // 木との比較の場面
+    // ── 漂流物(浮き桟橋のかけら) ──
+    const raft=(cx,cy,w,h,life)=>{
+      c.save();c.translate(cx,cy);c.rotate(tilt);
+      c.fillStyle='#c9d3d8';c.fillRect(-w/2,-h*.55,w,h);
+      c.fillStyle='#8f9ea8';c.fillRect(-w/2,h*.12,w,h*.33);
+      c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=1;c.strokeRect(-w/2,-h*.55,w,h);
+      // 海藻
+      c.lineCap='round';
+      s.weed.forEach(d=>{const x=-w/2+d.u*w,y=h*.45,sw=Math.sin(t*2+d.p)*5,len=d.l*w/190*life;if(len<1)return;
+        c.strokeStyle='rgba(110,220,140,'+life+')';c.lineWidth=2.4;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x-7+sw,y+len*.55,x-14+sw*1.6,y+len);c.stroke()});
+      // フジツボと貝
+      s.barn.forEach((b,i)=>{const on=clamp(life*1.6-b.d*.6);if(on<=0)return;
+        const x=-w/2+6+b.u*(w-12),y=h*.14+b.v*h*.34;c.globalAlpha=on;
+        if(i%3){c.fillStyle='#f1e6cf';c.beginPath();c.arc(x,y,b.s*w/190,0,TAU);c.fill();c.fillStyle='#6b5a45';c.beginPath();c.arc(x,y,b.s*w/520,0,TAU);c.fill()}
+        else{c.fillStyle='#2b2f55';c.strokeStyle='#8f9bd8';c.lineWidth=.8;c.beginPath();c.ellipse(x,y+3,b.s*2.2*w/190,b.s*1.1*w/190,1.1,0,TAU);c.fill();c.stroke()}
+        c.globalAlpha=1});
+      // カニと魚
+      if(life>0){c.globalAlpha=life;
+        const kx=Math.sin(t*.8)*w*.22,ky=-h*.55-6,k=w/190;
+        c.strokeStyle='#ff9a6a';c.fillStyle='#ff9a6a';c.lineWidth=1.6*k;
+        c.beginPath();c.ellipse(kx,ky,9*k,5.5*k,0,0,TAU);c.fill();
+        [-1,1].forEach(d=>{for(let i=0;i<3;i++){c.beginPath();c.moveTo(kx+d*6*k,ky);c.lineTo(kx+d*(13+i*2)*k,ky+(-3+i*4+Math.sin(t*5+i))*k);c.stroke()}
+          c.beginPath();c.arc(kx+d*11*k,ky-8*k,2.8*k,0,TAU);c.fill()});
+        fish(c,-w*.62+Math.sin(t*1.3)*7,h*.9+Math.cos(t*1.7)*3,1.3*k,1,'#9fe3ff');
+        fish(c,w*.55+Math.cos(t*1.1)*8,h*1.15,1.0*k,-1,'#ffd27a');
+        c.globalAlpha=1}
+      c.restore();
+    };
+    const life=sm(t,4.8,7);
+    const rx=mix(W*0.5,W*0.73,cmp),ry=sea-4+bob,rw=mix(190,120,cmp),rh=mix(44,30,cmp);
+    if(life>0){c.globalCompositeOperation='lighter';glow(c,rx,ry+8,rw*.75,'110,255,190',.2*life);c.globalCompositeOperation='source-over'}
+    raft(rx,ry,rw,rh,life);
+    // ── 木の漂流物は穴があいて崩れる ──
+    if(cmp>0){
+      const br=sm(t,21,23.6),wx=W*0.26,wy=sea-2+Math.sin(t*1.5+2)*3;
+      c.globalAlpha=cmp;
+      for(let i=0;i<5;i++){const off=(i-2)*23;c.save();
+        c.translate(wx+off+(i-2)*br*5,wy+br*(8+((i*7)%11)*2));c.rotate(tilt+br*(i%2?.45:-.38));
+        c.fillStyle='#8a5a34';c.fillRect(-11,-13,23,26);
+        c.fillStyle='#b07b49';c.fillRect(-11,-13,23,5);
+        c.fillStyle='#2a190c';for(let k=0;k<4;k++){if(br*5>k){c.beginPath();c.arc(-6+((i*5+k*9)%14),-5+((i*3+k*7)%15),2.1,0,TAU);c.fill()}}
+        c.restore()}
+      c.globalAlpha=1;
+      const ly=sea-H*0.075;
+      txt(c,'木',wx,ly,13,'rgba(255,214,170,'+cmp+')','center',700);
+      txt(c,'腐らない素材',rx,ly,13,'rgba(220,240,255,'+cmp+')','center',700);
+      txt(c,'フナクイムシに壊される',wx,sea+H*0.075,11,'rgba(255,214,170,'+br+')','center',700);
+      txt(c,'長くもつ',rx,sea+H*0.075,11,'rgba(220,240,255,'+br+')','center',700);
+    }
+    // ── 説明ラベル ──
+    const ly0=Math.max(top+H*0.014,118);
+    const l1=sm(t,5.6,6.8)*(1-sm(t,14.4,15));
+    if(l1>0)txt(c,'貝・フジツボ・カニ・海藻など',W*0.5,ly0,12,'rgba(200,255,225,'+l1+')','center',700);
+    const l2=sm(t,15,16)*(1-sm(t,19.2,19.8));
+    if(l2>0){const n=Math.round(289*sm(t,15,16.8));
+      txt(c,n+'種以上',W*0.5,ly0+8,30,'rgba(190,255,215,'+l2+')','center',900)}
+    // ── 太平洋の航路(模式図) ──
+    const my=H*0.50,x0=44,x1=W-62,u=sm(t,5,12);
+    const pt=v=>[mix(x0,x1,v),my-Math.sin(v*Math.PI)*H*0.038];
+    c.setLineDash([3,5]);c.strokeStyle='rgba(190,230,245,.5)';c.lineWidth=1.2;c.beginPath();
+    for(let i=0;i<=40;i++){const p=pt(i/40);i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])}c.stroke();c.setLineDash([]);
+    c.strokeStyle='#7dffc4';c.lineWidth=2.4;c.beginPath();
+    for(let i=0;i<=40;i++){const p=pt(u*i/40);i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])}c.stroke();
+    const here=pt(u);
+    c.globalCompositeOperation='lighter';glow(c,here[0],here[1],16,'125,255,196',.8);
+    const arr=sm(t,11.8,12.4);
+    if(arr>0)glow(c,x1,my,44,'255,215,120',.55*arr);
+    // 次々に着く小さな漂流物
+    if(t>12.4)for(let i=0;i<7;i++){const p=pt(((t-12.4)*.11+i/7)%1);glow(c,p[0],p[1]+Math.sin(i*3)*6,7,'255,215,140',.55)}
+    c.globalCompositeOperation='source-over';
+    c.fillStyle='#eaf4ff';[[x0,my],[x1,my]].forEach(p=>{c.beginPath();c.arc(p[0],p[1],4,0,TAU);c.fill()});
+    c.fillStyle='#eaf4ff';c.fillRect(here[0]-5,here[1]-3,10,6);
+    txt(c,'日本',x0,my+17,12,'#eaf4ff','center',700);
+    txt(c,'北米・ハワイ',x1,my+17,12,'#eaf4ff','center',700);
+    txt(c,'太平洋',W*0.5,my-H*0.012,11,'rgba(170,215,240,.85)','center',700);
+    const l3=sm(t,12.6,13.6);
+    if(l3>0)txt(c,'約6年後も流れ着いた',W*0.5,my+H*0.052,12,'rgba(255,225,165,'+l3+')','center',700);
+    txt(c,'模式図',W-12,my+H*0.08,10,'rgba(225,238,250,.8)','right');
+  }
+});
+
+window.SCENES=[S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
