@@ -3970,6 +3970,84 @@ S.push({
     txt(c,'模式図',W-12,H*0.64,10,'rgba(225,238,250,.8)','right');
   }
 });
+S.push({
+  id:'hadza',pin:{t:13,text:'もどってきた！'},hook:['腸の菌は、','季節で消える？'],tag:'腸内細菌と暮らし',dur:25,
+  title:'狩猟採集民の腸の菌は、季節で入れ替わる？',
+  beats:[
+    {t:0,text:'タンザニアの狩猟採集民<br><b>ハッザ</b>のうんちを調べた'},
+    {t:4.5,text:'<b>188人</b>、1年にわたって'},
+    {t:8,text:'雨季になると、ある菌が<br><b>検出できなくなった</b>'},
+    {t:13.2,text:'乾季になると、その菌が<br><b>もどってきた</b>'},
+    {t:18,text:'工業化した社会の腸には<br>この仲間が<b>少ない</b>'}
+  ],
+  more:'Smits らは、タンザニアのハッザ族の便350サンプル(188人、2か所の野営地、1年)の菌を調べました。雨季(11〜4月)と乾季(5〜10月)で菌の構成が変わり、一部の菌は検出できなくなって、あとでまた現れました。2年続けた乾季の構成は互いに似て、あいだの雨季とはちがいました。世界18集団との比較では、ハッザで季節によって大きく動く菌は、工業化した社会と伝統的な暮らしの集団を分ける菌と重なり、工業化した社会の人では減っていることが示唆されました。',
+  caveat:'これは模式図です。菌の形・数・動き・色・時間は絵で、実際の観察の映像ではありません。「検出できなくなる」は、遺伝子の読み取りで見つからなくなるという意味で、体からいなくなったとは限りません。この研究には、乾季のほうが菌の種類が多いという結果や季節ごとの分け方が再現できない、食事の記録が足りない、都市の欧米人の季節データがないので「失われた」とは言えない、という批判の投稿(bioRxiv 2018)があります。著者たち自身も、近代化にともなう食事以外の多くの要因が関わりうると述べています。棒グラフの約30%と約8%は、本文にある科(Prevotellaceae)の平均の値で、集団の選び方に左右されます。確認したのは書誌と、PMCの本文です(要約ツール経由で読んだため、細部は未確認)。',
+  source:{short:'Smits et al. 2017, Science',cite:'Smits, S. A., Leach, J., Sonnenburg, E. D., Gonzalez, C. G., Lichtman, J. S., Reid, G., Knight, R., Manjurano, A., Changalucha, J., Elias, J. E., Dominguez-Bello, M. G., & Sonnenburg, J. L. (2017). Seasonal cycling in the gut microbiome of the Hadza hunter-gatherers of Tanzania. Science, 357(6353), 802–806. https://doi.org/10.1126/science.aan4834',query:'Seasonal cycling in the gut microbiome of the Hadza hunter-gatherers of Tanzania'},
+  init(W,H){const r=rng(5112);
+    return{
+      bac:Array.from({length:44},(_,i)=>({a:r()*TAU,d:Math.sqrt(r())*.86,p:r()*TAU,sp:.25+r()*.4,seas:i%5<2,sz:2.6+r()*2.2,ret:r()*1.2})),
+      rain:Array.from({length:46},()=>({x:r()*W,y:r(),v:150+r()*120,l:6+r()*8})),
+      dust:Array.from({length:22},()=>({x:r()*W,y:r(),p:r()*TAU}))}},
+  draw(c,t,W,H,s){
+    const wet=sm(t,6,7.4)*(1-sm(t,12.6,13.6));
+    const cmp=sm(t,17.2,18.4);
+    // 空: 乾季は暖色、雨季は青
+    const top=[mix(34,10,wet),mix(24,28,wet),mix(14,44,wet)],bot=[mix(70,14,wet),mix(40,40,wet),mix(18,52,wet)];
+    vgrad(c,0,0,W,H*0.66,[[0,'rgb('+top.map(Math.round)+')'],[1,'rgb('+bot.map(Math.round)+')']]);
+    if(wet<0.98){c.globalCompositeOperation='lighter';
+      s.dust.forEach(d=>glow(c,d.x,H*0.12+d.y*H*0.5,5,'255,200,120',(.15+.12*Math.sin(t*1.5+d.p))*(1-wet)*(1-cmp*.6)));
+      c.globalCompositeOperation='source-over'}
+    if(wet>0.02){c.strokeStyle='rgba(170,210,255,'+(.4*wet)+')';c.lineWidth=1;
+      s.rain.forEach(d=>{const y=((d.y*H*0.6+t*d.v)%(H*0.6))+H*0.04,x=d.x-(y*.15);c.beginPath();c.moveTo(x,y);c.lineTo(x-d.l*.15,y+d.l);c.stroke()})}
+    // 季節の帯
+    const bx=24,bw=W-48,by=H*0.215;
+    const lab=(x,w,a,txtS,col)=>{c.fillStyle='rgba('+col+','+a+')';c.fillRect(x,by-9,w,18);txt(c,txtS,x+w/2,by,11,'#fff','center',700)};
+    lab(bx,bw*.28,.35,'乾季','255,180,80');lab(bx+bw*.28,bw*.44,.35,'雨季','110,160,255');lab(bx+bw*.72,bw*.28,.35,'乾季','255,180,80');
+    const mk=bx+bw*clamp(t/22);
+    c.fillStyle='#fff';c.beginPath();c.moveTo(mk,by+11);c.lineTo(mk-5,by+19);c.lineTo(mk+5,by+19);c.fill();
+    // 腸(模式図)
+    const cx=W/2,cy=H*0.43,R=Math.min(W*0.3,H*0.14),ga=1-cmp*.75;
+    c.save();c.globalAlpha=ga;
+    c.fillStyle='rgba(255,150,130,.10)';c.beginPath();c.arc(cx,cy,R,0,TAU);c.fill();
+    c.strokeStyle='rgba(255,190,170,.55)';c.lineWidth=2;c.beginPath();c.arc(cx,cy,R,0,TAU);c.stroke();
+    s.bac.forEach(b=>{
+      const ang=b.a+t*b.sp*.3,d=b.d*R*.92,x=cx+Math.cos(ang)*d+Math.sin(t*b.sp*3+b.p)*4,y=cy+Math.sin(ang)*d+Math.cos(t*b.sp*2.6+b.p)*4;
+      if(!b.seas){c.globalCompositeOperation='lighter';glow(c,x,y,b.sz*3,'110,230,210',.35);c.globalCompositeOperation='source-over';
+        c.fillStyle='#8ff0dc';c.beginPath();c.arc(x,y,b.sz,0,TAU);c.fill();return}
+      const gone=sm(t,7+b.ret*.8,9.5+b.ret*.8),back=sm(t,13+b.ret*.4,14.4+b.ret*.4);
+      const vis=gone>0&&back<1?(1-gone)*(1-back)+back:1-gone+back*gone;
+      const a=clamp(gone>0?(back>0?back:1-gone):1);
+      // 消えた場所には、うすい輪だけ残す
+      if(gone>0.4&&back<0.5){c.strokeStyle='rgba(255,200,120,'+(.35*(1-back*2))+')';c.lineWidth=1;c.setLineDash([2,3]);c.beginPath();c.arc(x,y,b.sz+2,0,TAU);c.stroke();c.setLineDash([])}
+      const al=Math.max(a,0.0);
+      if(al>0.02){c.globalCompositeOperation='lighter';glow(c,x,y,b.sz*4.5,'255,190,90',.5*al);
+        const fl=back>0&&back<1?Math.sin(back*Math.PI):0;if(fl>0)glow(c,x,y,b.sz*9,'255,240,170',.6*fl);
+        c.globalCompositeOperation='source-over';c.globalAlpha=ga*al;c.fillStyle='#ffc86e';c.beginPath();c.arc(x,y,b.sz*1.1,0,TAU);c.fill();c.globalAlpha=ga}
+    });
+    c.restore();
+    // 凡例
+    if(cmp<.5){c.globalAlpha=1-cmp*2;
+      c.fillStyle='#8ff0dc';c.beginPath();c.arc(28,H*0.60,4,0,TAU);c.fill();txt(c,'あまり変わらない菌',38,H*0.60,11,'#d6e8ee');
+      c.fillStyle='#ffc86e';c.beginPath();c.arc(W/2+8,H*0.60,4,0,TAU);c.fill();txt(c,'季節で消えやすい菌',W/2+18,H*0.60,11,'#ffe0a8');
+      c.globalAlpha=1}
+    const nd=sm(t,7.6,8.6)*(1-sm(t,12.2,12.8));
+    txt(c,'ハッザの腸(模式図)',W/2,H*0.268,11,'rgba(230,240,250,'+(.85*(1-nd)*(1-cmp))+')','center',500);
+    if(nd>0)txt(c,'点線の輪 = 検出できない',W/2,H*0.268,12,'rgba(255,220,160,'+nd+')','center',700);
+    // 比較パネル
+    if(cmp>0){const x=30,w=W-60,y0=H*0.27,g=sm(t,18.4,20.4);
+      c.globalAlpha=cmp;
+      txt(c,'プレボテラ科(菌の科)の平均の割合',W/2,y0-6,12,'#eaf4ff','center',700);
+      const row=(yy,label,val,col,tc)=>{txt(c,label,x,yy,11,tc,'left',700);
+        c.fillStyle='rgba(255,255,255,.12)';c.fillRect(x,yy+10,w,16);c.fillStyle=col;c.fillRect(x,yy+10,w*val*g/0.4,16);
+        txt(c,'約'+Math.round(val*100)+'%',x+w*val*g/0.4+6,yy+18,12,tc,'left',900)};
+      row(y0+22,'伝統的な暮らしの集団',.298,'#ffc86e','#ffe0a8');
+      row(y0+72,'工業化した社会',.076,'#8da2ad','#d6e8ee');
+      txt(c,'18集団の比較。この仲間は工業化社会で少ない',W/2,y0+128,10.5,'#b9cdd8','center',500);
+      c.globalAlpha=1}
+    txt(c,'模式図',W-12,H*0.64,10,'rgba(225,238,250,.8)','right');
+  }
+});
 
-window.SCENES=[S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+
+window.SCENES=[S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
