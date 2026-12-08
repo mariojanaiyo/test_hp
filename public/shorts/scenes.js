@@ -4047,7 +4047,114 @@ S.push({
     txt(c,'模式図',W-12,H*0.64,10,'rgba(225,238,250,.8)','right');
   }
 });
+S.push({
+  id:'moss',pin:{t:15,text:'氷が広がる？'},hook:['コケが地球を','冷やした？'],tag:'植物と気候',dur:26,
+  title:'陸の最初の植物は、地球を冷やした？',
+  beats:[
+    {t:0,text:'大昔の陸に広がった<br><b>コケのような植物</b>'},
+    {t:5,text:'すると、<b>岩がとける</b>のが<br>速まった(と考えられる)'},
+    {t:10,text:'岩がとける反応は、<br>空気の<b>CO₂</b>を使う'},
+    {t:15.2,text:'CO₂が減って、<br><b>氷床</b>が育ったのかもしれない'},
+    {t:20.4,text:'でも「効き目は<b>小さい</b>」という<br>実験もある'}
+  ],
+  more:'オルドビス紀の後期(約4億4400万年前まで)には、氷河期が始まりました。Lenton らは、根も維管束もないコケのような植物が陸に広がって岩の化学的な風化を速め、大気のCO₂を氷床が育つほど減らしたのかもしれない、と提案しました。Porada らのモデル(2016)では、コケや地衣類が当時の岩を風化させる力は、今の地球全体の化学的風化の約3倍に達しうると見積もられています。',
+  caveat:'これは模式図です。植物の形、CO₂の粒、地球と氷の大きさ、時間は絵で、当時の観察ではありません。この説は決着していません。Quirk ら(2015)は、菌と共生するゼニゴケの仲間を使った実験で、粒の表面では風化が速まるものの根が浅いため、陸全体での効き目は今の樹木の数%ほどと小さく、オルドビス紀の氷河期には別の原因が必要だと主張しています。Porada らの値はモデルの見積もりで、条件によって小さくなり、著者には Lenton も含まれます。Lenton ら(2012)は書誌と抄録の冒頭部分(2文)だけを確認し、本文は読めていません。',
+  source:{short:'Lenton et al. 2012, Nat Geosci',cite:'Lenton, T. M., Crouch, M., Johnson, M., Pires, N., & Dolan, L. (2012). First plants cooled the Ordovician. Nature Geoscience, 5(2), 86–89. https://doi.org/10.1038/ngeo1390 / Porada, P., et al. (2016). High potential for weathering and climate effects of non-vascular vegetation in the Late Ordovician. Nature Communications, 7, 12113. https://doi.org/10.1038/ncomms12113 / 反論: Quirk, J., et al. (2015). Constraining the role of early land plants in Palaeozoic weathering and global cooling. Proceedings of the Royal Society B, 282, 20151115. https://doi.org/10.1098/rspb.2015.1115',query:'First plants cooled the Ordovician'},
+  init(W,H){const r=rng(4440);
+    return{
+      st:mkStars(40,W,H*0.35,91),
+      co2:Array.from({length:30},(_,i)=>({x:18+r()*(W*0.66),y:0.19+r()*0.17,p:r()*TAU,go:i<22?9.6+r()*6.4:99,lx:30+r()*(W*0.5)})),
+      moss:Array.from({length:64},(_,i)=>({u:(i+r()*.8)/64,h:5+r()*8,p:r()*TAU,d:r()})),
+      rock:Array.from({length:60},()=>({x:r(),y:r(),s:3+r()*9})),
+      ion:Array.from({length:34},()=>({u:r(),p:r(),v:.16+r()*.14}))}},
+  draw(c,t,W,H,s){
+    const cold=sm(t,12,18.5);
+    const gy=x=>H*0.43+(x/W)*H*0.055+Math.sin(x*.045)*5;
+    const sea=H*0.505,shore=W*0.7;
+    vgrad(c,0,0,W,H,[[0,lerpColor([48,18,14],[6,12,32],cold)],[0.42,lerpColor([128,58,30],[40,76,112],cold)],[1,'#05080d']]);
+    c.globalAlpha=cold;stars(c,W,H,s.st,t,H*0.3);c.globalAlpha=1;
+    // 地球(右上): 氷が広がる
+    const ex=W-62,ey=H*0.235,R=34,ice=sm(t,13.4,19);
+    c.globalCompositeOperation='lighter';glow(c,ex,ey,R*1.8,cold>.5?'140,200,255':'255,150,90',.28);c.globalCompositeOperation='source-over';
+    c.save();c.beginPath();c.arc(ex,ey,R,0,TAU);c.clip();
+    c.fillStyle='#1d5f86';c.fillRect(ex-R,ey-R,R*2,R*2);
+    c.fillStyle='#8a6a45';
+    [[-10,14,22,14,.3],[12,-12,13,9,-.5],[-18,-14,9,6,.4]].forEach(b=>{c.beginPath();c.ellipse(ex+b[0],ey+b[1],b[2],b[3],b[4],0,TAU);c.fill()});
+    const iy=ey+R-ice*R*0.95;
+    c.fillStyle='#eefaff';c.beginPath();c.moveTo(ex-R,ey+R);
+    for(let x=-R;x<=R;x+=6)c.lineTo(ex+x,iy+Math.sin(x*.4)*3*ice+Math.abs(x)*.12);
+    c.lineTo(ex+R,ey+R);c.fill();
+    c.restore();
+    c.strokeStyle='rgba(220,240,255,.6)';c.lineWidth=1.4;c.beginPath();c.arc(ex,ey,R,0,TAU);c.stroke();
+    if(ice>0&&t>15&&t<17){const k=(t-15)/2;c.strokeStyle='rgba(210,245,255,'+(1-k)+')';c.lineWidth=2;c.beginPath();c.arc(ex,ey,R+k*34,0,TAU);c.stroke()}
+    // 海
+    vgrad(c,shore-30,sea,W-shore+30,H-sea,[[0,'#1b6f8a'],[0.35,'#06202e'],[1,'#05080d']]);
+    // 陸(岩)
+    c.save();c.beginPath();c.moveTo(0,gy(0));
+    for(let x=0;x<=shore;x+=8)c.lineTo(x,gy(x));
+    c.lineTo(shore+16,sea+14);c.lineTo(shore+34,H*0.64);c.lineTo(shore+60,H);c.lineTo(0,H);c.closePath();
+    c.fillStyle='#4a3d38';c.fill();c.clip();
+    s.rock.forEach(o=>{c.fillStyle='rgba(180,160,150,.17)';c.beginPath();c.arc(o.x*(shore+30),H*0.45+o.y*H*0.19,o.s,0,TAU);c.fill()});
+    c.restore();
+    vgrad(c,0,H*0.6,W,H*0.4,[[0,'rgba(5,8,13,0)'],[0.45,'#05080d'],[1,'#05080d']]);
+    // コケが広がる
+    const spread=sm(t,.8,8);
+    s.moss.forEach(m=>{
+      if(m.u>spread)return;
+      const x=m.u*shore,y=gy(x),k=clamp((spread-m.u)*7),h=m.h*k;
+      c.strokeStyle=m.d>.5?'#9be36a':'#5fbf5a';c.lineWidth=2.4;c.lineCap='round';
+      for(let i=-1;i<=1;i++){c.beginPath();c.moveTo(x+i*2,y+2);c.quadraticCurveTo(x+i*4,y-h*.5,x+i*5+Math.sin(t*1.6+m.p),y-h*(i?.7:1));c.stroke()}
+      c.globalCompositeOperation='lighter';glow(c,x,y-3,9,'150,255,130',.16*k);c.globalCompositeOperation='source-over';
+      // 岩の割れ目
+      const cr=sm(t,5.2+m.d*3,8.2+m.d*3);
+      if(cr>0&&m.d>.45){c.strokeStyle='rgba(255,210,140,'+(.7*cr)+')';c.lineWidth=1.1;c.beginPath();c.moveTo(x,y+3);c.lineTo(x+4*cr,y+10*cr+3);c.lineTo(x-1,y+22*cr+3);c.stroke()}
+    });
+    // とけた成分が海へ
+    const fl=sm(t,6.4,8);
+    if(fl>0){c.globalCompositeOperation='lighter';
+      s.ion.forEach(o=>{const u=(o.p+t*o.v)%1,x0=o.u*shore*.85,x=mix(x0,shore+26+o.u*60,u),y=u<.7?mix(gy(x0)+10,sea+12+o.p*12,u/.7):sea+12+o.p*12+(u-.7)*H*0.2*o.u;
+        glow(c,x,y,5,'255,215,140',.75*fl*(1-sm(u,.86,1)))});
+      c.globalCompositeOperation='source-over'}
+    // 海の底にたまる炭素(石灰の層)
+    const dep=sm(t,11.5,19);
+    if(dep>0){c.fillStyle='rgba(240,232,205,.85)';c.beginPath();c.ellipse(W-52,H*0.6,40,2+7*dep,0,0,TAU);c.fill()}
+    // CO2
+    let left=0;
+    s.co2.forEach(p=>{
+      const k=sm(t,p.go,p.go+2.2);
+      if(k>=1)return;
+      left++;
+      const x=mix(p.x+Math.sin(t*.8+p.p)*9,p.lx,k),y=mix(H*p.y+Math.cos(t*.9+p.p)*6,gy(p.lx)-4,k);
+      c.globalCompositeOperation='lighter';glow(c,x,y,13,'255,140,100',.4*(1-k*.5));c.globalCompositeOperation='source-over';
+      c.fillStyle='#ffb59a';c.beginPath();c.arc(x,y,3.4,0,TAU);c.fill();
+      if(p.p<2.2&&k<.7)txt(c,'CO₂',x+6,y-6,9,'rgba(255,215,200,.9)');
+    });
+    // ラベル
+    const a1=sm(t,4,4.5)*(1-sm(t,8.8,9.6));
+    if(a1>0)txt(c,'根のない小さな植物',16,H*0.39,12,'rgba(205,255,180,'+a1+')','left',700);
+    const a2=sm(t,6.8,7.8)*(1-sm(t,13,14));
+    if(a2>0){txt(c,'とけた成分 → 海へ',16,H*0.55,12,'rgba(255,225,165,'+a2+')','left',700)}
+    const a3=sm(t,12.4,13.4)*(1-sm(t,19.4,20.2));
+    if(a3>0)txt(c,'炭素は海の石へ',W-12,H*0.565,11,'rgba(245,238,215,'+a3+')','right',700);
+    const a4=sm(t,13.8,14.8)*(1-sm(t,19.4,20.2));
+    if(a4>0)txt(c,'氷床',ex,ey+R+14,12,'rgba(230,248,255,'+a4+')','center',700);
+    // 賛成と反対
+    const pn=sm(t,20.2,21);
+    if(pn>0){c.globalAlpha=pn;
+      const y=H*0.325,w=(W-36)/2;
+      c.fillStyle='rgba(4,10,18,.92)';c.fillRect(12,y,w,H*0.135);c.fillRect(24+w,y,w,H*0.135);
+      c.strokeStyle='#9be36a';c.lineWidth=1.5;c.strokeRect(12,y,w,H*0.135);
+      c.strokeStyle='#ffb59a';c.strokeRect(24+w,y,w,H*0.135);
+      const col=(x,a,b,d,col)=>{txt(c,a,x,y+H*0.027,11,'#b9cdd8','center',700);txt(c,b,x,y+H*0.069,17,col,'center',900);txt(c,d,x,y+H*0.11,10.5,'#d6e8ee','center',500)};
+      col(12+w/2,'モデルの見積もり','効きうる','岩をとかす力が大きい','#c4ff9e');
+      col(24+w*1.5,'別の実験(2015)','小さい','根が浅いから','#ffc8b0');
+      c.fillStyle='rgba(4,10,18,.92)';c.fillRect(W/2-76,y+H*0.16-12,152,24);
+      txt(c,'まだ決着していない',W/2,y+H*0.16,13,'#ffffff','center',900);
+      c.globalAlpha=1}
+    txt(c,'模式図',W-12,H*0.64,10,'rgba(225,238,250,.8)','right');
+  }
+});
 
 
-window.SCENES=[S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+window.SCENES=[S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
