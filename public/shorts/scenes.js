@@ -3072,5 +3072,112 @@ S.push({
   }
 });
 
-window.SCENES=[S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+S.push({
+  id:'hairworm', pin:{t:12,text:'ごはんの6割！'}, hook:['寄生虫が、','川の魚を養う？'], tag:'寄生と連鎖', dur:24,
+  title:'ハリガネムシが、森と川をつなぐ',
+  beats:[
+    {t:0,text:'虫の中に、<b>寄生虫</b>'},
+    {t:4.5,text:'寄生された虫は、<b>約20倍</b>川に入りやすい'},
+    {t:9.8,text:'イワナの<b>年間エネルギーの6割</b>が、この虫'},
+    {t:15,text:'虫があると、魚は<b>川底の虫</b>をあまり食べない'},
+    {t:19.3,text:'野外実験では、<b>藻が減った</b>'}
+  ],
+  more:'日本の川の上流の調査では、ハリガネムシに寄生されたカマドウマやキリギリスの仲間は約20倍川に入りやすく、絶滅が心配されるイワナがそれを食べて、年間に取るエネルギーの約6割をまかなっていました。別の野外実験では、コオロギ類が川に入ると魚は川底の虫をあまり食べなくなり、その虫たちの影響で藻の量が減り、落ち葉の分解が少し速くなりました。',
+  caveat:'画面は模式図です。20倍と6割は、日本の1本の上流の川での調査(2011年)の値で、どの川にも当てはまるとは限りません。藻と落ち葉の結果は別の野外実験(2012年)で、落ち葉の分解の増え方はわずかでした。私が確認できたのは両論文の抄録までで本文は未確認です。実験の方法や規模、ほかの研究者による追試も確認できていません。',
+  source:{short:'Sato et al. 2011, Ecology',cite:'Sato, T. et al. (2011). Nematomorph parasites drive energy flow through a riparian ecosystem. Ecology, 92(1), 201-207. doi:10.1890/09-1565.1 / Sato, T. et al. (2012). Nematomorph parasites indirectly alter the food web and ecosystem function of streams through behavioural manipulation of their cricket hosts. Ecology Letters, 15(8), 786-793. doi:10.1111/j.1461-0248.2012.01798.x',query:'Nematomorph parasites drive energy flow through a riparian ecosystem'},
+  init(W,H){const r=rng(2011);
+    const cr=Array.from({length:7},(_,i)=>({x0:14+((6-i)*14)+r()*4,t0:i===0?4.6:4.8+i*0.75,tx:150+((i*67)%180)+r()*14,dy:30+r()*60,ph:r()*6}));
+    const st=Array.from({length:7},(_,i)=>({x:128+i*34+r()*10,rx:13+r()*7,ry:6+r()*3}));
+    const bug=Array.from({length:12},(_,i)=>({k:i%7,o:r()*2-1,ph:r()*6}));
+    const al=Array.from({length:84},(_,i)=>({k:i%7,o:r()*2-1,h:4+r()*9,ph:r()*6,v:r()}));
+    const tree=Array.from({length:6},(_,i)=>({x:6+i*20+r()*8,h:50+r()*40}));
+    const leaf=Array.from({length:14},()=>({x:r(),y:r(),ph:r()*6}));
+    return{cr,st,bug,al,tree,leaf}},
+  draw(c,t,W,H,s){
+    const top=H*0.12,bot=H*0.56,wt=top+(bot-top)*0.40,xe=112,bed=bot-8;
+    c.fillStyle='#03080a';c.fillRect(0,0,W,H);
+    vgrad(c,0,top-30,W,wt-top+30,[[0,'#05110f'],[1,'#12281f']]);
+    vgrad(c,0,wt,W,bot-wt,[[0,'#17454e'],[1,'#06161c']]);
+    // 森
+    s.tree.forEach(tr=>{c.fillStyle='#0c1f17';c.beginPath();c.moveTo(tr.x-16,wt-2);c.lineTo(tr.x,wt-2-tr.h);c.lineTo(tr.x+16,wt-2);c.fill()});
+    c.fillStyle='#4a3a22';c.beginPath();c.moveTo(0,wt-2);c.lineTo(xe,wt-2);c.lineTo(xe+14,wt+30);c.lineTo(xe-2,bot);c.lineTo(0,bot);c.fill();
+    c.fillStyle='#6d5a2c';c.fillRect(0,wt-4,xe,4);
+    s.leaf.forEach(l=>{c.fillStyle=l.x<0.5?'#c2672c':'#b98a2e';c.beginPath();c.ellipse(l.x*(xe-10)+4,wt-4-l.y*3,3.5,1.6,l.ph,0,TAU);c.fill()});
+    // 水面
+    c.strokeStyle='rgba(160,225,225,0.4)';c.lineWidth=1;c.beginPath();
+    for(let x=xe;x<=W;x+=6){const y=wt+Math.sin(x*0.09+t*1.8)*1.3;x===xe?c.moveTo(x,y):c.lineTo(x,y)}c.stroke();
+    // 川底の石と藻
+    const fade=sm(t,19.5,22.5);
+    s.st.forEach(q=>{c.fillStyle='#33413d';c.beginPath();c.ellipse(q.x,bed,q.rx,q.ry,0,0,TAU);c.fill()});
+    c.lineCap='round';c.lineWidth=1.8;
+    s.al.forEach(a=>{if(a.v<fade*0.8)return;const q=s.st[a.k],x=q.x+a.o*q.rx*0.85,y=bed-q.ry*Math.sqrt(1-a.o*a.o*0.72);
+      c.strokeStyle='rgba(110,215,100,0.85)';c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+Math.sin(t*1.4+a.ph)*3,y-a.h*0.6,x+Math.sin(t*1.4+a.ph)*5,y-a.h*(1-fade*0.4));c.stroke()});
+    // 落ち葉(川底。終盤で少し欠ける)
+    [[168,bed-12],[300,bed-14]].forEach((p,i)=>{c.save();c.translate(p[0],p[1]);c.rotate(-0.3+i*0.7);
+      c.fillStyle='#b0702c';c.beginPath();c.ellipse(0,0,12,5.5,0,0,TAU);c.fill();
+      c.fillStyle='#06161c';[[-4,-1],[5,2],[1,3]].forEach(h=>{c.beginPath();c.arc(h[0],h[1],2.2*sm(t,20,23),0,TAU);c.fill()});c.restore()});
+    // 川底の虫
+    const ba=0.55+0.45*sm(t,14.5,16);
+    s.bug.forEach((b,i)=>{const q=s.st[b.k],x=q.x+b.o*q.rx+Math.sin(t*0.8+b.ph)*5,y=bed-q.ry-2;
+      c.fillStyle='rgba(245,215,150,'+ba+')';c.beginPath();c.ellipse(x,y,4,2.2,0,0,TAU);c.fill();
+      c.strokeStyle='rgba(245,215,150,'+ba*0.8+')';c.lineWidth=0.8;for(let k=-2;k<=2;k+=2){c.beginPath();c.moveTo(x+k,y+1);c.lineTo(x+k+Math.sin(t*6+b.ph+k),y+4.5);c.stroke()}});
+    if(t>15){const g=sm(t,15,16.5);c.globalCompositeOperation='lighter';s.bug.forEach(b=>{const q=s.st[b.k];glow(c,q.x+b.o*q.rx+Math.sin(t*0.8+b.ph)*5,bed-q.ry-2,9,'255,210,120',0.28*g)});c.globalCompositeOperation='source-over'}
+    const worm=(x,y,len,ang,al,ph)=>{
+      c.save();c.translate(x,y);c.rotate(ang);c.lineCap='round';c.shadowColor='#ff9a5a';c.shadowBlur=8;
+      c.strokeStyle='rgba(255,165,100,'+al+')';c.lineWidth=1.8;c.beginPath();c.moveTo(0,0);
+      for(let u=1;u<=24;u++){const d=len*u/24;c.lineTo(d,Math.sin(d*0.22-t*5+ph)*Math.min(5,d*0.25))}c.stroke();c.restore()};
+    const cricket=(x,y,sc,al,inside)=>{
+      c.save();c.translate(x,y);c.scale(sc,sc);c.strokeStyle='rgba(205,160,105,'+al+')';c.fillStyle='rgba(150,108,66,'+al+')';c.lineWidth=1.4;c.lineCap='round';
+      c.beginPath();c.ellipse(0,-7,9,5,0,0,TAU);c.fill();c.beginPath();c.arc(9,-8,3.4,0,TAU);c.fill();
+      c.beginPath();c.moveTo(-3,-7);c.lineTo(-11,-17);c.lineTo(-13,0);c.stroke();
+      c.beginPath();c.moveTo(2,-4);c.lineTo(4,0);c.moveTo(7,-5);c.lineTo(11,0);c.stroke();
+      c.beginPath();c.moveTo(11,-10);c.quadraticCurveTo(20,-24,4,-26);c.moveTo(11,-9);c.quadraticCurveTo(25,-18,22,-28);c.stroke();
+      if(inside){c.strokeStyle='rgba(255,175,110,'+al+')';c.lineWidth=1.1;c.beginPath();
+        for(let u=0;u<=20;u++){const a=u*0.75+t*3,rr=1+u*0.28;const px=Math.cos(a)*rr*1.25-1,py=-7+Math.sin(a)*rr*0.65;u?c.lineTo(px,py):c.moveTo(px,py)}c.stroke()}
+      c.restore()};
+    // 魚の位置(虫を追う)
+    const fishAt=(i)=>{const bx=[205,285,165][i],by=wt+(bed-wt)*[0.40,0.52,0.60][i];
+      return{x:bx+Math.sin(t*0.9+i*2.1)*26,y:by+Math.sin(t*1.3+i)*5,d:Math.cos(t*0.9+i*2.1)>=0?1:-1}};
+    // 寄生された虫
+    s.cr.forEach((k,i)=>{
+      const u=t-k.t0;
+      if(u<0){const x=k.x0+Math.sin(t*0.9+k.ph)*6+sm(t,k.t0-1,k.t0)*(xe-10-k.x0);
+        cricket(x,wt-4-(i%2)*9,0.9,1,true);c.globalCompositeOperation='lighter';glow(c,x,wt-11-(i%2)*9,13,'255,150,90',0.35);c.globalCompositeOperation='source-over';return}
+      if(u<1.1){const f=u/1.1,x=mix(xe-10,k.tx,f),y=mix(wt-4,wt+10,f)-Math.sin(f*Math.PI)*55;cricket(x,y,1,1,true);return}
+      const w=u-1.1;
+      if(w<1.2){c.strokeStyle='rgba(190,240,245,'+(0.8*(1-w/1.2))+')';c.lineWidth=1.2;c.beginPath();c.ellipse(k.tx,wt,6+w*24,2+w*5,0,0,TAU);c.stroke()}
+      const eat=sm(t,10.2+i*0.7,11.2+i*0.7),f=fishAt(i%3);
+      const y=wt+10+sm(w,0,3)*k.dy*0.5,x=k.tx+w*2;
+      if(eat<1)cricket(mix(x,f.x+f.d*18,eat),mix(y,f.y+7,eat),1-eat*0.6,1-eat*0.5,false);
+      const out=sm(w,0.3,1.8);
+      if(out>0&&t<15)worm(x-6,y-8,34*out,Math.PI+0.5+Math.sin(i)*0.6+w*0.12,out*(1-sm(t,13.5,15)),k.ph)});
+    // イワナ
+    for(let i=0;i<3;i++){const f=fishAt(i);
+      c.save();c.translate(f.x,f.y);c.scale(f.d,1);
+      c.fillStyle='#8fa7a0';c.beginPath();c.moveTo(22,0);c.quadraticCurveTo(6,-11,-14,-2);c.lineTo(-24,-8+Math.sin(t*7+i)*2);c.lineTo(-24,8+Math.sin(t*7+i)*2);c.lineTo(-14,2);c.quadraticCurveTo(6,10,22,0);c.fill();
+      c.fillStyle='#e9f0d8';[[-8,-1],[-1,-4],[4,1],[-3,3],[9,-3]].forEach(d=>{c.beginPath();c.arc(d[0],d[1],1.3,0,TAU);c.fill()});
+      c.fillStyle='#0a1210';c.beginPath();c.arc(15,-2,1.7,0,TAU);c.fill();c.restore()}
+    // 虫めがね
+    const za=sm(t,0,0.2)*(1-sm(t,4,4.8));
+    if(za>0){c.save();c.globalAlpha=za;const zx=250,zy=top+34;
+      c.fillStyle='#10231c';c.beginPath();c.arc(zx,zy,48,0,TAU);c.fill();c.strokeStyle='rgba(255,236,190,0.8)';c.lineWidth=1.5;c.stroke();
+      cricket(zx-3,zy+18,2.9,1,true);c.restore();
+      txt(c,'カマドウマなどの体内',zx,zy+62,11,'rgba(255,236,190,'+za+')','center')}
+    // 数字
+    const d=sm(t,12,13.2)*(1-sm(t,14.6,15.2));
+    if(d>0){const cx=70,cy=bot+42;c.lineWidth=11;c.lineCap='butt';
+      c.strokeStyle='rgba(255,255,255,'+0.15*d+')';c.beginPath();c.arc(cx,cy,28,0,TAU);c.stroke();
+      c.strokeStyle='rgba(255,165,100,'+d+')';c.beginPath();c.arc(cx,cy,28,-Math.PI/2,-Math.PI/2+TAU*0.6*sm(t,12,13.4));c.stroke();
+      txt(c,'60%',cx,cy,15,'rgba(255,236,190,'+d+')','center');
+      txt(c,'イワナが1年に取るエネルギー',114,cy-9,12,'rgba(235,240,235,'+d+')');
+      txt(c,'オレンジ＝寄生された虫から',114,cy+11,11,'rgba(255,190,140,'+d+')')}
+    const n1=sm(t,15.5,16.3)*(1-sm(t,18.8,19.4));
+    if(n1>0)txt(c,'川底の虫が、食べられにくくなる',W/2,bot+22,13,'rgba(255,225,165,'+n1+')','center');
+    const n2=sm(t,19.6,20.5);
+    if(n2>0){txt(c,'藻の量 ↓　落ち葉の分解 少し↑',W/2,bot+22,14,'rgba(190,240,170,'+n2+')','center');
+      txt(c,'模式図',W/2,bot+42,10.5,'rgba(200,210,220,'+n2+')','center')}
+  }
+});
+
+window.SCENES=[S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();

@@ -31,6 +31,7 @@
 | finch | 1981年、ダフネ・メジャー島に来た別種(G. conirostris)のオスが島のガラパゴスフィンチ(G. fortis)と交雑。2代目から家系内でだけ繁殖し、6世代・31年で最大36羽。繁殖の隔離が3世代でできたと著者は報告 | Lamichhaney et al. 2018, Science 359(6372):224-228 | 主張確認済み (2026-11-29、抄録=Europe PMC、本文=Science in the Classroom の転載まで) |
 | iron | 1995年5月、赤道太平洋(南緯3.5°・西経104°)の約72km²に鉄を3回(225kg+112kg+112kg、0・3・7日目)まくと、葉緑素は0.15〜0.20から約4µg/Lへ、最大で周囲の約27倍。珪藻が約85倍、硝酸約5µM減、海水のCO2は約90µatm低下。鉄は最後の追加から3日で元以下、17日目に葉緑素0.30µg/L | Coale et al. 1996, Nature 383:495-501 | 主張確認済み (2026-11-30、本文PDFまで) |
 | squid | ハワイミミイカ(Euprymna scolopes)の発光器の光(共生細菌 Vibrio fischeri)の強さは、上から差す光の強さと相関して変わった(水槽での測定)。カウンターイルミネーションに使うと著者は考える。野外で捕食者から隠れる効果は未検証 | Jones & Nishiguchi 2004, Mar Biol 144:1151-1155 | 主張確認済み(抄録まで) |
+| hairworm | ハリガネムシ(Gordionus属)に寄生された直翅類は約20倍川に入りやすく、イワナの年間摂取エネルギーの60%を占めた(日本の上流の1河川)。野外実験では、虫が川に入ると魚の底生動物の捕食が減り、藻が減り落ち葉の分解が少し速くなった | Sato et al. 2011, Ecology 92(1):201-207 / Sato et al. 2012, Ecol Lett 15(8):786-793 | 主張確認済み=抄録まで (2026-12-10) |
 
 ## 確認メモ
 
@@ -110,3 +111,5 @@
   Artifact: https://claude.ai/artifact/WYZbkMRYhwvaCVLMaxNHk5 録画: shorts_video/squid.webm YouTube: 未投稿(2026-12-01、toriaezu_test にログインしたブラウザが無かった。Browser 1〜4 とも toriaezu_test の Studio は「このページを表示する権限がありません」)
 
 - **gnu** (2026-12-02): 書誌(Subalusky, Dutton, Rosi & Post / PNAS 114(29):7647-7652 / DOI 10.1073/pnas.1614778114 / 2017-07-18)を Crossref と PMC(https://pmc.ncbi.nlm.nih.gov/articles/PMC5530641/)で照合し一致。PMC の本文(全体の約4割まで取得)と Yale Mara Project のニュース(https://mara.yale.edu/node/251)で、核心の主張と数字(年6250頭・約1100トン、肉は2〜10週、骨は平均約7年、魚の食べ物の34〜50%がヌー由来、2011〜2015年の調査)を確認。補足資料と本文後半は未確認。ズレ: 最初に記憶で "Nature Communications" と書きかけたが PNAS が正しい。著者自身が、数字は日和見的な調査にもとづく「最初の一歩」で、炭素・窒素の約半分は行き先不明と書いている → 字幕は「平均で年に約6250頭」「約3〜5割」とし、caveat に書いた。反論・再現: 今回は検索していない。状態: 主張確認済み(本文の主要部分まで)。
+
+- **hairworm** (2026-12-10): 2011年(DOI 10.1890/09-1565.1 / PMID 21560690)と2012年(DOI 10.1111/j.1461-0248.2012.01798.x / PMID 22583960)の書誌と抄録を Europe PMC API(https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1890/09-1565.1%22&format=json&resultType=core ほか)で確認。書誌は Crossref とも一致。京都大学の発表(https://www.kyoto-u.ac.jp/archive/prev/news_data/h/h1/news6/2011/110412_2)でも6割の数字を確認。本文は未入手(京大リポジトリのPDFは中身が返らず、USGS は403)。実験の方法・規模・効果量は未確認なので動画に出していない。反論・追試は検索1回で見つからず、未確認。
