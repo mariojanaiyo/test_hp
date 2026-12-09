@@ -4156,5 +4156,153 @@ S.push({
 });
 
 
-window.SCENES=[S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+// 51 ─────────── 分蜂するミツバチと「止め」の合図 ───────────
+S.push({
+  id:'swarm',pin:{t:12,text:'頭突き！'},hook:['ハチの群れは、','脳のように決める？'],tag:'超個体と意思決定',dur:27,
+  title:'引っ越し先をめぐって、ハチは頭突きで止め合う',
+  beats:[
+    {t:0,text:'候補は<b>そっくりな2つ</b>の箱'},
+    {t:5,text:'偵察バチは<b>ダンス</b>で仲間を呼ぶ'},
+    {t:10.4,text:'ライバルに<b>頭突き</b>で「止め」'},
+    {t:16.4,text:'モデルでは<b>引き分けが崩れる</b>'},
+    {t:21.4,text:'脳の<b>おさえ合い</b>に似てる？'}
+  ],
+  more:'分蜂(ぶんぽう)したミツバチの群れは、偵察バチが候補地を調べ、8の字ダンスで仲間を呼びます。研究チームは天然の巣穴がない島で、群れにそっくりな巣箱を2つ用意しました。決めている最中の踊り手は、おもに「もう一方の箱」を推すハチから、頭突きをともなう短い振動の「止め」の合図を受けていました。数理モデルでは、このおさえ合いが一定より強いと、同じ良さの2候補でも引き分けにならず、どちらかに決まります。',
+  caveat:'観察されたのは「だれがだれに止め信号を送るか」と、踊りの終わりに信号が集まることです。引き分けを抜け出せるという点は数理モデルの結果です。箱の良さに差がある場合も、論文ではモデルでの検討です。脳との似かたは仕組みの対比で、群れに意識があるという意味ではありません。2023年の総説は、ハチのおさえ合いが神経と同じように働くかを未解決の問いに挙げています。画面は模式図で、ハチの数や動きは実際の値ではありません。',
+  source:{short:'Seeley et al. 2012, Science',cite:'Seeley, T.D., Visscher, P.K., Schlegel, T., Hogan, P.M., Franks, N.R. & Marshall, J.A.R. (2012). Stop signals provide cross inhibition in collective decision-making by honeybee swarms. Science, 335, 108–111. / Goldberg, T.S. & Bloch, G. (2023). Inhibitory signaling in collective social insect networks, is it indeed uncommon? Current Opinion in Insect Science, 59, 101107.',query:'Stop signals provide cross inhibition in collective decision-making by honeybee swarms'},
+  init(W,H){const r=rng(5101);
+    return{st:mkStars(40,W,H*0.3,51),
+      ball:Array.from({length:230},()=>{const a=r()*TAU,d=Math.sqrt(r());return{x:Math.cos(a)*d,y:Math.sin(a)*d,a:r()*TAU,p:r()*TAU}}),
+      fly:Array.from({length:30},(_,i)=>({side:i%2,u:r(),v:.17+r()*.12,p:r()*TAU,o:r()-.5})),
+      dan:Array.from({length:10},(_,i)=>({side:i%2,x:(i%2?1:-1)*(22+r()*62),y:-34+r()*60,p:r()*TAU,stop:i%2?17+(i>>1)*.75:(i<4?15.5+i:99)}))}},
+  draw(c,t,W,H,s){
+    const PINK='255,120,180',YEL='255,214,80',col=i=>i?YEL:PINK;
+    const bee=(x,y,ang,sc,mark,al)=>{
+      c.save();c.translate(x,y);c.rotate(ang);c.scale(sc,sc);c.globalAlpha*=al===undefined?1:al;
+      c.fillStyle='rgba(220,240,255,.55)';
+      c.beginPath();c.ellipse(-1,-5,5,2.6,-.5,0,TAU);c.fill();c.beginPath();c.ellipse(-1,5,5,2.6,.5,0,TAU);c.fill();
+      c.fillStyle='#d9961f';c.beginPath();c.ellipse(-4,0,6.5,4,0,0,TAU);c.fill();
+      c.fillStyle='#3a2408';c.fillRect(-7,-3.6,2,7.2);c.fillRect(-3,-3.9,2,7.8);
+      c.beginPath();c.arc(3.5,0,3.4,0,TAU);c.fill();c.beginPath();c.arc(8,0,2.6,0,TAU);c.fill();
+      if(mark!==null){c.fillStyle='rgb('+mark+')';c.beginPath();c.arc(3.5,0,2.3,0,TAU);c.fill()}
+      c.restore();
+    };
+    const win=sm(t,16.6,21);
+    vgrad(c,0,0,W,H,[[0,'#0d1430'],[0.3,'#3a2748'],[0.46,'#7a4a34'],[0.7,'#150d0c'],[1,'#05080d']]);
+    stars(c,W,H,s.st,t,H*0.24);
+    const cx=W/2,cy=H*0.44,bx=[56,W-56],by=H*0.215;
+    // 枝
+    c.strokeStyle='#3b261a';c.lineWidth=9;c.lineCap='round';c.beginPath();c.moveTo(-10,cy-80);c.quadraticCurveTo(cx,cy-62,W*0.72,cy-78);c.stroke();
+    // 巣箱
+    for(let i=0;i<2;i++){
+      const x=bx[i],dim=i?1-.55*win:1;
+      c.globalCompositeOperation='lighter';glow(c,x,by,58+(i?0:18*win),col(i),(.2+(i?0:.2*win))*dim);c.globalCompositeOperation='source-over';
+      c.globalAlpha=dim;
+      c.fillStyle='#8c6a43';c.fillRect(x-24,by-20,48,42);
+      c.fillStyle='#b38d5c';c.beginPath();c.moveTo(x-30,by-20);c.lineTo(x,by-34);c.lineTo(x+30,by-20);c.fill();
+      c.fillStyle='#1a0f08';c.beginPath();c.arc(x,by+4,7,0,TAU);c.fill();
+      c.fillStyle='rgb('+col(i)+')';c.fillRect(x-24,by+25,48,4);
+      txt(c,i?'候補B':'候補A',x,by+42,12,'#fff','center',700);
+      c.globalAlpha=1;
+    }
+    const same=sm(t,1,1.6)*(1-sm(t,9,9.8));
+    if(same>0)txt(c,'同じ形の箱',cx,by,13,'rgba(255,255,255,'+same+')','center',900);
+    // 蜂球
+    s.ball.forEach(b=>bee(cx+b.x*104+Math.sin(t*1.7+b.p)*1.6,cy+b.y*62+Math.cos(t*1.9+b.p)*1.4,b.a+Math.sin(t+b.p)*.3,.9,null,.72));
+    // 往復する偵察バチ
+    s.fly.forEach(f=>{
+      const al=sm(t,.3,1.5)*(f.side?1-win:1);if(al<=0)return;
+      const u=(f.u+t*f.v)%1,k=u<.5?u*2:2-u*2,x0=cx+(f.side?60:-60),y0=cy-42;
+      const x=mix(x0,bx[f.side],k)+Math.sin(k*Math.PI)*f.o*46,y=mix(y0,by+8,k)-Math.sin(k*Math.PI)*(26+f.o*30);
+      const dir=u<.5?1:-1,ang=Math.atan2((by+8-y0)*dir,(bx[f.side]-x0)*dir);
+      c.globalCompositeOperation='lighter';glow(c,x,y,9,col(f.side),.35*al);c.globalCompositeOperation='source-over';
+      bee(x,y,ang,.9,col(f.side),al);
+    });
+    // 8の字ダンス
+    s.dan.forEach(d=>{
+      const on=sm(t,4.6+d.p*.15,5.6+d.p*.15);if(on<=0)return;
+      const stopped=t>=d.stop,tt=stopped?d.stop:t,ph=tt*4.2+d.p;
+      const x=cx+d.x+Math.sin(ph)*11,y=cy+d.y+Math.sin(ph*2)*6;
+      const al=on*(stopped?(1-.6*sm(t,d.stop+.2,d.stop+1.2)):1);
+      if(!stopped){c.strokeStyle='rgba('+col(d.side)+','+(.75*on)+')';c.lineWidth=1.6;c.beginPath();
+        for(let i=0;i<=36;i++){const q=i/36*TAU,px=cx+d.x+Math.sin(q)*11,py=cy+d.y+Math.sin(q*2)*6;i?c.lineTo(px,py):c.moveTo(px,py)}c.stroke()}
+      c.globalCompositeOperation='lighter';glow(c,x,y,16,col(d.side),.55*al);c.globalCompositeOperation='source-over';
+      bee(x,y,Math.atan2(Math.cos(ph*2)*12,Math.cos(ph)*11),1.35,col(d.side),Math.max(al,.4*on));
+      // 止めの合図
+      const k=(t-d.stop+.8)/.8;
+      if(k>0&&k<1){const px=mix(cx-(d.side?70:-70),x,k),py=mix(cy+(d.p-3)*14,y,k);
+        bee(px,py,Math.atan2(y-py,x-px),1.35,col(1-d.side),1)}
+      const hit=(t-d.stop)/.7;
+      if(hit>=0&&hit<1){c.strokeStyle='rgba(255,255,255,'+(1-hit)+')';c.lineWidth=2.4;c.beginPath();c.arc(x,y,8+hit*20,0,TAU);c.stroke()}
+    });
+    // 支持の綱引き
+    const gauge=sm(t,6,7)*(1-sm(t,10,10.5))+sm(t,16.4,17)*(1-sm(t,21,21.5));
+    if(gauge>0){c.globalAlpha=gauge;
+      const y=H*0.575,w=W-80,sp=.5+.47*win;
+      c.fillStyle='rgb('+PINK+')';c.fillRect(40,y,w*sp,9);
+      c.fillStyle='rgb('+YEL+')';c.fillRect(40+w*sp,y,w*(1-sp),9);
+      txt(c,'A',24,y+5,13,'rgb('+PINK+')','center',900);txt(c,'B',W-24,y+5,13,'rgb('+YEL+')','center',900);
+      txt(c,win<.5?'ダンスの勢い: 引き分け':'モデル: 一方がリード(どちらかは偶然)',cx,y+23,11.5,'#fff','center',700);
+      c.globalAlpha=1}
+    // 拡大図: 頭突き
+    const zo=sm(t,10.3,10.9)*(1-sm(t,14,14.5));
+    if(zo>0){c.globalAlpha=zo;
+      const zy=H*0.455,R=84;
+      c.fillStyle='#9a7433';c.beginPath();c.arc(cx,zy,R,0,TAU);c.fill();
+      c.strokeStyle='#fff';c.lineWidth=2;c.stroke();
+      c.save();c.beginPath();c.arc(cx,zy,R-2,0,TAU);c.clip();
+      const hitT=11.9,stop=t>=hitT;
+      const wag=stop?0:Math.sin(t*26)*.22;
+      const k=sm(t,10.7,hitT),back=stop?Math.sin(clamp((t-hitT)/.5)*Math.PI)*10:0;
+      const ax=mix(cx-100,cx-38,k)-back;
+      bee(cx+31,zy+2,wag,3.2,PINK);
+      bee(ax,mix(zy-34,zy+2,k),mix(.45,0,k),3.2,YEL);
+      if(!stop){c.strokeStyle='rgba(255,180,215,.9)';c.lineWidth=2;
+        for(let i=0;i<3;i++){c.beginPath();c.arc(cx+30,zy+2,36+i*8,-.35,.35);c.stroke()}}
+      else{const h=clamp((t-hitT)/.9);c.strokeStyle='rgba(255,255,255,'+(1-h)+')';c.lineWidth=3;
+        c.beginPath();c.arc(cx-4,zy+2,8+h*40,0,TAU);c.stroke();
+        c.globalCompositeOperation='lighter';glow(c,cx-4,zy+2,18,'255,255,220',.8*(1-h));c.globalCompositeOperation='source-over'}
+      c.fillStyle='rgba(10,6,4,.85)';c.fillRect(cx-62,zy+40,124,24);
+      txt(c,stop?'踊りにブレーキ':'ダンス中',cx,zy+52,13,stop?'#fff':'rgb('+PINK+')','center',900);
+      c.restore();
+      txt(c,'短い振動＋頭突きの合図',cx,zy+R+16,12,'#fff','center',700);
+      c.globalAlpha=1}
+    // 観察の数
+    const nm=sm(t,14.4,14.9)*(1-sm(t,16.2,16.6));
+    if(nm>0){c.globalAlpha=nm;
+      const y=H*0.375,h=H*0.165;
+      c.fillStyle='rgba(6,8,16,.95)';c.fillRect(18,y,W-36,h);
+      txt(c,'決定中の踊り手が受けた「止め」',cx,y+18,12.5,'#fff','center',700);
+      txt(c,'ライバル側から',cx-80,y+43,11.5,'#d9e4f2','center',700);
+      txt(c,'同じ側から',cx+80,y+43,11.5,'#d9e4f2','center',700);
+      txt(c,'213回',cx-80,y+74,30,'#7dffc4','center',900);
+      txt(c,'24回',cx+80,y+74,30,'#9db0c8','center',900);
+      txt(c,'(Seeleyら 2012の記録)',cx,y+h-13,10,'#9db0c8','center',500);
+      c.globalAlpha=1}
+    // 脳との対比
+    const br=sm(t,21.4,22.2);
+    if(br>0){c.globalAlpha=br;
+      const y=H*0.31,h=H*0.285;
+      c.fillStyle='rgba(6,8,18,.96)';c.fillRect(14,y,W-28,h);
+      const pair=(py,label,isBee)=>{
+        txt(c,label,cx,py-34,12,'#fff','center',700);
+        for(let i=0;i<2;i++){const x=cx+(i?82:-82);
+          c.globalCompositeOperation='lighter';glow(c,x,py,34,col(i),.45+.2*Math.sin(t*3+i*Math.PI));c.globalCompositeOperation='source-over';
+          if(isBee)for(let j=0;j<5;j++)bee(x+Math.cos(j*1.26+t)*13,py+Math.sin(j*1.26+t)*11,j*1.26+t+1.57,1.1,col(i),br);
+          else for(let j=0;j<5;j++){const qx=x+Math.cos(j*1.26)*14,qy=py+Math.sin(j*1.26)*12;
+            c.strokeStyle='rgba('+col(i)+',.8)';c.lineWidth=1.4;c.beginPath();c.moveTo(x,py);c.lineTo(qx,qy);c.stroke();
+            c.fillStyle='rgb('+col(i)+')';c.beginPath();c.arc(qx,qy,3.6,0,TAU);c.fill()}
+        }
+        for(let i=0;i<2;i++){const d=i?-1:1,x0=cx-d*52,x1=cx+d*48,yy=py+(i?10:-10);
+          c.strokeStyle='rgb('+col(i)+')';c.lineWidth=2.4;c.beginPath();c.moveTo(x0,yy);c.lineTo(x1,yy);c.moveTo(x1,yy-7);c.lineTo(x1,yy+7);c.stroke();
+          const u=(t*.7+i*.5)%1;glow(c,mix(x0,x1,u),yy,7,'255,255,255',.9)}
+      };
+      pair(y+56,'脳の中の神経グループ(モデル)',false);
+      pair(y+h-34,'ハチの偵察グループ',true);
+      c.globalAlpha=1}
+    txt(c,'模式図',W-12,H*0.64,10,'rgba(225,238,250,.8)','right');
+  }
+});
+
+window.SCENES=[S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
