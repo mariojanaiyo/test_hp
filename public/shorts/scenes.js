@@ -4304,5 +4304,123 @@ S.push({
   }
 });
 
-window.SCENES=[S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+// 52 ─────────── イカと光る細菌 ───────────
+S.push({
+  id:'squid',pin:{t:12.2,text:'影がまぎれる！'},hook:['このイカは、','菌の光で影を消す？'],tag:'共生する光',dur:30,
+  title:'夜のイカは、菌の光で自分の影を消す？',
+  beats:[
+    {t:0,text:'下からは<b>黒い影</b>に見える'},
+    {t:5,text:'光る菌は<b>海から</b>取り込む'},
+    {t:10.4,text:'腹の光で<b>影をまぎらわせる</b>'},
+    {t:15.4,text:'上の光が強いと<b>腹も明るく</b>'},
+    {t:20.4,text:'朝、菌の<b>大半を外へ</b>出す'},
+    {t:25.2,text:'敵よけの効果は<b>まだ仮説</b>'}
+  ],
+  more:'ハワイのダンゴイカ(Euprymna scolopes)は、体の中の「発光器」に光る細菌 Vibrio fischeri をすまわせています。菌は親から受けつぐのではなく、ふ化したあと海水から取り込みます。夜は菌の光を腹側に向けて、上からの光でできる輪郭をまぎらわせると考えられています(カウンターイルミネーション)。2004年の研究では、上から当てる光の強さに合わせて、イカが菌の光の強さを変えることを実験で確かめました。毎朝、菌の大部分は外に出され、残った菌がまた増えます。',
+  caveat:'2004年の研究で確かめたのは「上からの光の強さと、出す光の強さがそろう」ことです。そのおかげで敵に見つかりにくくなるかは、専門の総説でも仮説とされています。実験室の結果で、野外の見え方は測っていません(抄録で照合。本文は未入手)。取り込み・吐き出しの話は2021年の総説によります。吐き出す割合は70〜95%と幅があります。画面は模式図で、大きさ・数・明るさは実際の値ではありません。',
+  source:{short:'Jones & Nishiguchi 2004, Mar. Biol.',cite:'Jones, B.W. & Nishiguchi, M.K. (2004). Counterillumination in the Hawaiian bobtail squid, Euprymna scolopes Berry (Mollusca: Cephalopoda). Marine Biology, 144, 1151–1155. / Nyholm, S.V. & McFall-Ngai, M.J. (2021). A lasting symbiosis: how the Hawaiian bobtail squid finds and keeps its bioluminescent bacterial partner. Nature Reviews Microbiology, 19, 666–679.',query:'Counterillumination in the Hawaiian bobtail squid, Euprymna scolopes'},
+  init(W,H){const r=rng(5201);
+    return{st:mkStars(30,W,H*0.12,52),
+      snow:Array.from({length:50},()=>({x:r()*W,y:r()*H,v:3+r()*8,p:r()*6})),
+      bac:Array.from({length:34},()=>({x:r()*W,y:H*(0.16+r()*0.3),p:r()*TAU,d:r(),ox:r()-.5,oy:r()-.5}))}},
+  draw(c,t,W,H,s){
+    const CY='110,240,255';
+    const dawn=sm(t,20.4,21.8)*(1-sm(t,24.8,25.8));
+    const wave=sm(t,15.4,16)*(1-sm(t,19.8,20.4));
+    const L=0.55+wave*0.42*Math.sin((t-15.4)*2.1);           // 上からの光の強さ(模式)
+    const lit=sm(t,10.6,12.4)*(1-dawn);                      // 腹の光
+    const surf=mix(L,0.85,dawn);
+    vgrad(c,0,0,W,H,[[0,lerpColor([20+70*surf,60+90*surf,100+90*surf],[236,170,130],dawn)],[0.34,lerpColor([8,32,62],[60,78,110],dawn)],[0.7,'#06152a'],[1,'#05080d']]);
+    stars(c,W,H,s.st,t,H*0.1);
+    // 上から差す光
+    c.globalCompositeOperation='lighter';
+    for(let i=0;i<6;i++){const x=20+i*66+Math.sin(t*0.5+i)*12;
+      c.fillStyle='rgba(170,220,255,'+0.07*surf+')';c.beginPath();c.moveTo(x,0);c.lineTo(x+22,0);c.lineTo(x+50,H*0.46);c.lineTo(x-4,H*0.46);c.fill()}
+    s.snow.forEach(p=>{c.fillStyle='rgba(200,230,255,.18)';c.fillRect(p.x+Math.sin(t+p.p)*4,(p.y+t*p.v)%H,1.5,1.5)});
+    c.globalCompositeOperation='source-over';
+    // 砂地(朝)
+    if(dawn>0){c.globalAlpha=dawn;c.fillStyle='#8a6b45';c.beginPath();c.moveTo(0,H*0.5);
+      for(let x=0;x<=W;x+=20)c.lineTo(x,H*0.5+Math.sin(x*0.05)*5);c.lineTo(W,H);c.lineTo(0,H);c.fill();c.globalAlpha=1}
+    // 横から見たイカ
+    const sx=W*0.5+Math.sin(t*0.7)*14,sy=mix(H*0.27+Math.sin(t*1.6)*5,H*0.475,dawn);
+    const sc=mix(0.72,1.12,sm(t,8.2,10.4));
+    c.save();c.translate(sx,sy);c.scale(sc,sc);
+    c.lineCap='round';
+    for(let i=0;i<6;i++){c.strokeStyle='#c9768a';c.lineWidth=6-i*0.4;c.beginPath();c.moveTo(40,2+i*3);
+      c.quadraticCurveTo(62,i*6-6+Math.sin(t*3+i)*5,78-i*2,i*7-4+Math.sin(t*3+i+1)*8);c.stroke()}
+    c.fillStyle='#d98a97';c.beginPath();c.ellipse(32,4,19,19,0,0,TAU);c.fill();
+    c.fillStyle='#e49aa5';c.beginPath();c.ellipse(-16,0,43,29,0,0,TAU);c.fill();
+    const flap=Math.sin(t*4)*0.25;
+    c.fillStyle='rgba(240,170,185,.9)';c.save();c.translate(-30,-22);c.rotate(-0.4+flap);c.beginPath();c.ellipse(0,-6,15,10,0,0,TAU);c.fill();c.restore();
+    c.fillStyle='#fff';c.beginPath();c.arc(34,-4,9,0,TAU);c.fill();c.fillStyle='#12202c';c.beginPath();c.arc(36,-4,4.6,0,TAU);c.fill();
+    for(let i=0;i<14;i++){c.fillStyle='rgba(130,50,80,.55)';c.beginPath();c.arc(-48+(i*17)%66,-18+(i*11)%26,2,0,TAU);c.fill()}
+    // 発光器
+    const have=sm(t,6.4,9.4)*(1-0.85*sm(t,21.6,22.8)*(1-sm(t,23.4,24.8)));
+    c.fillStyle='rgba(60,30,50,.65)';c.beginPath();c.ellipse(-6,13,20,10,0,0,TAU);c.fill();
+    for(let i=0;i<22;i++){if(i/22>have)break;
+      c.fillStyle='rgb('+CY+')';c.beginPath();c.ellipse(-6+Math.cos(i*2.4)*(i%7+3)*2,13+Math.sin(i*2.4)*(i%4+2)*1.7,2.8,1.4,i,0,TAU);c.fill()}
+    if(lit>0){c.globalCompositeOperation='lighter';
+      glow(c,-6,18,40,CY,0.75*lit*(0.4+0.6*L));
+      const g=c.createLinearGradient(0,20,0,100);g.addColorStop(0,'rgba('+CY+','+(0.7*lit*L)+')');g.addColorStop(1,'rgba('+CY+',0)');
+      c.fillStyle=g;c.beginPath();c.moveTo(-28,18);c.lineTo(16,18);c.lineTo(34,100);c.lineTo(-46,100);c.fill();
+      c.globalCompositeOperation='source-over'}
+    c.restore();
+    // 菌が海から入る
+    const inA=sm(t,5,5.6)*(1-sm(t,9.6,10.2));
+    if(inA>0){s.bac.forEach(b=>{const k=clamp((t-5.4-b.d*2.6)/1.5);if(k>=1)return;
+        const x=mix(b.x+Math.sin(t*2+b.p)*6,sx-6,k*k),y=mix(b.y+Math.cos(t*2+b.p)*6,sy+13*sc,k*k);
+        c.globalCompositeOperation='lighter';glow(c,x,y,8,CY,0.55*inA);c.globalCompositeOperation='source-over';
+        c.fillStyle='rgba('+CY+','+inA+')';c.beginPath();c.ellipse(x,y,3.4,1.7,b.p,0,TAU);c.fill()});
+      txt(c,'海の中の光る細菌',W*0.5,H*0.17,12.5,'rgba(190,250,255,'+inA+')','center',900)}
+    // 朝: 吐き出して、また増える
+    if(t>21.4&&t<25.4){const al=1-sm(t,24.6,25.4);
+      s.bac.forEach(b=>{const q=clamp((t-21.4-b.d*1.2)/2.2);if(q<=0||q>=1)return;const k=Math.sqrt(q);
+        c.fillStyle='rgba('+CY+','+((1-q)*al)+')';c.beginPath();
+        c.ellipse(sx-6+b.ox*210*k,sy+13+(b.oy*80-40)*k,3.4,1.7,b.p,0,TAU);c.fill()});
+      const a=sm(t,21.6,22)*(1-sm(t,23.2,23.6)),b2=sm(t,23.6,24)*al;
+      txt(c,'朝: 菌の多くを外へ',W*0.5,H*0.18,13,'rgba(255,255,255,'+a+')','center',900);
+      txt(c,'残った菌がまた増える',W*0.5,H*0.18,13,'rgba(255,255,255,'+b2+')','center',900)}
+    // 上の光と腹の光
+    if(wave>0){c.globalAlpha=wave;
+      const bar=(x,label,col)=>{const top=H*0.18,h=H*0.18,v=clamp(L);
+        c.fillStyle='rgba(5,10,22,.7)';c.fillRect(x-9,top,18,h);
+        c.fillStyle=col;c.fillRect(x-9,top+h*(1-v),18,h*v);
+        txt(c,label,x,top+h+14,11,'#fff','center',900)};
+      bar(34,'上の光','#cfe6ff');bar(W-34,'腹の光','rgb('+CY+')');
+      c.globalAlpha=1}
+    // 下から見上げた景色
+    const view=1-sm(t,20.2,20.8)+sm(t,25.2,25.8);
+    if(view>0){c.globalAlpha=clamp(view);
+      const vx=W*0.5,vy=H*0.55,R=Math.min(66,H*0.095);
+      const bg=[30+110*L,80+130*L,120+120*L];
+      c.save();c.beginPath();c.arc(vx,vy,R,0,TAU);c.clip();
+      c.fillStyle=lerpColor(bg,bg,0);c.fillRect(vx-R,vy-R,R*2,R*2);
+      const m=lit*0.9;
+      c.fillStyle=lerpColor([6,10,18],bg,m);
+      const k=R/66;
+      c.save();c.translate(vx+Math.sin(t*0.7)*5,vy);c.scale(k,k);
+      c.beginPath();c.ellipse(0,-8,22,30,0,0,TAU);c.fill();
+      c.beginPath();c.ellipse(-27,-18,12,9,-.5,0,TAU);c.ellipse(27,-18,12,9,.5,0,TAU);c.fill();
+      c.beginPath();c.ellipse(0,22,14,12,0,0,TAU);c.fill();
+      c.strokeStyle=c.fillStyle;c.lineWidth=4.5;c.lineCap='round';
+      for(let i=-2;i<=2;i++){c.beginPath();c.moveTo(i*5,28);c.quadraticCurveTo(i*9,42,i*8+Math.sin(t*3+i)*4,52);c.stroke()}
+      c.restore();
+      c.restore();
+      c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=2;c.beginPath();c.arc(vx,vy,R,0,TAU);c.stroke();
+      txt(c,'下から見上げると',vx,vy-R-12,12,'#fff','center',900);
+      txt(c,lit>0.5?'光あり':'光なし',vx+R+34,vy,12.5,lit>0.5?'rgb('+CY+')':'#c4d2e6','center',900);
+      c.globalAlpha=1}
+    // 敵の目(仮説)
+    const f=sm(t,25.4,26.4);
+    if(f>0){const x=mix(-40,56,f),y=H*0.4+Math.sin(t*2)*4;
+      fish(c,x,y,3,1,'#6f86a8');
+      c.fillStyle='#fff';c.beginPath();c.arc(x+13,y-3,3,0,TAU);c.fill();
+      c.fillStyle='#0a1020';c.beginPath();c.arc(x+14,y-4,1.6,0,TAU);c.fill();
+      txt(c,'？',x+14,y-28,28,'rgba(255,214,80,'+f+')','center',900);
+      txt(c,'見つかりにくい？ は仮説',W*0.5,H*0.17,13,'rgba(255,224,150,'+f+')','center',900)}
+    txt(c,'模式図',W-12,H*0.66,10,'rgba(225,238,250,.8)','right');
+  }
+});
+
+window.SCENES=[S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
