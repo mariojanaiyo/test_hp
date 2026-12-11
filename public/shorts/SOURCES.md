@@ -32,6 +32,7 @@
 | iron | 1995年5月、赤道太平洋(南緯3.5°・西経104°)の約72km²に鉄を3回(225kg+112kg+112kg、0・3・7日目)まくと、葉緑素は0.15〜0.20から約4µg/Lへ、最大で周囲の約27倍。珪藻が約85倍、硝酸約5µM減、海水のCO2は約90µatm低下。鉄は最後の追加から3日で元以下、17日目に葉緑素0.30µg/L | Coale et al. 1996, Nature 383:495-501 | 主張確認済み (2026-11-30、本文PDFまで) |
 | squid | ハワイミミイカ(Euprymna scolopes)の発光器の光(共生細菌 Vibrio fischeri)の強さは、上から差す光の強さと相関して変わった(水槽での測定)。カウンターイルミネーションに使うと著者は考える。野外で捕食者から隠れる効果は未検証 | Jones & Nishiguchi 2004, Mar Biol 144:1151-1155 | 主張確認済み(抄録まで) |
 | hairworm | ハリガネムシ(Gordionus属)に寄生された直翅類は約20倍川に入りやすく、イワナの年間摂取エネルギーの60%を占めた(日本の上流の1河川)。野外実験では、虫が川に入ると魚の底生動物の捕食が減り、藻が減り落ち葉の分解が少し速くなった | Sato et al. 2011, Ecology 92(1):201-207 / Sato et al. 2012, Ecol Lett 15(8):786-793 | 主張確認済み=抄録まで (2026-12-10) |
+| fernspike | 白亜紀末の花粉・胞子の記録で、多様な植物が数種類のシダ中心に急に入れ替わる(シダ・スパイク)。ニュージーランドでもイリジウム異常と共に見つかり、森の破壊が世界規模だったことを示す(著者の解釈)。NZではシダの前に菌の層がある | Vajda et al. 2001, Science 294(5547):1700-1702 / Vajda & McLoughlin 2004, Science 303(5663):1489 | 主張確認済み=2001年は抄録まで / 菌の層は二次の確認 (2026-12-11) |
 
 ## 確認メモ
 
@@ -114,3 +115,5 @@
 
 - **hairworm** (2026-12-10): 2011年(DOI 10.1890/09-1565.1 / PMID 21560690)と2012年(DOI 10.1111/j.1461-0248.2012.01798.x / PMID 22583960)の書誌と抄録を Europe PMC API(https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.1890/09-1565.1%22&format=json&resultType=core ほか)で確認。書誌は Crossref とも一致。京都大学の発表(https://www.kyoto-u.ac.jp/archive/prev/news_data/h/h1/news6/2011/110412_2)でも6割の数字を確認。本文は未入手(京大リポジトリのPDFは中身が返らず、USGS は403)。実験の方法・規模・効果量は未確認なので動画に出していない。反論・追試は検索1回で見つからず、未確認。
   Artifact: https://claude.ai/artifact/12FRZ8NzGS845qgf7GAE8N 録画: shorts_video/hairworm.webm YouTube: 未投稿(2026-12-10、toriaezu_test にログインしたブラウザが無かった。Browser 1 はログイン画面に転送、2 はチャンネル未作成、3 は本人確認画面、4 は別チャンネル(いなとぴ_INTP)で toriaezu_test の Studio は権限なし)
+
+- **fernspike** (2026-12-11): 2001年論文の書誌(DOI 10.1126/science.1064706 / PMID 11721051)と抄録を Europe PMC API と Crossref で確認し一致。本文は購読が必要で未確認なので、胞子の割合などの数字は動画に出していない。ズレ: BACKLOG の仮フック「最初に広がったのは？」は不正確(NZではシダより前に菌の胞子の層がある)なので、「森の跡を覆ったのは？」に直し、終盤の字幕で菌の層を出した。菌の層は Vajda & McLoughlin 2004 の書誌を Crossref で確認。この論文の抄録は開けず、Vajda 2012 の解説章の抄録(https://lup.lub.lu.se/record/4281184)と研究紹介記事(https://www.sciencedaily.com/releases/2004/03/040308071720.htm)で順序を確認した。反論・更新: Berry 2023(Review of Palaeobotany and Palynology)がシダ・スパイク初期と衝突モデルの整合を検討しているらしいが、中身は未確認。

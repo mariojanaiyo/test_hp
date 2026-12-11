@@ -3179,5 +3179,117 @@ S.push({
   }
 });
 
-window.SCENES=[S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+S.push({
+  id:'fernspike', pin:{t:12,text:'シダだらけ！'}, hook:['恐竜の時代の終わり、','森の跡を覆ったのは？'], tag:'地球×生物', dur:24,
+  title:'地層に残る「シダ・スパイク」',
+  beats:[
+    {t:0,text:'白亜紀の終わり、<b>小惑星</b>が衝突'},
+    {t:4.5,text:'地層の<b>花粉と胞子</b>を調べると…'},
+    {t:11.8,text:'<b>数種類のシダ</b>ばかりになった'},
+    {t:15.6,text:'南半球でも → <b>世界規模</b>の異変'},
+    {t:19.6,text:'実はシダの前に、<b>菌の層</b>も'}
+  ],
+  more:'白亜紀の終わりの地層で花粉と胞子を調べると、いろいろな植物の記録が急に、数種類のシダばかりに入れ替わっています。北アメリカで知られていたこの「シダ・スパイク」が、南半球のニュージーランドでも、イリジウムという金属の多い層と一緒に見つかりました。著者らは、衝突による冬や大火災で、世界中の森が失われたしるしだと考えています。',
+  caveat:'画面は模式図で、植物の形や地層の厚み、粒の割合は実際の値ではありません。森が失われた原因が「衝突の冬」か「大火災」かは、この論文では決めていません。ニュージーランドの地層では、シダが増える前に菌の胞子が多い薄い層があると、同じ研究者が2004年に報告しています。この論文は恐竜そのものを調べた研究ではありません。私が確認できたのは2001年の論文の抄録までで、本文は未確認です。菌の層は、2004年の論文は読めず、研究者による後の解説の抄録と研究紹介の記事で確認しました。',
+  source:{short:'Vajda et al. 2001, Science',cite:'Vajda, V., Raine, J. I. & Hollis, C. J. (2001). Indication of global deforestation at the Cretaceous-Tertiary boundary by New Zealand fern spike. Science, 294(5547), 1700-1702. doi:10.1126/science.1064706 / Vajda, V. & McLoughlin, S. (2004). Fungal proliferation at the Cretaceous-Tertiary boundary. Science, 303(5663), 1489. doi:10.1126/science.1093807',query:'Indication of global deforestation at the Cretaceous-Tertiary boundary by New Zealand fern spike'},
+  init(W,H){const r=rng(1700);
+    const tr=Array.from({length:15},(_,i)=>({x:8+i*24.5+r()*10,h:48+r()*52,k:(i*2)%3,d:r()}));
+    const fe=Array.from({length:34},(_,i)=>({x:(i*(W/33))+r()*8-4,h:20+r()*30,d:r(),ph:r()*6}));
+    const lo=Array.from({length:150},()=>({x:r(),y:r(),k:Math.floor(r()*5),a:r()*3}));
+    const up=Array.from({length:130},()=>({x:r(),y:r(),k:r()<0.9?0:1+Math.floor(r()*4),a:r()*3}));
+    const ash=Array.from({length:70},()=>({x:r()*W,y:r(),v:0.05+r()*0.09,ph:r()*6}));
+    const st=mkStars(40,W,H*0.3,66);
+    return{tr,fe,lo,up,ash,st}},
+  draw(c,t,W,H,s){
+    const top=H*0.11,gy=H*0.385,bot=H*0.56,line=gy+(bot-gy)*0.50;
+    const hit=sm(t,3.3,3.6),fall=sm(t,8.6,11.2),dark=sm(t,3.6,5)*(1-sm(t,11.4,13));
+    c.fillStyle='#04070c';c.fillRect(0,0,W,H);
+    vgrad(c,0,0,W,gy,[[0,'#050a16'],[1,'#17324a']]);
+    stars(c,W,H,s.st,t,gy-90);
+    if(dark>0){vgrad(c,0,0,W,gy,[[0,'rgba(45,22,14,'+0.75*dark+')'],[1,'rgba(150,62,26,'+0.55*dark+')']])}
+    const green=sm(t,11.8,14);
+    if(green>0){vgrad(c,0,top,W,gy-top,[[0,'rgba(30,90,60,0)'],[1,'rgba(60,180,100,'+0.35*green+')']])}
+    // 小惑星
+    if(t<3.6){const f=clamp(t/3.4),x=mix(W+10,W*0.66,f),y=mix(top-6,gy-8,f);
+      c.globalCompositeOperation='lighter';
+      for(let i=0;i<16;i++)glow(c,x+i*6.5,y-i*5.6,15-i*0.8,'255,150,70',0.5*(1-i/16));
+      glow(c,x,y,22,'255,230,180',0.95);c.globalCompositeOperation='source-over'}
+    if(t>3.3&&t<6){const f=sm(t,3.3,6);c.globalCompositeOperation='lighter';
+      glow(c,W*0.66,gy-8,30+f*260,'255,190,110',0.95*(1-f));
+      c.strokeStyle='rgba(255,220,170,'+(0.8*(1-f))+')';c.lineWidth=3;c.beginPath();c.ellipse(W*0.66,gy-4,f*320,f*70,0,Math.PI,TAU);c.stroke();
+      c.globalCompositeOperation='source-over'}
+    // 森(針葉樹・広葉樹・木生シダ)
+    s.tr.forEach(q=>{
+      const f=sm(fall,q.d*0.55,q.d*0.55+0.45);if(f>=1)return;
+      c.save();c.globalAlpha=1-f;c.translate(q.x,gy);c.rotate((q.d<0.5?-1:1)*f*1.35);
+      const burn=hit*(1-f*0.3),h=q.h;
+      c.strokeStyle='rgb(96,72,50)';c.lineWidth=2.6;c.beginPath();c.moveTo(0,0);c.lineTo(0,-h*0.75);c.stroke();
+      if(q.k===0){c.fillStyle=lerpColor([36,120,86],[66,48,36],burn);
+        for(let i=0;i<3;i++){const y=-h*(0.34+i*0.22),w=14-i*3;c.beginPath();c.moveTo(-w,y);c.lineTo(0,y-h*0.3);c.lineTo(w,y);c.fill()}}
+      else if(q.k===1){c.fillStyle=lerpColor([112,160,60],[86,56,34],burn);
+        [[0,-h*0.82,13],[-9,-h*0.68,9],[9,-h*0.7,9]].forEach(b=>{c.beginPath();c.arc(b[0],b[1],b[2],0,TAU);c.fill()});
+        c.fillStyle='rgba(255,190,210,'+(1-hit)+')';[[-5,-h*0.85],[6,-h*0.76],[0,-h*0.66],[-10,-h*0.7]].forEach(p=>{c.beginPath();c.arc(p[0],p[1],2,0,TAU);c.fill()})}
+      else{c.strokeStyle=lerpColor([90,170,110],[80,58,40],burn);c.lineWidth=2.4;
+        for(let i=-3;i<=3;i++){c.beginPath();c.moveTo(0,-h*0.75);c.quadraticCurveTo(i*6,-h*0.98,i*10,-h*0.66+Math.abs(i)*2);c.stroke()}}
+      c.restore()});
+    // 灰
+    if(dark>0){s.ash.forEach(a=>{const y=((a.y+t*a.v)%1)*gy;c.fillStyle='rgba(200,185,170,'+0.6*dark+')';c.fillRect(a.x+Math.sin(t+a.ph)*5,y,2,2)})}
+    // 地面
+    c.fillStyle='#241a12';c.fillRect(0,gy,W,4);
+    // シダ
+    const frond=(x,y,len,ang,g,bend)=>{
+      const pt=u=>{const a=ang+bend*u*u;return[x+Math.sin(a)*len*g*u,y-Math.cos(a)*len*g*u]};
+      c.beginPath();c.moveTo(x,y);for(let u=0.1;u<=1.001;u+=0.1){const p=pt(u);c.lineTo(p[0],p[1])}c.stroke();
+      for(let u=0.2;u<0.95;u+=0.12){const p=pt(u),a=ang+bend*u*u,l=len*g*0.22*(1-u*0.7);
+        [-1,1].forEach(d=>{c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(p[0]+Math.sin(a+d*1.1)*l,p[1]-Math.cos(a+d*1.1)*l);c.stroke()})}};
+    c.lineCap='round';c.lineWidth=1.5;
+    s.fe.forEach(q=>{const g=sm(t,11.7+q.d*1.6,13.2+q.d*1.6);if(g<=0)return;
+      c.strokeStyle='rgb(112,'+Math.round(205+q.d*40)+',120)';const sw=Math.sin(t*1.3+q.ph)*0.08;
+      [-0.75,0,0.75].forEach(a=>frond(q.x,gy+1,q.h*(a?0.85:1.15),a*0.7+sw,g,a*0.9))});
+    if(green>0){c.globalCompositeOperation='lighter';for(let x=20;x<W;x+=46)glow(c,x,gy-14,38,'90,255,140',0.16*green);c.globalCompositeOperation='source-over'}
+    // 地層
+    vgrad(c,0,gy+4,W,line-gy-4,[[0,'#2a2118'],[1,'#33281b']]);
+    vgrad(c,0,line,W,bot-line,[[0,'#3a2a20'],[1,'#17100c']]);
+    const rev=sm(t,4.4,6),cols=['#8dffa0','#ffd25e','#ff8fb0','#7fc8ff','#e7a6ff'];
+    const grain=(x,y,k,a,al)=>{c.save();c.translate(x,y);c.rotate(a);c.globalAlpha=al;c.fillStyle=cols[k];c.strokeStyle=cols[k];
+      c.beginPath();
+      if(k===0){c.moveTo(0,-3.6);c.lineTo(3.3,2.4);c.lineTo(-3.3,2.4);c.fill()}
+      else if(k===1){c.arc(0,0,2.8,0,TAU);c.fill()}
+      else if(k===2){c.lineWidth=1.3;c.arc(0,0,2.8,0,TAU);c.stroke()}
+      else if(k===3){c.ellipse(0,0,4,2,0,0,TAU);c.fill()}
+      else{c.arc(-2.4,0,1.9,0,TAU);c.arc(2.4,0,1.9,0,TAU);c.fill()}
+      c.restore()};
+    s.lo.forEach(p=>grain(6+p.x*(W-12),line+8+p.y*(bot-line-13),p.k,p.a,0.25+0.7*rev));
+    const upa=sm(t,11.6,13);
+    if(upa>0)s.up.forEach(p=>grain(6+p.x*(W-12),gy+10+p.y*(line-gy-25),p.k,p.a,upa));
+    // イリジウムの層
+    const ir=sm(t,5.8,6.8);
+    if(ir>0){c.globalCompositeOperation='lighter';for(let x=10;x<W;x+=22)glow(c,x,line,13,'255,200,120',0.3*ir);
+      c.strokeStyle='rgba(255,225,170,'+ir+')';c.lineWidth=2;c.beginPath();c.moveTo(0,line);c.lineTo(W,line);c.stroke();c.globalCompositeOperation='source-over'}
+    // 菌の層
+    const fu=sm(t,19.6,20.8);
+    if(fu>0){c.fillStyle='rgba(112,60,150,'+0.92*fu+')';c.fillRect(0,line-13,W,11);
+      c.strokeStyle='rgba(240,205,255,'+fu+')';c.lineWidth=1;
+      for(let x=4;x<W;x+=11){c.beginPath();c.moveTo(x,line-7);c.quadraticCurveTo(x+4,line-13+Math.sin(x+t*2)*3,x+9,line-6);c.stroke()}}
+    const tag=(label,x,y,color,al)=>{if(al<=0)return;c.save();c.globalAlpha=al;c.font='700 11px "Noto Sans JP",sans-serif';
+      const w=c.measureText(label).width+10;c.fillStyle='rgba(4,7,12,0.85)';c.fillRect(x,y-8,w,16);txt(c,label,x+5,y,11,color);c.restore()};
+    tag('白亜紀の地層',8,bot-10,'#e8d8c0',sm(t,4.8,5.8));
+    tag('イリジウムの多い層',W-128,line+11,'#ffe1aa',ir);
+    tag('シダの胞子がほとんど',8,gy+14,'#b8ffc4',sm(t,12.6,13.4));
+    tag('菌の層',W-62,line-23,'#f0cdff',fu);
+    // 下の注
+    const y=bot+22;
+    const a1=sm(t,6.5,7.3)*(1-sm(t,11,11.6));
+    if(a1>0)txt(c,'粒の形＝植物の種類のちがい',W/2,y,13,'rgba(235,235,225,'+a1+')','center');
+    const a2=sm(t,13,13.8)*(1-sm(t,15,15.6));
+    if(a2>0)txt(c,'▲＝シダの胞子',W/2,y,13,'rgba(184,255,196,'+a2+')','center');
+    const a3=sm(t,15.9,16.7)*(1-sm(t,19,19.6));
+    if(a3>0)txt(c,'北アメリカ ＋ ニュージーランド',W/2,y,14,'rgba(255,225,170,'+a3+')','center');
+    const a4=sm(t,20.2,21);
+    if(a4>0){txt(c,'菌 → シダ → 森の回復',W/2,y,15,'rgba(235,225,245,'+a4+')','center');
+      txt(c,'模式図',W/2,y+20,10.5,'rgba(200,210,220,'+a4+')','center')}
+  }
+});
+
+window.SCENES=[S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
