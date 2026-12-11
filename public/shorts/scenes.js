@@ -4422,5 +4422,127 @@ S.push({
   }
 });
 
-window.SCENES=[S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+// 53 ─────────── 雑種のヒマワリ ───────────
+S.push({
+  id:'sunflower',pin:{t:11.2,text:'親をこえた！'},hook:['雑種だから、','砂丘に住めた？'],tag:'交わりと進化',dur:30,
+  title:'ヒマワリは、交ざって新しい場所へ出た？',
+  beats:[
+    {t:0,text:'2種の<b>ヒマワリ</b>が交わる'},
+    {t:5.4,text:'子の形は<b>ばらばら</b>になる'},
+    {t:9.4,text:'<b>親の範囲をこえる</b>子も'},
+    {t:15.6,text:'砂丘などの3種は<b>昔の雑種</b>'},
+    {t:20.6,text:'人工の雑種で<b>違いの多くを再現</b>'},
+    {t:25.4,text:'交雑が<b>新天地への道</b>に？'}
+  ],
+  more:'北米の野生のヒマワリのうち、砂丘・砂漠の盆地・塩分の多い湿地という厳しい場所にすむ3種は、昔の雑種に由来します。研究チームは親とみられる2種をかけ合わせて人工の雑種をつくり、昔の雑種と見比べました。違いの多くは、両親の遺伝子の組み合わせ方で再現でき、野外の実験では選択で有利にはたらきました。',
+  caveat:'画面は模式図で、葉の厚みは「親の範囲をこえる性質」の例です。2023年の全ゲノム研究は、砂丘と砂漠の2種は想定と違う近縁種がおもな親で、1回の交雑から生まれたようだとし、雑種からできた種という見方は支持しつつ決定的な証明ではないとしています。著者の2006年の総説は、染色体の組み替えなど別の仕組みが主な原因である可能性や、野外実験が1シーズン・少数の場所だったことも挙げています。2003年の原著は抄録で照合し、本文は未入手です。',
+  source:{short:'Rieseberg et al. 2003, Science',cite:'Rieseberg, L.H. et al. (2003). Major ecological transitions in wild sunflowers facilitated by hybridization. Science, 301(5637), 1211–1216. / Rieseberg, L.H. et al. (2006). Hybridization and the colonization of novel habitats by annual sunflowers. Genetica, 129(2), 149–165. / Owens, G.L., Huang, K., Todesco, M. & Rieseberg, L.H. (2023). Re-evaluating homoploid reticulate evolution in Helianthus sunflowers. Molecular Biology and Evolution, 40(2), msad013.',query:'Major ecological transitions in wild sunflowers facilitated by hybridization'},
+  init(W,H){const r=rng(5301);
+    return{st:mkStars(40,W,H*0.22,53),
+      pol:Array.from({length:44},()=>({d:r(),o:r()-.5,p:r()*TAU,dir:r()<.5?1:-1})),
+      sand:Array.from({length:70},()=>({x:r()*W,y:r(),v:20+r()*40}))}},
+  draw(c,t,W,H,s){
+    const gy=H*0.5;
+    const flower=(x,y,h,R,th,col,seed,a)=>{ // 地面(x,y)から高さh。thは葉の厚み
+      if(a<=0)return;c.save();c.globalAlpha=a;c.lineCap='round';
+      const sway=Math.sin(t*1.3+seed)*3,hx=x+sway,hy=y-h;
+      c.strokeStyle='#4f9a52';c.lineWidth=3;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x-sway,y-h*0.5,hx,hy);c.stroke();
+      c.fillStyle=th>0.75?'#8fe0b0':'#5fb862';
+      [[-1,0.32],[1,0.55]].forEach(p=>{c.beginPath();c.ellipse(x+p[0]*(7+R*0.45),y-h*p[1],6+R*0.5,1.6+th*7,p[0]*-0.35,0,TAU);c.fill()});
+      c.fillStyle=col;for(let i=0;i<13;i++){const an=i/13*TAU+Math.sin(t+seed)*0.12;
+        c.beginPath();c.ellipse(hx+Math.cos(an)*R,hy+Math.sin(an)*R,R*0.55,R*0.22,an,0,TAU);c.fill()}
+      c.fillStyle='#6b3f1e';c.beginPath();c.arc(hx,hy,R*0.62,0,TAU);c.fill();
+      c.restore();
+    };
+    const hab=sm(t,15.4,16.4);
+    vgrad(c,0,0,W,H,[[0,'#0b1730'],[0.3,'#28486e'],[0.5,'#c98a5a'],[0.502,'#2c3a22'],[1,'#06090a']]);
+    stars(c,W,H,s.st,t,H*0.18);
+    // ── 前半: 親と子 ──
+    const first=1-sm(t,15,15.8);
+    if(first>0){
+      const small=sm(t,5.2,6.8);
+      const py=mix(gy,H*0.27,small),ph=mix(H*0.17,H*0.075,small),pr=mix(20,11,small);
+      const ax=mix(80,114,small),bx=mix(280,246,small);
+      flower(ax,py,ph,pr,0.25,'#ffd23f',1,first);
+      flower(bx,py,ph*0.86,pr*0.8,0.5,'#ffb52e',4,first);
+      txt(c,'親A',ax-mix(0,40,small),py+13,12,'rgba(255,255,255,'+first+')','center',900);
+      txt(c,'親B',bx+mix(0,40,small),py+13,12,'rgba(255,255,255,'+first+')','center',900);
+      // 花粉
+      const pa=sm(t,0.8,1.6)*(1-small);
+      if(pa>0){c.globalCompositeOperation='lighter';
+        s.pol.forEach(p=>{const k=(t*0.3+p.d)%1,u=p.dir>0?k:1-k;
+          const x=mix(ax,bx,u),y=py-ph-Math.sin(u*Math.PI)*36+p.o*20+Math.sin(t*3+p.p)*3;
+          glow(c,x,y,6,'255,220,110',0.8*pa*Math.sin(k*Math.PI))});
+        c.globalCompositeOperation='source-over';
+        txt(c,'花粉がまざる',W*0.5,H*0.2,13,'rgba(255,232,160,'+pa+')','center',900)}
+      // 子を「葉の厚み」で並べる
+      const kids=sm(t,6,7);
+      if(kids>0){
+        const by=H*0.55,X=v=>34+v*292;
+        c.globalAlpha=kids*first;
+        c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=1.5;c.beginPath();c.moveTo(24,by);c.lineTo(336,by);c.stroke();
+        c.beginPath();c.moveTo(330,by-5);c.lineTo(338,by);c.lineTo(330,by+5);c.stroke();
+        // 親の範囲
+        c.fillStyle='rgba(255,210,63,.22)';c.fillRect(X(0.27),by-H*0.13,X(0.73)-X(0.27),H*0.13);
+        c.strokeStyle='#ffd23f';c.lineWidth=2;c.beginPath();c.moveTo(X(0.27),by+6);c.lineTo(X(0.73),by+6);c.stroke();
+        txt(c,'親の範囲',X(0.5),by+18,11.5,'#ffe08a','center',900);
+        txt(c,'葉が厚い →',336,by+36,11,'rgba(220,235,250,.9)','right');
+        c.globalAlpha=1;
+        const out=sm(t,9.4,10.8);
+        [0.35,0.65,0.45,0.55,0.13,0.01,0.87,0.99].forEach((v,i)=>{
+          const wide=i>=4?out:kids;
+          const grow=sm(t,i>=4?9.4+(i-4)*0.25:6.2+i*0.35,i>=4?10.8+(i-4)*0.25:7.6+i*0.35);
+          const x=X(v),beyond=v>0.73||v<0.27;
+          const h=H*(i%2?0.1:0.065)*grow;
+          if(grow>0&&beyond&&t>11){c.globalCompositeOperation='lighter';glow(c,x,by-h*0.6,30,'125,255,196',0.4*sm(t,11,11.8)*first);c.globalCompositeOperation='source-over'}
+          if(grow>0)flower(x,by,h,8,clamp(v*v*1.25),'#ffc834',i*2,first*Math.min(1,wide*2));
+        });
+      }
+    }
+    // ── 後半: 3つの場所 ──
+    if(hab>0){
+      const art=sm(t,20.6,21.2)*(1-sm(t,24.8,25.4)),go=sm(t,25.4,26.2);
+      const three=hab*(1-sm(t,20,20.6));
+      if(three>0){
+        [['砂丘','#c99a5b',62],['砂漠の盆地','#8d7a66',180],['塩の湿地','#4f7f86',298]].forEach((p,i)=>{
+          const a=three*sm(t,15.8+i*0.7,16.6+i*0.7);if(a<=0)return;
+          const x=p[2],y=H*0.45;
+          c.globalAlpha=a;c.fillStyle=p[1];c.beginPath();c.ellipse(x,y+6,54,18,0,0,TAU);c.fill();
+          if(i===0){c.fillStyle='#e0b676';c.beginPath();c.moveTo(x-54,y+6);c.quadraticCurveTo(x-12,y-30,x+54,y+6);c.fill()}
+          if(i===1){c.fillStyle='#6d5c4c';for(let k=0;k<6;k++){c.beginPath();c.arc(x-40+k*15,y+8+(k%2)*6,3.5,0,TAU);c.fill()}}
+          if(i===2){c.fillStyle='#fff';for(let k=0;k<14;k++)c.fillRect(x-44+(k*17)%90,y+(k*5)%14,2.5,2.5)}
+          c.globalAlpha=1;
+          flower(x,y-(i===0?10:0),H*0.12,12,[0.95,0.45,0.8][i],'#ffd23f',i*3,a);
+          txt(c,p[0],x,y+36,13,'rgba(255,255,255,'+a+')','center',900);
+        });
+        txt(c,'親より厳しい場所にすむ雑種の3種',W*0.5,H*0.2,13,'rgba(255,232,160,'+three+')','center',900);
+      }
+      if(art>0){
+        const a=art*hab,y=H*0.43;
+        flower(96,y,H*0.15,17,0.9,'#ffd23f',2,a);
+        flower(264,y,H*0.15*sm(t,21.2,23),17,0.9,'#ffd23f',2,a);
+        txt(c,'昔の雑種',96,y+18,13,'rgba(255,255,255,'+a+')','center',900);
+        txt(c,'人工の雑種',264,y+18,13,'rgba(125,255,196,'+a+')','center',900);
+        txt(c,'≒',180,y-H*0.08,40,'rgba(255,255,255,'+a*sm(t,22.6,23.4)+')','center',900);
+        txt(c,'親とみる2種をかけ直して比較',W*0.5,H*0.2,13,'rgba(255,232,160,'+a+')','center',900);
+      }
+      if(go>0){
+        c.globalAlpha=go;
+        const dune=(base,amp,col,ph)=>{c.fillStyle=col;c.beginPath();c.moveTo(0,H);
+          for(let x=0;x<=W;x+=15)c.lineTo(x,base-amp*Math.sin(x*0.014+ph));c.lineTo(W,H);c.fill()};
+        dune(H*0.4,22,'#a5773f',0.6);dune(H*0.47,16,'#c99a5b',3.2);
+        c.globalAlpha=1;
+        s.sand.forEach(p=>{c.fillStyle='rgba(255,225,170,'+0.4*go+')';c.fillRect((p.x+t*p.v)%W,H*(0.3+p.y*0.24),3,1.2)});
+        [[70,0],[150,1],[235,2],[305,3]].forEach(p=>{
+          const g=sm(t,25.8+p[1]*0.6,27+p[1]*0.6);
+          if(g>0)flower(p[0],H*0.47-16*Math.sin(p[0]*0.014+3.2)+8,H*0.12*g,11,0.9,'#ffd23f',p[1]*2,go);
+        });
+        txt(c,'砂丘へ広がる(模式)',W*0.5,H*0.2,13,'rgba(255,240,200,'+go+')','center',900);
+      }
+    }
+    txt(c,'模式図',W-12,H*0.65,10,'rgba(225,238,250,.8)','right');
+  }
+});
+
+window.SCENES=[S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
