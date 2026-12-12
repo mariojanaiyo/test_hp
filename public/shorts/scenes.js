@@ -4544,5 +4544,124 @@ S.push({
   }
 });
 
-window.SCENES=[S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+// 54 ─────────── ツパイとウツボカズラ ───────────
+S.push({
+  id:'pitcher',pin:{t:12.4,text:'ふんが入った！'},hook:['食虫植物の袋は、','トイレだった？'],tag:'共生',dur:25,
+  title:'食虫植物の袋に、ツパイのふんが入る',
+  beats:[
+    {t:0,text:'ボルネオの山の<b>ウツボカズラ</b>'},
+    {t:5,text:'育つと、虫をとる袋の<b>特徴がなくなる</b>'},
+    {t:9,text:'ふたの<b>みつ</b>をなめに、ツパイが来る'},
+    {t:12.6,text:'そして、袋の中に<b>ふんを</b>'},
+    {t:15.6,text:'ふんの窒素が、葉の窒素の<b>57〜100%</b>'},
+    {t:20,text:'みつと窒素の<b>助け合い</b>？'}
+  ],
+  more:'ボルネオの山にすむウツボカズラの一種 Nepenthes lowii は、若いうちは虫をとる袋をつくりますが、育つと虫をとる特徴のない袋をつけます。ツパイはその袋のふたから出るみつをなめ、袋の中にふんをします。研究チームは、このふんが葉の窒素の57〜100%をまかなっていると報告しました。栄養の少ない山で、みつとふんを交換する関係だと著者は考えています。',
+  caveat:'画面は模式図です。1種の植物についての研究で、ほかのウツボカズラに当てはまるとは限りません。「トイレ」は論文のタイトルにある言い方です。57〜100%は、著者が報告した幅です。原著は書誌と抄録(大学リポジトリの記録)で照合し、本文は未入手です。',
+  source:{short:'Clarke et al. 2009, Biol Lett',cite:'Clarke, C.M., Bauer, U., Lee, C.C., Tuen, A.A., Rembold, K. & Moran, J.A. (2009). Tree shrew lavatories: a novel nitrogen sequestration strategy in a tropical pitcher plant. Biology Letters, 5(5), 632–635.',query:'Tree shrew lavatories: a novel nitrogen sequestration strategy in a tropical pitcher plant'},
+  init(W,H){const r=rng(5401);
+    return{st:mkStars(40,W,H*0.25,54),
+      mist:Array.from({length:14},()=>({x:r()*W,y:r(),w:50+r()*70,v:4+r()*8})),
+      nit:Array.from({length:16},()=>({d:r()}))}},
+  draw(c,t,W,H,s){
+    vgrad(c,0,0,W,H,[[0,'#0a1a24'],[0.4,'#18404a'],[0.7,'#245247'],[1,'#07120f']]);
+    stars(c,W,H,s.st,t,H*0.22);
+    // 山の霧
+    s.mist.forEach(m=>{const x=((m.x+t*m.v)%(W+160))-80,y=H*(0.14+m.y*0.5);
+      c.fillStyle='rgba(200,230,230,0.07)';c.beginPath();c.ellipse(x,y,m.w,9,0,0,TAU);c.fill()});
+    const cx=W*0.5,gy=H*0.62;
+    const grow=sm(t,5,8);          // 大人の袋になる
+    const pw=mix(26,40,grow),ph=mix(34,62,grow);
+    const topY=gy-H*0.2-ph*0.2;    // 袋の口の高さ
+    // つる・葉
+    c.lineCap='round';c.strokeStyle='#3f8a52';c.lineWidth=4;
+    c.beginPath();c.moveTo(cx-70,gy+H*0.08);c.quadraticCurveTo(cx-60,gy-H*0.05,cx-8,topY-ph*0.1);c.stroke();
+    const leaf=(x,y,a,len)=>{c.save();c.translate(x,y);c.rotate(a);c.fillStyle='#4aa860';
+      c.beginPath();c.ellipse(len/2,0,len/2,6,0,0,TAU);c.fill();c.restore()};
+    const leafGlow=sm(t,15.4,17.4);
+    leaf(cx-62,gy+H*0.02,-0.5,56);leaf(cx-40,gy-H*0.04,-0.9,50);leaf(cx-70,gy+H*0.07,0.3,52);
+    if(leafGlow>0){c.globalCompositeOperation='lighter';
+      [[cx-62+22,gy+H*0.02-14],[cx-40+16,gy-H*0.04-20],[cx-70+26,gy+H*0.07+7]].forEach(p=>glow(c,p[0],p[1],26,'150,255,170',0.45*leafGlow));
+      c.globalCompositeOperation='source-over'}
+    // 袋(口の上の下)
+    const bx=cx,by=topY+ph*0.5;
+    c.fillStyle=grow>0.5?'#9bd36a':'#7cc060';
+    c.beginPath();c.moveTo(bx-pw*0.55,topY);c.quadraticCurveTo(bx-pw,by+ph*0.1,bx-pw*0.45,topY+ph);
+    c.quadraticCurveTo(bx,topY+ph*1.1,bx+pw*0.45,topY+ph);c.quadraticCurveTo(bx+pw,by+ph*0.1,bx+pw*0.55,topY);c.closePath();c.fill();
+    // ふち(口)
+    c.fillStyle='#d8a23a';c.beginPath();c.ellipse(bx,topY,pw*0.62,7,0,0,TAU);c.fill();
+    c.fillStyle='#3a2a14';c.beginPath();c.ellipse(bx,topY,pw*0.46,4.5,0,0,TAU);c.fill();
+    // 中にたまったふん
+    const dung=sm(t,13,14);
+    if(dung>0){c.fillStyle='rgba(120,80,40,'+(0.9*dung)+')';c.beginPath();c.ellipse(bx,topY+ph*0.86,pw*0.34*dung,5,0,0,TAU);c.fill()}
+    // ふた(みつ)
+    const lidY=topY-mix(10,26,grow);
+    c.fillStyle='#c8ee90';c.beginPath();c.ellipse(bx,lidY,pw*0.7,mix(7,11,grow),0,0,TAU);c.fill();
+    const honey=sm(t,8.4,9.4);
+    if(honey>0){c.globalCompositeOperation='lighter';
+      glow(c,bx,lidY,pw*0.9,'255,226,120',0.5*honey*(0.8+0.2*Math.sin(t*4)));
+      c.globalCompositeOperation='source-over'}
+    // 若い袋の虫(前半だけ)
+    const bug=(1-sm(t,5,7))*sm(t,1.2,2.2);
+    if(bug>0){const bxp=cx+pw+22+Math.sin(t*3)*8,byp=topY-14+Math.cos(t*2.4)*8;
+      c.fillStyle='rgba(30,30,30,'+bug+')';c.beginPath();c.ellipse(bxp,byp,4,2.6,0,0,TAU);c.fill();
+      txt(c,'虫をとる袋',bx,topY+ph+20,12,'rgba(255,255,255,'+bug+')','center',900)}
+    const adult=sm(t,6.4,7.6);
+    if(adult>0&&t<9)txt(c,'虫をとらない大きな袋',bx,topY+ph+20,12,'rgba(255,238,170,'+adult+')','center',900);
+    // ツパイ
+    const come=sm(t,9,11),leave=sm(t,15,17.5);
+    const sx=mix(-40,cx-pw-8,come)-leave*140;
+    const sy=lidY+4-(1-come)*0+Math.sin(t*5)*(come<1?1.5:0);
+    if(sx>-60){
+      const turn=sm(t,12,12.6); // 後ろ向きになる
+      c.save();c.translate(sx,sy);
+      c.fillStyle='#9a7a56';
+      c.beginPath();c.ellipse(-12,10,18,10,0.1,0,TAU);c.fill();      // 体
+      c.beginPath();c.ellipse(8,4,8,6,-0.2,0,TAU);c.fill();           // 頭
+      c.beginPath();c.moveTo(14,4);c.lineTo(24,mix(2,8,1-honey),0);c.lineTo(14,7);c.fill(); // 鼻先
+      c.strokeStyle='#9a7a56';c.lineWidth=4;c.beginPath();c.moveTo(-28,10);c.quadraticCurveTo(-44,-2,-40,-14);c.stroke(); // しっぽ
+      c.fillStyle='#2a1a10';c.beginPath();c.arc(11,2,1.6,0,TAU);c.fill();
+      c.restore();
+      if(honey>0&&t<12.4)txt(c,'みつをなめる',sx,sy-20,12,'rgba(255,232,160,'+honey+')','center',900);
+    }
+    // 落ちるふん
+    if(t>12.4&&t<14){const u=clamp((t-12.4)/1.2);
+      const dx=mix(cx-pw-22,bx,Math.min(1,u*1.4)),dy=mix(lidY+14,topY+ph*0.8,u*u);
+      c.fillStyle='#7a4f2a';c.beginPath();c.arc(dx,dy,3.5,0,TAU);c.fill()}
+    // 窒素が葉へ
+    if(t>14&&t<21){c.globalCompositeOperation='lighter';
+      const a=sm(t,14,15)*(1-sm(t,19.6,21));
+      s.nit.forEach(n=>{const k=(t*0.35+n.d)%1;
+        const x=mix(bx,cx-60,k)+Math.sin(k*9+n.d*6)*5,y=mix(topY+ph*0.8,gy+H*0.02,Math.sin(k*Math.PI/2)*0.4+k*0.6)-k*20;
+        glow(c,x,y,7,'150,255,170',0.85*a*Math.sin(k*Math.PI))});
+      c.globalCompositeOperation='source-over';
+      txt(c,'ふんの窒素が、葉へ',W*0.5,H*0.17,13,'rgba(190,255,200,'+a+')','center',900)}
+    // 57〜100% の幅
+    const bar=sm(t,16,17.4)*(1-sm(t,20.4,21.2));
+    if(bar>0){const X=v=>36+v*288,y=H*0.3;
+      c.globalAlpha=bar;
+      c.fillStyle='rgba(255,255,255,.18)';c.fillRect(X(0),y-7,X(1)-X(0),14);
+      c.fillStyle='rgba(150,255,170,.85)';c.fillRect(X(0.57),y-7,X(1)-X(0.57),14);
+      txt(c,'0',X(0),y+20,11,'#fff','center',900);txt(c,'100%',X(1),y+20,11,'#fff','center',900);
+      txt(c,'57%',X(0.57),y+20,11,'#c8ffd0','center',900);
+      txt(c,'葉の窒素のうち、ふん由来(報告された幅)',W*0.5,y-24,12,'#fff','center',900);
+      c.globalAlpha=1}
+    // 助け合い
+    const mu=sm(t,20.4,21.6);
+    if(mu>0){c.globalAlpha=mu;
+      c.strokeStyle='rgba(255,226,140,.9)';c.lineWidth=2.5;
+      const ay=H*0.3;
+      c.beginPath();c.moveTo(70,ay);c.lineTo(290,ay);c.stroke();
+      c.beginPath();c.moveTo(80,ay-6);c.lineTo(70,ay);c.lineTo(80,ay+6);c.stroke();
+      c.beginPath();c.moveTo(280,ay-6);c.lineTo(290,ay);c.lineTo(280,ay+6);c.stroke();
+      txt(c,'ツパイ',44,ay,12,'#fff','center',900);txt(c,'植物',326,ay,12,'#fff','center',900);
+      txt(c,'みつ →',180,ay-14,12,'#ffe29a','center',900);
+      txt(c,'← 窒素(ふん)',180,ay+16,12,'#c8ffd0','center',900);
+      txt(c,'助け合い？と著者は考える',W*0.5,ay-42,12.5,'rgba(255,240,200,1)','center',900);
+      c.globalAlpha=1}
+    txt(c,'模式図',W-12,H*0.66,10,'rgba(225,238,250,.8)','right');
+  }
+});
+
+window.SCENES=[S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
