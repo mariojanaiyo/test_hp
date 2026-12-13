@@ -4663,5 +4663,97 @@ S.push({
   }
 });
 
-window.SCENES=[S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+// 55 ─────────── フンコロガシと天の川 ───────────
+S.push({
+  id:'milkyway',pin:{t:12.6,text:'天の川だけ！'},hook:['フンコロガシは、','天の川で進む？'],tag:'虫と星空',dur:26,
+  title:'フンコロガシは、天の川を手がかりにする',
+  beats:[
+    {t:0,text:'夜、ふんの玉を<b>まっすぐ</b>転がす虫'},
+    {t:5,text:'<b>くもり空</b>では、道がぶれる'},
+    {t:9.2,text:'空に<b>天の川だけ</b>を映すと'},
+    {t:13.2,text:'満天の星と<b>同じくらい</b><br>向きを保てた'},
+    {t:17,text:'後の研究：手がかりは<br><b>明るさの差</b>らしい'},
+    {t:21.8,text:'小さな虫が、<br><b>銀河</b>を道しるべに？'}
+  ],
+  more:'アフリカのフンコロガシは、ふんの玉を転がしてまっすぐ遠ざかります。研究では、星空の下ではまっすぐ進めましたが、くもり空ではその力が失われました。プラネタリウムでは、天の川だけを映しても、満天の星と同じくらい向きを保てました。2017年の研究は、星の並びではなく、天の川の両側の明るさの違いを比べていると考えています。',
+  caveat:'画面は模式図で、虫の道すじや星空は実際の記録ではありません。2013年の研究は抄録の要約で確認しました(本文は未読)。「明るさの差」は2017年の研究チームの説明で、いちばん明るい所を目印にする方法との区別はつききっていません。人のように「銀河」として見ているという意味ではありません。',
+  source:{short:'Dacke et al. 2013, Curr Biol',cite:'Dacke, M., Baird, E., Byrne, M., Scholtz, C.H. & Warrant, E.J. (2013). Dung beetles use the Milky Way for orientation. Current Biology, 23(4), 298–300. / Foster, J.J. et al. (2017). Stellar performance: mechanisms underlying Milky Way orientation in dung beetles. Philosophical Transactions of the Royal Society B, 372, 20160079.',query:'Dung beetles use the Milky Way for orientation'},
+  init(W,H){const r=rng(5501);
+    return{st:Array.from({length:90},()=>({x:r()*W,y:r()*H*0.34,s:r()<.12?2:1,f:1+r()*2,p:r()*6})),
+      mw:Array.from({length:520},()=>({u:r(),v:(r()+r()+r()-1.5)/1.5,a:.25+r()*.6,s:r()<.08?2:1.2})),
+      cl:Array.from({length:22},()=>({x:r()*W,y:H*(0.08+r()*0.24),w:40+r()*60,v:6+r()*9}))}},
+  draw(c,t,W,H,s){
+    const dome=sm(t,9,10.2),cloud=sm(t,4.8,6)*(1-sm(t,8.8,9.4)),two=sm(t,16.6,17.6)*(1-sm(t,21.4,22.2));
+    vgrad(c,0,0,W,H,[[0,'#03060f'],[0.35,'#0b1530'],[0.6,'#221c2a'],[1,'#07050a']]);
+    // 星(プラネタリウムでは消える → 最後に戻る)
+    const starA=1-sm(t,9.4,10.6)*(1-sm(t,21.6,23));
+    c.globalAlpha=starA;stars(c,W,H,s.st,t,H*0.34);c.globalAlpha=1;
+    // 天の川(左上→右下の帯)。後半は片側を明るく
+    const A=[-20,H*0.11],B=[W+20,H*0.3];
+    const mwA=1-cloud*0.92;
+    c.globalCompositeOperation='lighter';
+    for(let i=0;i<=12;i++){const u=i/12;glow(c,mix(A[0],B[0],u),mix(A[1],B[1],u),42,'130,150,255',0.12*mwA*(1+two*(u>0.5?1.6:-0.7)))}
+    s.mw.forEach(p=>{const k=1+two*(p.u>0.5?0.7:-0.6);
+      c.fillStyle='rgba(225,232,255,'+clamp(p.a*mwA*k)+')';
+      c.fillRect(mix(A[0],B[0],p.u)-p.v*5,mix(A[1],B[1],p.u)+p.v*30,p.s,p.s)});
+    c.globalCompositeOperation='source-over';
+    // くも
+    if(cloud>0){s.cl.forEach(m=>{const x=((m.x+t*m.v)%(W+160))-80;
+      c.fillStyle='rgba(74,82,104,'+(0.75*cloud)+')';c.beginPath();c.ellipse(x,m.y,m.w,17,0,0,TAU);c.fill()})}
+    // プラネタリウムのドーム
+    if(dome>0){c.strokeStyle='rgba(160,200,255,'+(0.75*dome*(1-sm(t,21.6,23)))+')';c.lineWidth=2.5;
+      c.beginPath();c.moveTo(14,H*0.34);c.bezierCurveTo(14,H*0.04,W-14,H*0.04,W-14,H*0.34);c.stroke()}
+    const lab=(str,a,col)=>{if(a>0)txt(c,str,W/2,H*0.175,14,'rgba('+col+','+a+')','center',900)};
+    lab('星空',sm(t,0.6,1.4)*(1-sm(t,4.6,5)),'230,238,255');
+    lab('くもり空',cloud,'255,255,255');
+    lab('プラネタリウム:天の川だけ',sm(t,9.6,10.4)*(1-sm(t,16.4,17)),'190,220,255');
+    // 2つの側の明るさをくらべる
+    if(two>0){c.globalAlpha=two;
+      txt(c,'暗めの側',66,H*0.325,13,'#aab6d8','center',900);
+      txt(c,'明るい側',W-66,H*0.325,13,'#fff6c8','center',900);
+      txt(c,'⇔ くらべる',W/2,H*0.325,13,'#ffe29a','center',900);
+      c.globalAlpha=1}
+    // 地面(上から見た円)
+    const cx=W/2,cy=H*0.475,R=Math.min(104,H*0.125);
+    c.fillStyle='#4a3524';c.beginPath();c.ellipse(cx,cy,R*1.45,R*0.82,0,0,TAU);c.fill();
+    c.strokeStyle='rgba(255,230,190,.35)';c.lineWidth=1.5;c.setLineDash([4,5]);c.stroke();c.setLineDash([]);
+    const EX=R*1.45,EY=R*0.82;
+    const straight=(ang,u)=>[cx+Math.cos(ang)*EX*u,cy+Math.sin(ang)*EY*u];
+    const wander=u=>[cx+Math.sin(u*13)*EX*0.5*u+Math.sin(u*5.3)*14*u,cy+Math.sin(u*9+1.6)*EY*0.55*u-EY*0.55*u*0.4];
+    const trail=(f,u,col,w)=>{c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();
+      for(let i=0;i<=80;i++){const p=f(u*i/80);i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])}c.stroke()};
+    const beetle=(f,u,roll)=>{const p=f(u),q=f(Math.max(0,u-0.02)),n=f(Math.min(1,u+0.02));
+      const a=Math.atan2(n[1]-q[1],n[0]-q[0]);
+      c.save();c.translate(p[0],p[1]);c.rotate(a);
+      c.fillStyle='#8a5a2c';c.beginPath();c.arc(8,0,11,0,TAU);c.fill();
+      c.strokeStyle='#c8955a';c.lineWidth=1.5;c.beginPath();c.arc(8,0,7,roll,roll+2);c.stroke();
+      c.strokeStyle='#7fd8c8';c.lineWidth=2;
+      for(let k=0;k<3;k++){const x=-14+k*5,g=Math.sin(roll*2+k*2)*3;
+        c.beginPath();c.moveTo(x,0);c.lineTo(x+g,-10);c.moveTo(x,0);c.lineTo(x-g,10);c.stroke()}
+      c.fillStyle='#101418';c.strokeStyle='#8ff0dd';c.lineWidth=1.5;
+      c.beginPath();c.ellipse(-9,0,10,7,0,0,TAU);c.fill();c.stroke();
+      c.restore()};
+    const roll=t*7;
+    if(t<5){const u=sm(t,0.3,4.8)*0.92,f=v=>straight(-0.5,v);
+      trail(f,u,'rgba(255,226,140,.9)',3);beetle(f,u,roll)}
+    else if(t<9.2){const u=clamp((t-5.2)/3.8);
+      trail(v=>straight(-0.5,v),0.92,'rgba(255,226,140,.22)',2);
+      trail(wander,u,'rgba(255,140,120,.95)',3);beetle(wander,u,roll)}
+    else if(t<17){const u=sm(t,10.2,12.8)*0.94,f=v=>straight(-2.6,v);
+      trail(wander,1,'rgba(255,140,120,'+(0.3*(1-sm(t,9.4,10.4)))+')',2);
+      trail(f,u,'rgba(150,220,255,.95)',3.5);beetle(f,u,roll);
+      const cmp=sm(t,13.2,14.2);
+      if(cmp>0){const g=v=>straight(-0.5,v);trail(g,0.94*cmp,'rgba(255,226,140,.95)',3.5);
+        txt(c,'天の川だけ',cx-EX*0.6,cy+EY*0.3,12.5,'rgba(170,225,255,'+cmp+')','center',900);
+        txt(c,'満天の星',cx+EX*0.6,cy+EY*0.3,12.5,'rgba(255,232,160,'+cmp+')','center',900)}}
+    else{const u=((t-17)*0.12)%0.94,f=v=>straight(-0.45,v);
+      trail(f,u,'rgba(255,226,140,.9)',3);beetle(f,u,roll);
+      const up=sm(t,22,23.2);
+      if(up>0){c.strokeStyle='rgba(190,215,255,'+(0.7*up)+')';c.lineWidth=2;c.setLineDash([3,7]);
+        const p=f(u);c.beginPath();c.moveTo(p[0],p[1]-12);c.lineTo(W/2,H*0.2);c.stroke();c.setLineDash([])}}
+    txt(c,'模式図',W-12,H*0.6,10,'rgba(225,238,250,.8)','right');
+  }
+});
+
+window.SCENES=[S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
