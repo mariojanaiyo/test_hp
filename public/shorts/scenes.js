@@ -4755,5 +4755,101 @@ S.push({
   }
 });
 
-window.SCENES=[S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+// ─────────── 17年ゼミの死がいと森の土 ───────────
+S.push({
+  id:'cicada',pin:{t:11,text:'地下が動いた！'},hook:['17年ゼミの死がい、','森の肥料になる？'],tag:'地上と地下のつながり',dur:24,
+  title:'セミの大発生は、土の中まで届く？',
+  beats:[
+    {t:0,text:'北米の<b>17年ゼミ</b>が大発生'},
+    {t:4.6,text:'やがて<b>死がい</b>が地面へ'},
+    {t:9.4,text:'土の<b>微生物</b>がふえる'},
+    {t:14,text:'<b>窒素</b>も使いやすくなる'},
+    {t:18.6,text:'森の草の<b>育ちや繁殖</b>にも'}
+  ],
+  more:'17年ごとに大発生する周期ゼミは、死ぬと大量の体が森の地面に落ちます。Yang(2004)は、この「一時的などっさりの栄養」が森の土の微生物の量と、植物が使える窒素をふやし、間接的に森の植物の成長や繁殖に影響することを示しました。地上の出来事が地下を通って、また地上へ戻るつながりです。',
+  caveat:'原著は抄録だけを読んでいて、本文の条件や数値は確かめていません(そのため画面に数字はありません)。樹木への効果は研究で分かれます。Yang & Karban(2019)のスズカケノキの実験では出現の年に成長が増え、Setälä et al.(2022)の別のスズカケノキの実験では、土の生きものには影響があったものの、木の成長に有意な差はありませんでした。「森ぜんたいが肥える」とまでは言えません。画面は模式図です。',
+  source:{short:'Yang 2004, Science',cite:'Yang, L.H. (2004). Periodical cicadas as resource pulses in North American forests. Science, 306, 1565–1567. / Yang, L.H. & Karban, R. (2019). Ecology. / Setälä, H. et al. (2022). Ecology, 103, e3773.',query:'Periodical cicadas as resource pulses in North American forests'},
+  init(W,H){const r=rng(5601);
+    return{cic:Array.from({length:46},()=>({x:14+r()*(W-28),d:r(),tx:r(),ty:r(),p:r()*6})),
+      mic:Array.from({length:150},()=>({x:8+r()*(W-16),y:r(),s:1.4+r()*2,d:r(),p:r()*6})),
+      n:Array.from({length:44},()=>({x:14+r()*(W-28),y:r(),d:r()*1.6,k:(r()*3)|0})),
+      dirt:Array.from({length:130},()=>({x:r()*W,y:r(),s:1+r()*2}))}},
+  draw(c,t,W,H,s){
+    const gy=H*0.37;
+    vgrad(c,0,0,W,gy,[[0,'#07131f'],[1,'#1d4038']]);
+    vgrad(c,0,gy,W,H-gy,[[0,'#3a281b'],[0.4,'#22170f'],[1,'#0a0706']]);
+    s.dirt.forEach(p=>{c.fillStyle='rgba(255,220,180,.09)';c.fillRect(p.x,gy+6+p.y*H*0.25,p.s,p.s)});
+    // 木の幹と葉
+    [34,W-30].forEach((x,i)=>{c.fillStyle='#2a211a';c.fillRect(x-7,H*0.19,14,gy-H*0.19);
+      c.fillStyle='rgba(56,110,80,.85)';for(let k=0;k<5;k++){c.beginPath();c.arc(x+(k-2)*15*(i?-1:1),H*0.19+(k%2)*13,21,0,TAU);c.fill()}});
+    c.fillStyle='#4d6b35';c.fillRect(0,gy-3,W,5);
+    // 草(真ん中の3株): あとで育つ
+    const grow=sm(t,16,20.5),bases=[108,180,252];
+    bases.forEach((x,i)=>{
+      const h=H*0.055*(1+0.75*grow*(i===1?1.15:1));
+      // 根
+      c.strokeStyle='rgba(240,225,190,.75)';c.lineWidth=1.4;
+      [-1,0,1].forEach(k=>{c.beginPath();c.moveTo(x,gy);c.quadraticCurveTo(x+k*10,gy+H*0.04,x+k*24,gy+H*(0.09-Math.abs(k)*0.015));c.stroke()});
+      c.strokeStyle='#7fca6a';c.lineWidth=2.6;c.beginPath();c.moveTo(x,gy);c.lineTo(x,gy-h);c.stroke();
+      c.fillStyle='rgb('+Math.round(mix(110,140,grow))+','+Math.round(mix(160,230,grow))+',110)';
+      for(let k=1;k<=3;k++){const y=gy-h*k/3.4,w=9+7*grow;
+        [-1,1].forEach(d=>{c.beginPath();c.ellipse(x+d*w*0.8,y,w,w*0.38,-d*0.45,0,TAU);c.fill()})}
+      const fl=sm(t,19.4,21);
+      if(fl>0){for(let k=0;k<5;k++){const a=k*TAU/5+t*0.3;c.fillStyle='rgba(190,170,255,'+fl+')';
+          c.beginPath();c.ellipse(x+Math.cos(a)*6,gy-h+Math.sin(a)*6,5,2.8,a,0,TAU);c.fill()}
+        c.fillStyle='rgba(255,236,160,'+fl+')';c.beginPath();c.arc(x,gy-h,3,0,TAU);c.fill()}
+    });
+    // 微生物
+    const boom=sm(t,9.6,12.4);
+    c.globalCompositeOperation='lighter';
+    s.mic.forEach((m,i)=>{
+      const a=i<22?0.55:clamp(boom*2-m.d);
+      if(a<=0)return;
+      const x=m.x+Math.sin(t*1.7+m.p)*3,y=gy+10+m.y*H*0.2+Math.cos(t*1.3+m.p)*3;
+      glow(c,x,y,m.s*3.6,'120,235,200',0.45*a);
+      c.fillStyle='rgba(180,255,225,'+a+')';c.beginPath();c.arc(x,y,m.s,0,TAU);c.fill();
+    });
+    // 窒素の粒が根へ
+    if(t>14){s.n.forEach(p=>{
+      const u=clamp((t-14-p.d)/3.4);if(u<=0)return;
+      const bx=bases[p.k],sy=gy+18+p.y*H*0.19;
+      const go=sm(u,0.35,1),x=mix(p.x,bx,go),y=mix(sy,gy+4,go);
+      const a=Math.min(1,u*4)*(1-sm(u,0.92,1));
+      glow(c,x,y,9,'255,206,90',0.7*a);
+      c.fillStyle='rgba(255,230,150,'+a+')';c.beginPath();c.arc(x,y,2.2,0,TAU);c.fill();
+    })}
+    c.globalCompositeOperation='source-over';
+    // セミ
+    const cicada=(x,y,a,alive,al)=>{c.save();c.globalAlpha=al;c.translate(x,y);c.rotate(a);
+      c.fillStyle='rgba(255,196,110,'+(alive?0.75:0.45)+')';
+      [-1,1].forEach(d=>{c.beginPath();c.ellipse(-4,d*4,10,3.2,d*0.35,0,TAU);c.fill()});
+      c.fillStyle=alive?'#181310':'#3b2d22';c.strokeStyle='rgba(255,210,150,.6)';c.lineWidth=0.8;
+      c.beginPath();c.ellipse(0,0,8,4,0,0,TAU);c.fill();c.stroke();
+      c.fillStyle='#ff5a3c';c.beginPath();c.arc(6,-2,1.6,0,TAU);c.arc(6,2,1.6,0,TAU);c.fill();
+      c.restore()};
+    const gone=sm(t,12,17.5);
+    s.cic.forEach(m=>{
+      const up=sm(t,0.1+m.d*1.8,1.6+m.d*2.2);
+      const fx=m.x,fy=H*(0.18+m.ty*0.14);
+      const fall=sm(t,4.8+m.d*2.4,6.4+m.d*2.6);
+      const wob=(1-fall)*up;
+      let x=fx+Math.sin(t*2.4+m.p)*9*wob,y=mix(gy+16+m.tx*20,fy,up)+Math.cos(t*3+m.p)*5*wob;
+      y=mix(y,gy-3-m.tx*5,fall);
+      const al=Math.min(1,up*3)*(1-gone*clamp(1.5-m.d*0.5));
+      if(al>0.01)cicada(x,y,fall>0.5?m.p:-1.2+Math.sin(t*5+m.p)*0.4,fall<0.5,al);
+    });
+    // ラベル
+    const lab=(str,a,col)=>{if(a>0)txt(c,str,W/2,H*0.155,14,'rgba('+col+','+a+')','center',900)};
+    lab('17年ぶりの大発生',sm(t,0.8,1.6)*(1-sm(t,4.2,4.8)),'255,224,170');
+    lab('死がいが地面に積もる',sm(t,5,5.8)*(1-sm(t,8.8,9.4)),'255,214,180');
+    lab('土の微生物がふえる',sm(t,9.8,10.6)*(1-sm(t,13.5,14)),'180,255,225');
+    lab('植物が使える窒素がふえる',sm(t,14.3,15.1)*(1-sm(t,18.2,18.7)),'255,230,150');
+    lab('地上 → 地下 → また地上へ',sm(t,19,19.8),'230,245,255');
+    const nl=sm(t,14.6,15.4)*(1-sm(t,18,18.8));
+    if(nl>0)txt(c,'● 窒素',16,H*0.6,12,'rgba(255,230,150,'+nl+')','left',900);
+    txt(c,'模式図',W-12,H*0.6,10,'rgba(225,238,250,.8)','right');
+  }
+});
+
+window.SCENES=[S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
