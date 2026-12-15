@@ -4851,5 +4851,88 @@ S.push({
   }
 });
 
-window.SCENES=[S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+S.push({
+  id:'doggaze',pin:{t:11.6,text:'輪がつながった！'},hook:['犬と見つめ合うと、','何かが増える？'],tag:'犬と人のつながり',dur:25,
+  title:'犬と人をつなぐ、視線の輪',
+  beats:[
+    {t:0,text:'犬が飼い主を<b>じっと見る</b>'},
+    {t:4.4,text:'飼い主の<b>オキシトシン</b>がふえる'},
+    {t:8,text:'ふれあいがふえ、<b>犬</b>でもふえる'},
+    {t:12.6,text:'視線から始まる、<b>行って戻る輪</b>'},
+    {t:15.6,text:'人に慣れた<b>オオカミ</b>では起きず'},
+    {t:20,text:'ただし小さな研究で、<b>議論あり</b>'}
+  ],
+  more:'オキシトシンは、親子などの結びつきに関わるホルモンです。Nagasawa ら(2015)は、犬が飼い主を見つめると飼い主の尿のオキシトシンがふえ、飼い主のふれあいがふえて、犬のオキシトシンもふえたと報告しました。オオカミの視線では、同じことは起きませんでした。著者は、この輪が犬と人の絆を深め、ともに進化するのを助けたのかもしれないと考えています。',
+  caveat:'原著は抄録の要約までしか読めず、本文の人数や数値は確かめていません(そのため画面に数字はありません)。2本の批判があります。Kekecs ら(2016)は、犬とオオカミの組で飼い主の男女の割合などが違い、解析し直すと2つの組の差ははっきりしないと指摘しました。Fiset と Plourde(2015)は、「ともに進化した」という結論はまだ早いと述べています。これらの批判の文章では、オキシトシンの増加は長く見つめた犬の組で見られたとされています。原著は、鼻からオキシトシンを与えると犬の見つめがふえる実験も報告していますが、後の論文によるとメス犬だけでした。画面は模式図です。',
+  source:{short:'Nagasawa et al. 2015, Science',cite:'Nagasawa, M., Mitsui, S., En, S., Ohtani, N., Ohta, M., Sakuma, Y., Onaka, T., Mogi, K. & Kikusui, T. (2015). Oxytocin-gaze positive loop and the coevolution of human-dog bonds. Science, 348, 333–336. / Fiset, S. & Plourde, V. (2015). Front. Psychol., 6, 1845. / Kekecs, Z. et al. (2016). Front. Neurosci., 10, 155.',query:'Oxytocin-gaze positive loop and the coevolution of human-dog bonds'},
+  init(W,H){const r=rng(5701);
+    return{st:mkStars(50,W,H,5702),
+      p:Array.from({length:26},()=>({a:r()*TAU,d:Math.sqrt(r()),o:r(),p:r()*6}))}},
+  draw(c,t,W,H,s){
+    vgrad(c,0,0,W,H,[[0,'#0b1026'],[0.5,'#1c1a3c'],[0.75,'#140f24'],[1,'#07060d']]);
+    stars(c,W,H,s.st,t,H*0.3);
+    const wolfA=sm(t,15.2,16.2)*(1-sm(t,19.4,20.4));
+    const hx=82,dx=W-82,y=H*0.355,R=44;
+    // 人(横顔)
+    c.fillStyle='#e8c7a8';
+    c.beginPath();c.arc(hx,y,27,0,TAU);c.fill();
+    c.beginPath();c.moveTo(hx+22,y-6);c.lineTo(hx+34,y+4);c.lineTo(hx+22,y+9);c.fill();
+    c.fillStyle='#4a2f28';c.beginPath();c.arc(hx-3,y-5,28,Math.PI*0.75,Math.PI*1.82);c.fill();
+    c.fillStyle='#e8c7a8';c.fillRect(hx-9,y+22,17,14);
+    c.fillStyle='#4f6fb0';c.beginPath();c.ellipse(hx-3,y+54,34,22,0,Math.PI,TAU);c.fill();
+    c.fillStyle='#1b1420';c.beginPath();c.arc(hx+13,y-3,3,0,TAU);c.fill();
+    // 犬・オオカミ(左向き)
+    const animal=(al,wolfy)=>{if(al<=0.01)return;c.save();c.globalAlpha=al;c.translate(dx,y);
+      const fur=wolfy?'#8b93a3':'#d39a55',dark=wolfy?'#565d6e':'#8e5a2c';
+      c.fillStyle=fur;c.beginPath();c.ellipse(6,52,32,22,0,Math.PI,TAU);c.fill();
+      c.beginPath();c.arc(3,0,26,0,TAU);c.fill();
+      c.beginPath();c.moveTo(-14,-4);c.quadraticCurveTo(-44,wolfy?0:-2,-42,12);c.quadraticCurveTo(-32,22,-10,18);c.fill();
+      c.fillStyle=dark;
+      if(wolfy){[[-8,-19,-6,-46,9,-24],[8,-24,25,-44,27,-14]].forEach(e=>{c.beginPath();c.moveTo(e[0],e[1]);c.lineTo(e[2],e[3]);c.lineTo(e[4],e[5]);c.fill()})}
+      else{c.beginPath();c.ellipse(19,-4,10,23,-0.35,0,TAU);c.fill()}
+      c.fillStyle='#1b1420';c.beginPath();c.arc(-41,8,4.5,0,TAU);c.arc(-9,-5,3.6,0,TAU);c.fill();
+      c.fillStyle=wolfy?'#ffe27a':'#fff';c.beginPath();c.arc(-10,-6,1.2,0,TAU);c.fill();
+      c.restore()};
+    animal(1-wolfA,false);animal(wolfA,true);
+    c.globalCompositeOperation='lighter';
+    // 流れる光の道
+    const bez=(u,p0,p1,p2)=>[(1-u)*(1-u)*p0[0]+2*u*(1-u)*p1[0]+u*u*p2[0],(1-u)*(1-u)*p0[1]+2*u*(1-u)*p1[1]+u*u*p2[1]];
+    const top=[[dx-14,y-22],[W/2,H*0.165],[hx+20,y-26]],bot=[[hx+22,y+30],[W/2,H*0.505],[dx-18,y+30]];
+    const path=(pts,grow,rgb,a)=>{if(grow<=0||a<=0)return;
+      for(let k=0;k<=60;k++){const u=k/60;if(u>grow)break;const q=bez(u,...pts);glow(c,q[0],q[1],5,rgb,0.22*a)}
+      for(let k=0;k<6;k++){const u=(t*0.42+k/6)%1;if(u>grow)continue;const q=bez(u,...pts);
+        glow(c,q[0],q[1],12,rgb,0.85*a);c.fillStyle='rgba(255,255,255,'+a+')';c.beginPath();c.arc(q[0],q[1],2.2,0,TAU);c.fill()}};
+    const main=1-wolfA;
+    path(top,sm(t,1,3.8),'130,210,255',main);
+    path(bot,sm(t,7.6,10.8),'255,170,120',main);
+    path(top,sm(t,16.2,17.6),'130,210,255',wolfA*0.55);
+    // オキシトシンの粒
+    const oxy=(x,cy,amt,al)=>{if(al<=0)return;
+      glow(c,x,cy,R+16,'255,120,200',0.26*amt*al);
+      s.p.forEach(p=>{const a=clamp(amt*26-p.o*25)*al;if(a<=0)return;
+        const an=p.a+t*0.5*(p.p>3?1:-1),rr=27+p.d*20;
+        const px=x+Math.cos(an)*rr,py=cy+Math.sin(an)*rr;
+        glow(c,px,py,7,'255,130,205',0.75*a);c.fillStyle='rgba(255,215,240,'+a+')';c.beginPath();c.arc(px,py,2,0,TAU);c.fill()})};
+    const loop=sm(t,11.6,13);
+    oxy(hx,y,0.18+0.62*sm(t,4.4,7)+0.2*loop,main);
+    oxy(dx,y,0.18+0.62*sm(t,9.8,11.8)+0.2*loop,main);
+    oxy(hx,y,0.18,wolfA);
+    const burst=clamp((t-11.6)/1.4);
+    if(burst>0&&burst<1){c.strokeStyle='rgba(255,210,240,'+(1-burst)+')';c.lineWidth=3;
+      c.beginPath();c.ellipse(W/2,y,60+burst*120,30+burst*90,0,0,TAU);c.stroke()}
+    c.globalCompositeOperation='source-over';
+    const lab=(str,x,ly,a,col,size)=>{if(a>0)txt(c,str,x,ly,size||13,'rgba('+col+','+a+')','center',900)};
+    lab('視線',W/2,H*0.225,sm(t,2,2.8)*(1-sm(t,15.2,15.8))+sm(t,16.6,17.2)*wolfA,'175,228,255');
+    lab('ふれあい',W/2,H*0.41,sm(t,8.4,9.2)*(1-sm(t,15.2,15.8)),'255,200,165');
+    lab('飼い主',hx,H*0.485,1,'225,235,250',12);
+    lab('飼い犬',dx,H*0.485,main,'225,235,250',12);
+    lab('オオカミ',dx,H*0.485,wolfA,'225,235,250',12);
+    lab('同じようには増えなかった',W/2,H*0.6,sm(t,17.6,18.4)*wolfA,'215,225,245',14);
+    lab('著者の考え：ともに進化した絆かも',W/2,H*0.6,sm(t,20.6,21.4),'255,220,240',14);
+    txt(c,'● オキシトシン(尿で測定)',14,H*0.555,11,'rgba(255,190,228,'+sm(t,4.4,5.2)+')','left',900);
+    txt(c,'模式図',W-12,H*0.555,10,'rgba(225,238,250,.8)','right');
+  }
+});
+
+window.SCENES=[S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
