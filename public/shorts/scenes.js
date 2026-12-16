@@ -4934,5 +4934,116 @@ S.push({
   }
 });
 
-window.SCENES=[S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+// ─────────── 粘菌と鉄道網 ───────────
+S.push({
+  id:'slime',pin:{t:12.2,text:'網になった！'},hook:['脳のない粘菌が、','鉄道網をつくる？'],tag:'脳のないネットワーク',dur:25,
+  title:'脳のない生きものに、鉄道のような網ができる？',
+  beats:[
+    {t:0,text:'脳のない<b>粘菌</b>を、地図の上へ'},
+    {t:4.4,text:'はじめは<b>一面に広がる</b>'},
+    {t:8.8,text:'えさを結ぶ<b>管が太く残る</b>'},
+    {t:14,text:'本物の<b>鉄道網</b>とくらべると…'},
+    {t:16.8,text:'長さと<b>運びやすさ</b>は近い'},
+    {t:20.4,text:'でも<b>切れにくさ</b>は鉄道が上'}
+  ],
+  more:'モジホコリという粘菌は、脳も神経もない単細胞の生きものです。Tero ら(2010)は、東京の位置に粘菌を置き、周りの町の位置にえさを置きました(えさの型は36か所)。粘菌は光を避けるので、海や山は光を当てて再現しました。粘菌はまず広がり、やがてえさを結ぶ管を残して細い部分を減らしました。できた網は、全体の長さ、移動の効率、切断への強さで、実際の鉄道網と似た特徴を示しました。中央で指図するものはありません。著者はこの仕組みを数式モデルにし、ネットワーク設計の手がかりにできると提案しています。',
+  caveat:'「粘菌が鉄道を設計した」わけではなく、海岸線や山を光でまねた実験の網を、あとから鉄道網と数値でくらべた研究です。全体の長さ(最短の木の約1.75倍、鉄道は約1.8倍)と移動距離の指標(どちらも0.85)は近い一方、1本切れて一部が孤立する割合は、光を当てた粘菌の網が約14%、鉄道が約4%でした。できる形は実験ごとにばらつきます。後年の論文(2023年、arXiv)は、この系統の数式モデルが流体の体積の保存などの物理を満たさないと指摘しています。道路網でくらべた別の研究(Adamatzky ら、arXiv)では、似る度合いは国によって違いました。本文は公開されている写しで読みました。画面の地図・点・線は模式図で、実際の配置ではありません。',
+  source:{short:'Tero et al. 2010, Science',cite:'Tero, A., Takagi, S., Saigusa, T., Ito, K., Bebber, D.P., Fricker, M.D., Yumiki, K., Kobayashi, R. & Nakagaki, T. (2010). Rules for biologically inspired adaptive network design. Science, 327, 439–442.',query:'Rules for biologically inspired adaptive network design'},
+  init(W,H){const r=rng(5801);
+    const top=Math.max(H*0.175,132),hh=H*0.39;
+    const T={x:W*0.55,y:top+hh*0.56};
+    const coast=x=>top+hh*(1.06-0.6*clamp((x-W*0.42)/(W*0.52)));
+    const mts=[{x:W*0.17,y:top+hh*0.2,r:40},{x:W*0.34,y:top+hh*0.04,r:30},{x:W*0.11,y:top+hh*0.66,r:30}];
+    const land=(x,y)=>y<coast(x)-9&&mts.every(m=>Math.hypot(x-m.x,y-m.y)>m.r+4);
+    const scatter=(n,gap,first)=>{const a=first.slice();let k=0;
+      while(a.length<n&&k++<9000){const x=16+r()*(W-32),y=top+r()*hh;
+        if(land(x,y)&&a.every(q=>Math.hypot(q.x-x,q.y-y)>gap))a.push({x,y})}return a};
+    const nodes=scatter(36,24,[T]);
+    const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+    // 最短の木 + 少しの回り道
+    const tree=()=>{const inT=[0],E=[];while(inT.length<nodes.length){let best=null;
+        inT.forEach(i=>nodes.forEach((n,j)=>{if(inT.includes(j))return;const v=d(nodes[i],n);if(!best||v<best[2])best=[i,j,v]}));
+        inT.push(best[1]);E.push([best[0],best[1]])}return E};
+    const extra=(E,n,from)=>{const c=[];nodes.forEach((a,i)=>nodes.forEach((b,j)=>{
+        if(j>i&&d(a,b)<70&&!E.some(e=>(e[0]===i&&e[1]===j)||(e[0]===j&&e[1]===i)))c.push([i,j,r()])}));
+      return c.sort((a,b)=>a[2]-b[2]).slice(from,from+n).map(e=>[e[0],e[1]])};
+    const base=tree();
+    const slime=base.concat(extra(base,8,0)).map(e=>({a:nodes[e[0]],b:nodes[e[1]],o:(r()-.5)*11,p:r()}));
+    const rail=base.filter((e,i)=>i%5!==3).concat(extra(base,14,8)).map(e=>({a:nodes[e[0]],b:nodes[e[1]]}));
+    const pts=scatter(230,12,nodes);
+    const mesh=[];pts.forEach((a,i)=>pts.forEach((b,j)=>{if(j>i&&d(a,b)<23)mesh.push({a,b,o:(r()-.5)*9,d:d(T,{x:(a.x+b.x)/2,y:(a.y+b.y)/2}),p:r()})}));
+    return{top,hh,T,coast,mts,nodes,slime,rail,mesh,far:Math.max(...mesh.map(m=>m.d))}},
+  draw(c,t,W,H,s){
+    vgrad(c,0,0,W,H,[[0,'#0c100d'],[0.55,'#10150f'],[1,'#060807']]);
+    const {top,hh}=s;
+    // 海(光を当てた場所)
+    c.beginPath();c.moveTo(0,s.coast(0));for(let x=0;x<=W;x+=8)c.lineTo(x,s.coast(x));
+    c.lineTo(W,H);c.lineTo(0,H);c.closePath();
+    const sea=c.createLinearGradient(0,top,0,H);sea.addColorStop(0,'rgba(60,120,180,.32)');sea.addColorStop(0.55,'rgba(60,120,180,.22)');sea.addColorStop(1,'rgba(60,120,180,0)');
+    c.fillStyle=sea;c.fill();
+    c.strokeStyle='rgba(160,210,255,.55)';c.lineWidth=1.5;c.beginPath();
+    for(let x=0;x<=W;x+=8)x?c.lineTo(x,s.coast(x)):c.moveTo(x,s.coast(x));c.stroke();
+    // 山(光)
+    const lit=0.55+0.45*sm(t,3.4,4.4)*(1-sm(t,8,9));
+    c.globalCompositeOperation='lighter';
+    s.mts.forEach(m=>{glow(c,m.x,m.y,m.r*1.5,'255,244,200',0.22*lit)});
+    c.globalCompositeOperation='source-over';
+    const line=(e,w,col)=>{const mx=(e.a.x+e.b.x)/2,my=(e.a.y+e.b.y)/2,dx=e.b.x-e.a.x,dy=e.b.y-e.a.y,L=Math.hypot(dx,dy)||1,o=e.o||0;
+      c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(e.a.x,e.a.y);
+      c.quadraticCurveTo(mx-dy/L*o,my+dx/L*o,e.b.x,e.b.y);c.stroke()};
+    // 一面に広がる
+    const front=sm(t,3.6,8.4)*(s.far+20),thin=sm(t,8.8,12.2);
+    s.mesh.forEach(m=>{const k=clamp((front-m.d)/20);if(k<=0)return;
+      const a=k*(0.72*(1-clamp(thin*1.5-m.p*0.5)));
+      if(a>0.02)line(m,2.1,'rgba(245,205,50,'+a+')')});
+    // 残って太くなる管
+    const grow=sm(t,9,12.4),cmp=sm(t,14,15.2),dimS=1-0.25*cmp*(1-sm(t,20.4,21.4));
+    if(grow>0){
+      s.slime.forEach(e=>line(e,1.6+3*grow,'rgba(255,210,45,'+(0.9*grow*dimS)+')'));
+      c.globalCompositeOperation='lighter';
+      s.slime.forEach(e=>{const u=(t*0.7+e.p)%1,mx=(e.a.x+e.b.x)/2,my=(e.a.y+e.b.y)/2,dx=e.b.x-e.a.x,dy=e.b.y-e.a.y,L=Math.hypot(dx,dy)||1;
+        const cx=mx-dy/L*e.o,cy=my+dx/L*e.o;
+        const x=(1-u)*(1-u)*e.a.x+2*u*(1-u)*cx+u*u*e.b.x,y=(1-u)*(1-u)*e.a.y+2*u*(1-u)*cy+u*u*e.b.y;
+        glow(c,x,y,7,'255,236,140',0.8*grow*dimS)});
+      c.globalCompositeOperation='source-over';
+    }
+    // 鉄道網(模式)
+    if(cmp>0){c.setLineDash([5,4]);
+      const n=Math.ceil(s.rail.length*sm(t,14,16.2));
+      for(let i=0;i<n;i++)line(s.rail[i],2.2,'rgba(120,225,255,'+(0.95*cmp)+')');
+      c.setLineDash([])}
+    // えさ
+    const food=sm(t,1.2,2.6);
+    s.nodes.forEach((n,i)=>{if(!i)return;
+      c.fillStyle='rgba(235,215,180,'+food+')';c.beginPath();c.ellipse(n.x,n.y,4.6,3.4,i,0,TAU);c.fill()});
+    // 東京の粘菌
+    const T=s.T;
+    c.globalCompositeOperation='lighter';glow(c,T.x,T.y,26+4*Math.sin(t*3),'255,214,40',0.6);c.globalCompositeOperation='source-over';
+    c.fillStyle='#ffd52e';c.beginPath();
+    for(let k=0;k<=24;k++){const a=k/24*TAU,rr=9+2.5*Math.sin(a*5+t*2.4);k?c.lineTo(T.x+Math.cos(a)*rr,T.y+Math.sin(a)*rr):c.moveTo(T.x+rr,T.y)}c.fill();
+    const pill=(str,x,y,a,col,size)=>{if(a<=0)return;c.font='900 '+size+'px "Noto Sans JP",sans-serif';const w=c.measureText(str).width+16;
+      c.fillStyle='rgba(5,8,6,'+(0.78*a)+')';c.beginPath();c.roundRect(x-w/2,y-size*0.85,w,size*1.7,size*0.85);c.fill();
+      txt(c,str,x,y+0.5,size,'rgba('+col+','+a+')','center',900)};
+    pill('東京',T.x,T.y-21,1,'255,230,130',12);
+    pill('えさ＝周りの町',W*0.3,top+hh*0.43,sm(t,3.4,4)*(1-sm(t,8,8.6)),'240,225,195',12);
+    pill('山や海は光で再現(粘菌は光が苦手)',W/2,Math.max(H*0.145,115),sm(t,3.6,4.4)*(1-sm(t,8.4,9)),'255,244,200',12);
+    pill('指図する脳も中心もない',W/2,Math.max(H*0.145,115),sm(t,10,10.8)*(1-sm(t,13.6,14)),'255,230,130',13);
+    pill('━ 粘菌',W*0.33,Math.max(H*0.145,115),cmp,'255,215,60',13);
+    pill('┅ 鉄道網',W*0.67,Math.max(H*0.145,115),cmp,'140,230,255',13);
+    // 数値の比較:1本切れて一部が孤立する割合
+    const bar=sm(t,20.6,21.4);
+    if(bar>0){
+      c.fillStyle='rgba(4,7,6,'+(0.9*bar)+')';c.beginPath();c.roundRect(18,H*0.455,W-36,H*0.13,12);c.fill();
+      txt(c,'1本切れて、一部が孤立する割合',W/2,H*0.48,13,'rgba(240,245,250,'+bar+')','center',900);
+      const g=sm(t,21,22.4),x0=88,full=190;
+      [['鉄道',4,'120,225,255',H*0.517],['粘菌',14,'255,212,50',H*0.557]].forEach(v=>{
+        txt(c,v[0],x0-12,v[3],13,'rgba('+v[2]+','+bar+')','right',900);
+        const w=full*v[1]/14*g;c.fillStyle='rgba('+v[2]+','+bar+')';c.beginPath();c.roundRect(x0,v[3]-7,w,14,4);c.fill();
+        txt(c,'約'+v[1]+'%',x0+w+8,v[3],13,'rgba('+v[2]+','+(bar*g)+')','left',900)});
+    }
+    txt(c,'模式図',W-12,H*0.605,10,'rgba(225,238,250,.8)','right');
+  }
+});
+
+window.SCENES=[S[57],S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
