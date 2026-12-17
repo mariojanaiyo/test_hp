@@ -5045,5 +5045,144 @@ S.push({
   }
 });
 
-window.SCENES=[S[57],S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+// 59 ─────────── カバのふんと川の酸素 ───────────
+S.push({
+  id:'hippo',pin:{t:13.4,text:'酸素が急降下！'},hook:['カバのふんで、','魚が息できない？'],tag:'動物と川の酸素',dur:25,
+  title:'カバのふんが、下流の川の酸素をうばう？',
+  beats:[
+    {t:0,text:'カバは川の<b>よどみ</b>に集まる'},
+    {t:5.4,text:'ふんが沈み<b>底の酸素</b>が尽きる'},
+    {t:9.6,text:'雨の増水で<b>一気に流れ出す</b>'},
+    {t:13.4,text:'<b>魚の大量死</b>が起きた例も'},
+    {t:17,text:'増水55回中<b>49回</b>で酸素低下'},
+    {t:21,text:'昔は<b>自然な姿</b>？著者の推測'}
+  ],
+  more:'東アフリカのマラ川では、カバが集まるよどみに、ふんなどの有機物がたまります。分解で酸素が使われ、底の水は酸素がほとんどなくなります。雨で川が増水すると、この水とふんが下流へ押し流されます。Dutton ら(2018)は川の酸素を3年間測り、55回の増水のうち49回で酸素が下がり、13回は低酸素(1Lあたり2mg未満)になったと報告しました。実験とモデルでも、よどみの水が原因になりうることを確かめています。魚の大量死は5年間で9件記録されました。',
+  caveat:'1つの川の研究で、酸素を測ったのは1地点です。増水のたびに魚が死ぬわけではありません。大量死の1件では殺虫剤の影響の可能性も残ります。どこまで下流に広がるかは調べられていません。カバが多かった昔には自然なことだった、というのは著者の考えです。同じ研究チームの2021年の研究でも、カバの利用が多いよどみは無酸素になりやすいと報告されています。別の研究者による追試は、今回の検索では見つけていません。画面のカバ・魚・川の形・酸素のメーターは模式図です。',
+  source:{short:'Dutton et al. 2018, Nat. Commun.',cite:'Dutton, C.L., Subalusky, A.L., Hamilton, S.K., Rosi, E.J. & Post, D.M. (2018). Organic matter loading by hippopotami causes subsidy overload resulting in downstream hypoxia and fish kills. Nature Communications, 9, 1951.',query:'Organic matter loading by hippopotami causes subsidy overload resulting in downstream hypoxia and fish kills'},
+  init(W,H){const r=rng(5901);
+    const top=Math.max(H*0.175,132),hh=H*0.39,y0=top+hh*0.3;
+    const bed=[[0,-8],[16,58],[46,118],[138,118],[176,48],[198,46],[226,96],[W,104]].map(p=>[p[0],y0+p[1]]);
+    const bedY=x=>{for(let i=1;i<bed.length;i++)if(x<=bed[i][0]){const a=bed[i-1],b=bed[i];return mix(a[1],b[1],(x-a[0])/(b[0]-a[0]||1))}return bed[bed.length-1][1]};
+    const dung=Array.from({length:70},()=>({x:30+r()*125,p:r(),v:.22+r()*.2,s:1.4+r()*2}));
+    const oxyP=Array.from({length:22},()=>({x:28+r()*130,d:.45+r()*.5,p:r()*6,q:r()}));
+    const oxyD=Array.from({length:34},()=>({x:200+r()*154,d:.15+r()*.8,p:r()*6,q:r()}));
+    const fishes=Array.from({length:9},(_,i)=>({x:214+((i*53)%135)+r()*8,d:.3+r()*.55,p:r()*6,s:.95+r()*.35}));
+    const plume=Array.from({length:120},()=>({u:r(),d:r(),s:1+r()*2.6,p:r()*6}));
+    return{top,hh,y0,bed,bedY,dung,oxyP,oxyD,fishes,plume}},
+  draw(c,t,W,H,s){
+    const {top,y0,bed,bedY}=s;
+    const rain=sm(t,9.4,10.4)*(1-sm(t,13.2,14.6));
+    const front=mix(90,W+60,sm(t,10.6,14.2));
+    const clear=sm(t,21,23.6);
+    const flood=sm(t,9.8,11.4)*(1-sm(t,20.6,23));
+    const wy=y0-16*flood;
+    const bad=sm(t,10.8,13.4)*(1-clear);
+    vgrad(c,0,0,W,H,[[0,lerpColor([34,48,66],[26,30,44],rain)],[0.34,lerpColor([150,112,82],[70,72,84],rain)],[0.62,'#0d1216'],[1,'#06080a']]);
+    // 遠くの木
+    c.fillStyle='rgba(18,30,22,.85)';
+    [[22,.8],[64,1],[190,.7],[300,1.1],[338,.75]].forEach(a=>{const x=a[0],k=a[1];c.fillRect(x-1.5,y0-34*k,3,34*k);c.beginPath();c.ellipse(x,y0-36*k,24*k,7*k,0,0,TAU);c.fill()});
+    // 水
+    const waterPath=()=>{c.beginPath();c.moveTo(0,wy);for(let x=0;x<=W;x+=8)c.lineTo(x,wy+1.6*Math.sin(x*0.08+t*3));
+      for(let i=bed.length-1;i>=0;i--)c.lineTo(bed[i][0],bed[i][1]);c.closePath()};
+    waterPath();const wg=c.createLinearGradient(0,wy,0,y0+120);wg.addColorStop(0,'#2f7486');wg.addColorStop(1,'#123a4c');c.fillStyle=wg;c.fill();
+    c.save();waterPath();c.clip();
+    // よどみの底の酸素のない水
+    const dark=sm(t,4.6,8.8)*(1-sm(t,10.8,13));
+    if(dark>0){const g=c.createLinearGradient(0,y0+30,0,y0+112);g.addColorStop(0,'rgba(46,30,20,0)');g.addColorStop(1,'rgba(46,30,20,'+(0.92*dark)+')');
+      c.fillStyle=g;c.fillRect(0,y0+30,180,100)}
+    // 流れ出した黒い水(下流)
+    if(bad>0){const g=c.createLinearGradient(front-150,0,front,0);g.addColorStop(0,'rgba(58,40,24,'+(0.78*bad)+')');g.addColorStop(0.7,'rgba(58,40,24,'+(0.72*bad)+')');g.addColorStop(1,'rgba(58,40,24,0)');
+      c.fillStyle=g;c.fillRect(0,wy-4,Math.max(0,front),y0+130-wy)}
+    s.plume.forEach(p=>{if(t<10.6||t>20)return;const x=front-p.u*190;if(x<20||x>W)return;
+      const y=mix(wy+8,bedY(x)-4,p.d)+4*Math.sin(t*4+p.p);
+      c.fillStyle='rgba(150,108,62,'+(0.85*(1-sm(t,17,20)))+')';c.beginPath();c.arc(x+5*Math.sin(t*3+p.p),y,p.s,0,TAU);c.fill()});
+    c.restore();
+    // 酸素の粒
+    c.globalCompositeOperation='lighter';
+    const dot=(x,y,a)=>{if(a<=0.02)return;glow(c,x,y,7,'110,235,255',0.55*a);c.fillStyle='rgba(215,250,255,'+a+')';c.beginPath();c.arc(x,y,1.8,0,TAU);c.fill()};
+    s.oxyP.forEach(o=>{const y=mix(wy+10,bedY(o.x)-10,o.d)+3*Math.sin(t*1.6+o.p);
+      dot(o.x+3*Math.sin(t+o.p),y,Math.max(1-sm(t,4.6+o.q*3,6+o.q*3),sm(t,13+o.q,14+o.q)))});
+    s.oxyD.forEach(o=>{const x=o.x+3*Math.sin(t+o.p),y=mix(wy+9,bedY(o.x)-8,o.d)+3*Math.sin(t*1.6+o.p);
+      const gone=sm(front-o.x,0,30)*(o.q<0.88?1:0);
+      dot(x,y,Math.max(1-gone,sm(t,21+o.q*1.6,22+o.q*1.6)))});
+    c.globalCompositeOperation='source-over';
+    // 川底
+    c.beginPath();c.moveTo(0,H);bed.forEach(p=>c.lineTo(p[0],p[1]));c.lineTo(W,H);c.closePath();
+    const bg=c.createLinearGradient(0,y0,0,H);bg.addColorStop(0,'#4a3524');bg.addColorStop(0.35,'#22180f');bg.addColorStop(1,'#080605');c.fillStyle=bg;c.fill();
+    // 底にたまるふん
+    const pile=sm(t,4,9)*(1-0.85*sm(t,10.6,12.8));
+    if(pile>0.02){c.fillStyle='#9a7440';c.beginPath();c.moveTo(34,y0+112);
+      for(let x=40;x<=146;x+=8)c.lineTo(x,y0+118-pile*(15+4*Math.sin(x*0.17)));
+      c.lineTo(154,y0+118);c.lineTo(46,y0+118);c.closePath();c.fill()}
+    s.dung.forEach(d=>{if(t<1.2||t>10.4)return;const k=(t*d.v+d.p)%1,y=mix(wy+14,bedY(d.x)-6,k);
+      c.fillStyle='rgba(188,146,82,'+(sm(t,1.2,2.4)*(1-sm(t,9.4,10.4)))+')';c.beginPath();c.ellipse(d.x+4*Math.sin(k*9+d.p*6),y,d.s*1.2,d.s,0,0,TAU);c.fill()});
+    // カバ
+    const hippo=(x,k,dir,ph)=>{const y=wy+2+1.8*Math.sin(t*1.4+ph);
+      c.save();c.translate(x,y);c.scale(k*dir,k);
+      c.fillStyle='rgba(96,74,86,.78)';c.beginPath();c.ellipse(-6,12,27,15,0,0,TAU);c.fill();
+      [-22,-10,6].forEach(lx=>{c.beginPath();c.roundRect(lx,20,8,13,3);c.fill()});
+      c.fillStyle='#9a7686';c.beginPath();c.ellipse(-8,2,25,14,0,Math.PI,TAU);c.fill();
+      c.beginPath();c.ellipse(20,-4,12,10,0,0,TAU);c.fill();
+      c.beginPath();c.roundRect(22,-6,20,11,5.5);c.fill();
+      c.beginPath();c.arc(13,-14,3.6,0,TAU);c.arc(23,-14,3.2,0,TAU);c.fill();
+      c.fillStyle='#1d1216';c.beginPath();c.arc(22,-7,1.8,0,TAU);c.arc(37,-4,1.4,0,TAU);c.fill();
+      c.strokeStyle='rgba(255,220,200,.35)';c.lineWidth=1.2;c.beginPath();c.ellipse(-8,2,25,14,0,Math.PI*1.15,Math.PI*1.75);c.stroke();
+      c.restore()};
+    hippo(52,0.95,1,0);hippo(128,0.82,-1,2.4);hippo(92,1.12,1,4.1);
+    // 魚
+    s.fishes.forEach(f=>{const hit=f.x<front-20&&t>10.6;
+      const th=10.6+(f.x-90)/(W-30)*3.6+0.3;
+      const up=hit?sm(t,th,th+1.3):0,dead=hit?sm(t,th+1.1,th+1.9):0;
+      const fade=sm(t,21.4,23);
+      const x=f.x+(dead>0?0:11*Math.sin(t*1.3+f.p))+dead*Math.max(0,t-th-1.5)*2.6;
+      const y=mix(mix(wy+14,bedY(f.x)-10,f.d)+3*Math.sin(t*2+f.p),wy+4+1.5*Math.sin(t*3+f.p),up);
+      c.save();c.translate(x,y);c.scale(f.s,f.s*(dead>0.5?-1:1));if(up>0&&dead<0.5)c.rotate(-0.5*up);
+      c.globalAlpha=1-fade;
+      const col=dead>0.5?'#e8e6da':'#ffc766';
+      const dir=Math.cos(t*1.3+f.p)>0||dead>0?1:-1;c.scale(dir,1);
+      c.fillStyle=col;c.beginPath();c.ellipse(0,0,8,3.8,0,0,TAU);c.fill();
+      c.beginPath();c.moveTo(-7,0);c.lineTo(-13,-4.5);c.lineTo(-13,4.5);c.closePath();c.fill();
+      c.fillStyle='#1b1208';c.beginPath();c.arc(4,-0.8,1.1,0,TAU);c.fill();
+      c.restore()});
+    // 雨と増水
+    if(rain>0){c.strokeStyle='rgba(190,220,255,'+(0.55*rain)+')';c.lineWidth=1.2;c.beginPath();
+      for(let i=0;i<70;i++){const x=(i*47+t*40)%(W+40)-20,y=top-30+(i*83+t*330)%(y0-top+30);c.moveTo(x,y);c.lineTo(x-4,Math.min(y+13,wy))}c.stroke()}
+    const arrow=sm(t,10.6,11.2)*(1-sm(t,13,13.6));
+    if(arrow>0){const ax=150+((t*90)%60);c.strokeStyle='rgba(255,226,170,'+arrow+')';c.lineWidth=4;c.lineCap='round';c.lineJoin='round';
+      c.beginPath();c.moveTo(ax,y0+74);c.lineTo(ax+40,y0+74);c.moveTo(ax+31,y0+66);c.lineTo(ax+41,y0+74);c.lineTo(ax+31,y0+82);c.stroke()}
+    const pill=(str,x,y,a,col,size)=>{if(a<=0)return;c.font='900 '+size+'px "Noto Sans JP",sans-serif';const w=c.measureText(str).width+16;
+      c.fillStyle='rgba(5,8,10,'+(0.8*a)+')';c.beginPath();c.roundRect(x-w/2,y-size*0.85,w,size*1.7,size*0.85);c.fill();
+      txt(c,str,x,y+0.5,size,'rgba('+col+','+a+')','center',900)};
+    const cy=y0+142;
+    pill('● 光る点＝水の中の酸素',W*0.5,cy,sm(t,3.4,4)*(1-sm(t,6.4,7)),'170,240,255',13);
+    pill('底の水に酸素がほとんどない',W*0.34,cy,sm(t,7,7.6)*(1-sm(t,9.4,10)),'255,214,160',13);
+    pill('ふんと酸欠の水が下流へ',W*0.5,cy,sm(t,11,11.6)*(1-sm(t,16.4,17)),'255,214,160',13);
+    pill('酸素はやがて戻る',W*0.5,y0-70,sm(t,22,22.8),'170,240,255',13);
+    pill('よどみ',92,y0-46,sm(t,3.4,4)*(1-sm(t,9,9.6)),'255,235,220',12);
+    pill('下流',290,y0-46,sm(t,3.4,4)*(1-sm(t,9,9.6)),'200,235,255',12);
+    // 下流の酸素メーター
+    const m=sm(t,3.4,4),level=mix(mix(0.9,0.16,sm(t,11.4,13.6)),0.86,sm(t,21,23.4));
+    if(m>0){const x=W-170,y=top-10;
+      c.fillStyle='rgba(5,8,10,'+(0.72*m)+')';c.beginPath();c.roundRect(x,y-13,156,26,13);c.fill();
+      txt(c,'下流の酸素',x+10,y+0.5,11,'rgba(225,240,250,'+m+')','left',900);
+      c.fillStyle='rgba(255,255,255,'+(0.16*m)+')';c.beginPath();c.roundRect(x+80,y-5,66,10,5);c.fill();
+      c.fillStyle=level<0.4?'rgba(255,105,85,'+m+')':'rgba(110,235,255,'+m+')';c.beginPath();c.roundRect(x+80,y-5,66*level,10,5);c.fill()}
+    // 55回の増水
+    const bar=sm(t,17,17.6)*(1-sm(t,20.6,21.2));
+    if(bar>0){const by=Math.min(y0+130,H*0.69-105);
+      c.fillStyle='rgba(4,7,9,'+(0.92*bar)+')';c.beginPath();c.roundRect(18,by,W-36,100,12);c.fill();
+      txt(c,'増水55回で、下流の酸素は？',W/2,by+17,13,'rgba(240,245,250,'+bar+')','center',900);
+      const n=Math.floor(55*sm(t,17.2,18.8));
+      for(let i=0;i<55;i++){const x=W/2+((i%11)-5)*21,y=by+35+Math.floor(i/11)*9.5;
+        c.fillStyle=i>=n?'rgba(255,255,255,'+(0.14*bar)+')':i<13?'rgba(255,105,85,'+bar+')':i<49?'rgba(255,196,110,'+bar+')':'rgba(110,235,255,'+bar+')';
+        c.beginPath();c.arc(x,y,3.4,0,TAU);c.fill()}
+      txt(c,'● 低酸素 13回',56,by+88,11,'rgba(255,125,105,'+bar+')','left',900);
+      txt(c,'● 低下 36回',152,by+88,11,'rgba(255,200,120,'+bar+')','left',900);
+      txt(c,'● 低下なし 6回',236,by+88,11,'rgba(130,235,255,'+bar+')','left',900)}
+    txt(c,'模式図',14,Math.min(y0+243,H*0.7),10,'rgba(225,238,250,.8)','left');
+  }
+});
+
+window.SCENES=[S[58],S[57],S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
