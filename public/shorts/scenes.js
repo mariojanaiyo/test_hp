@@ -5184,5 +5184,107 @@ S.push({
   }
 });
 
-window.SCENES=[S[58],S[57],S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+// 60 ─────────── 大絶滅のあとのシダ ───────────
+S.push({
+  id:'fern',pin:{t:17.4,text:'シダばかり！'},hook:['大絶滅のあと、','シダだらけになった？'],tag:'大絶滅と植物',dur:25,
+  title:'大絶滅の直後、地層の胞子はシダばかりになった？',
+  beats:[
+    {t:0,text:'恐竜の時代の終わりの<b>森</b>'},
+    {t:4.2,text:'空から<b>隕石</b>が落ちた'},
+    {t:6.4,text:'森が<b>大きく失われた</b>とみられる'},
+    {t:9.6,text:'地面に<b>シダ</b>が広がる'},
+    {t:14.4,text:'地層の<b>花粉と胞子</b>を数えると…'},
+    {t:17,text:'境界の上は<b>シダの胞子ばかり</b>'},
+    {t:21.4,text:'木の花粉は<b>少しずつ戻る</b>'}
+  ],
+  more:'ニュージーランドの地層の花粉と胞子を調べた Vajda ら(2001)は、恐竜の時代の終わり(白亜紀と第三紀の境界)で、いろいろな植物でできていた花粉・胞子の記録が、少数のシダの胞子が大半を占めるものに急に入れかわると報告しました。この「シダの急増(fern spike)」は北米で知られていたもので、南半球でも見つかったことになります。境界にはイリジウムの多い層もあり、著者らは、衝突のあとの寒冷化か大規模な山火事で、広い範囲の森が失われた印だと解釈しています。',
+  caveat:'画面の森・シダ・地層の点は模式図で、実際の量や厚さではありません。論文の記録の中心はニュージーランドで、「地球全体の森林の消失」は著者による解釈です。近年の総説は、シダの急増は北米(コロラド)にもある一方、パタゴニアではシダでなく別の植物の花粉が増えるなど、場所で違うと述べています。同じ著者らの続報(2004)は、ニュージーランドではシダが優勢な時期が約8000〜20000年つづいたと見積もり、木の回復が遅れた理由は光だけでは説明しきれないとしています。原著の本文は開けず、書誌と抄録の要約までの確認です。数字(割合)は画面に出していません。',
+  source:{short:'Vajda et al. 2001, Science',cite:'Vajda, V., Raine, J.I. & Hollis, C.J. (2001). Indication of global deforestation at the Cretaceous-Tertiary boundary by New Zealand fern spike. Science, 294(5547), 1700–1702.',query:'Indication of global deforestation at the Cretaceous-Tertiary boundary by New Zealand fern spike'},
+  init(W,H){const r=rng(6001);
+    const top=Math.max(H*0.175,132),hh=H*0.5,gy=top+hh*0.8;
+    const trees=Array.from({length:10},(_,i)=>({x:22+i*35+(r()-.5)*10,h:62+r()*36,p:r()}));
+    const ferns=Array.from({length:44},(_,i)=>({x:10+r()*(W-20),p:r(),sz:.7+r()*.6,early:i<6,ph:r()*6}));
+    const saps=Array.from({length:8},(_,i)=>({x:36+i*42+(r()-.5)*14,h:46+r()*16}));
+    const dust=Array.from({length:26},()=>({x:r()*W,y:top+r()*hh*0.7,s:10+r()*22,p:r()*6}));
+    const fr=[0.86,0,0.06,0.55];
+    const rows=fr.map((f,k)=>Array.from({length:k===1?0:46},()=>({u:r(),v:r(),g:r()<f,p:r()})));
+    return{top,hh,gy,trees,ferns,saps,dust,rows}},
+  draw(c,t,W,H,s){
+    const {top,hh,gy}=s;
+    const dust=sm(t,5.4,7.4)*(1-sm(t,13,17));
+    vgrad(c,0,0,W,H,[[0,lerpColor([22,34,58],[22,16,14],dust)],[0.4,lerpColor([66,104,120],[48,36,30],dust)],[0.62,'#0b100c'],[1,'#050706']]);
+    // 地面
+    const gg=c.createLinearGradient(0,gy,0,H);gg.addColorStop(0,'#2d241a');gg.addColorStop(0.35,'#14100b');gg.addColorStop(1,'#050403');
+    c.fillStyle=gg;c.fillRect(0,gy,W,H-gy);
+    // 隕石
+    if(t>4&&t<5.2){const u=clamp((t-4.2)/0.8),x=mix(W*0.92,W*0.46,u),y=mix(top-30,gy,u);
+      c.globalCompositeOperation='lighter';
+      for(let k=0;k<9;k++)glow(c,x+k*7,y-k*8,16-k,'255,200,120',0.5*(1-k/9));
+      glow(c,x,y,24,'255,240,200',0.9);
+      c.globalCompositeOperation='source-over'}
+    // 木
+    const burnAt=i=>5.3+(i%3)*0.35;
+    s.trees.forEach((tr,i)=>{
+      const burn=sm(t,burnAt(i),burnAt(i)+1.2),col=lerpColor([40,150,120],[34,24,20],burn);
+      const fall=sm(t,6.8+(i%4)*0.3,8.6+(i%4)*0.3),h=tr.h*(1-0.88*fall);
+      c.fillStyle=lerpColor([80,60,42],[30,22,18],burn);c.fillRect(tr.x-2,gy-Math.max(h*0.5,7),4,Math.max(h*0.5,7));
+      if(fall<0.97){const k=1-fall;c.fillStyle=col;
+        for(let j=0;j<3;j++){const by=gy-h*0.3-j*h*0.22,w=(15-j*3.6)*k;
+          c.beginPath();c.moveTo(tr.x-w,by);c.lineTo(tr.x,by-h*0.34);c.lineTo(tr.x+w,by);c.closePath();c.fill()}}
+      const fl=sm(t,5.4+(i%3)*0.35,6.1+(i%3)*0.35)*(1-sm(t,7.6,8.8));
+      if(fl>0.02){c.globalCompositeOperation='lighter';
+        glow(c,tr.x,gy-h*0.55,22+5*Math.sin(t*9+i*2),'255,140,40',0.7*fl);
+        glow(c,tr.x,gy-h*0.8,12,'255,210,100',0.6*fl);
+        c.globalCompositeOperation='source-over'}});
+    // 若い木(のちに戻る)
+    s.saps.forEach((p,i)=>{const g=sm(t,20.5+(i%4)*0.3,24.4);if(g<=0.02)return;const h=p.h*0.7*g;
+      c.fillStyle='rgba(40,150,120,'+(0.55+0.4*g)+')';
+      for(let j=0;j<2;j++){const by=gy-h*0.15-j*h*0.35,w=(10-j*3)*g;c.beginPath();c.moveTo(p.x-w,by);c.lineTo(p.x,by-h*0.5);c.lineTo(p.x+w,by);c.closePath();c.fill()}});
+    // ちり
+    if(dust>0.02)s.dust.forEach(d=>{const x=(d.x+t*6)%(W+40)-20,y=d.y+4*Math.sin(t*0.8+d.p);
+      c.fillStyle='rgba(90,76,66,'+(0.2*dust)+')';c.beginPath();c.arc(x,y,d.s,0,TAU);c.fill()});
+    // シダ
+    s.ferns.forEach(f=>{
+      const g=f.early?mix(0.3,1,sm(t,9.4+f.p*3.6,11.4+f.p*3.6))*(1-sm(t,5.6,6.6)*(t<9?0.8:0)):sm(t,9.4+f.p*3.6,11.6+f.p*3.6);
+      if(g<=0.03)return;
+      const L=23*f.sz*g;c.strokeStyle='rgba(190,235,70,'+(0.5+0.5*g)+')';c.lineWidth=1.3;c.lineCap='round';
+      for(let a=-2;a<=2;a++){const ang=-Math.PI/2+a*0.42+0.05*Math.sin(t*1.5+f.ph+a),ex=f.x+Math.cos(ang)*L,ey=gy-Math.sin(-ang)*L*0.0+Math.sin(ang)*L;
+        c.beginPath();c.moveTo(f.x,gy);c.quadraticCurveTo(f.x+Math.cos(ang)*L*0.4+a*2,gy+Math.sin(ang)*L*0.75,ex,ey);c.stroke();
+        for(let q=1;q<=3;q++){const px=mix(f.x,ex,q/4),py=mix(gy,ey,q/4);c.beginPath();c.moveTo(px-3*g,py+1.5*g);c.lineTo(px+3*g,py-1.5*g);c.stroke()}}});
+    // 衝突の光
+    const fa=sm(t,4.9,5.1)*(1-sm(t,5.1,6.3));
+    if(fa>0.01){c.fillStyle='rgba(255,246,225,'+(0.85*fa)+')';c.fillRect(0,0,W,H)}
+    const pill=(str,x,y,a,col,size)=>{if(a<=0)return;c.font='900 '+size+'px "Noto Sans JP",sans-serif';const w=c.measureText(str).width+16;
+      c.fillStyle='rgba(5,8,8,'+(0.78*a)+')';c.beginPath();c.roundRect(x-w/2,y-size*0.85,w,size*1.7,size*0.85);c.fill();
+      txt(c,str,x,y+0.5,size,'rgba('+col+','+a+')','center',900)};
+    const py0=Math.max(H*0.145,115);
+    pill('恐竜の時代の終わりの森',W/2,py0,sm(t,1,1.8)*(1-sm(t,3.6,4.2)),'200,240,220',13);
+    pill('衝突のあと、森は大きく失われたとみられる',W/2,py0,sm(t,7.2,8)*(1-sm(t,9,9.6)),'255,214,160',12);
+    pill('最初に広がったのはシダ',W/2,py0,sm(t,10.4,11.2)*(1-sm(t,13.4,14)),'210,245,110',13);
+    // 地層のパネル
+    const pn=sm(t,14.2,14.9)*(1-sm(t,24.2,24.8)*0);
+    if(pn>0){
+      const pw=W-36,ph=172,px=18,pyy=top+hh*0.2,yb=pyy+ph-26;
+      c.fillStyle='rgba(4,7,7,'+(0.9*pn)+')';c.beginPath();c.roundRect(px,pyy,pw,ph,12);c.fill();
+      txt(c,'地層の花粉・胞子(下が古い)',W/2,pyy+15,12,'rgba(235,245,240,'+pn+')','center',900);
+            const geo=[{y:yb-22,a:sm(t,14.8,15.8),lab:'まえ'},{y:yb-58,a:sm(t,16.8,18.2),lab:'直後'},{y:yb-84,a:sm(t,21,22.6),lab:'のち'}];
+      const rowOf=[0,2,3],ys=[yb-28,yb-72,yb-116];
+      rowOf.forEach((ri,k)=>{const a=geo[k].a;if(a<=0.02)return;
+        txt(c,geo[k].lab,px+10,ys[k]+14,11,'rgba(215,230,225,'+(a*pn)+')','left',900);
+        s.rows[ri].forEach(d=>{if(d.u>a*1.05)return;const x=px+54+d.u*(pw-72),y=ys[k]+3+d.v*22;
+          const col=d.g?'60,185,150':'200,240,80';
+          c.fillStyle='rgba('+col+','+(0.95*pn)+')';c.beginPath();c.arc(x,y,2.6,0,TAU);c.fill()})});
+      const la=sm(t,16,16.8)*pn;
+      if(la>0.02){c.fillStyle='rgba(255,130,170,'+la+')';c.fillRect(px+54,yb-37.5,pw-72-112,3);
+        const ia=sm(t,18.6,19.4)*pn;
+        if(ia>0.02){txt(c,'イリジウムの多い層',W-px-12,yb-36,10,'rgba(255,160,190,'+ia+')','right',900)}}
+      txt(c,'● 木の花粉',px+54,yb+16,11,'rgba(80,205,170,'+pn+')','left',900);
+      txt(c,'● シダの胞子',px+140,yb+16,11,'rgba(210,245,90,'+pn+')','left',900);
+    }
+    pill('ニュージーランドの地層の記録',W/2,py0,sm(t,22.4,23.2),'235,245,240',12);
+    txt(c,'模式図',W-12,top+hh+10,10,'rgba(225,238,250,.8)','right');
+  }
+});
+
+window.SCENES=[S[59],S[58],S[57],S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
