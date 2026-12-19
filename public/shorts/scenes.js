@@ -5286,5 +5286,101 @@ S.push({
   }
 });
 
-window.SCENES=[S[59],S[58],S[57],S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+S.push({
+  id:'whalefall',pin:{t:15.4,text:'骨が食卓に！'},hook:['沈んだクジラは、','海底の町になる？'],tag:'深海と鯨骨',dur:25,
+  title:'沈んだクジラの上に、生きものの町ができる？',
+  beats:[
+    {t:0,text:'光の届かない<b>深海の底</b>'},
+    {t:3.2,text:'死んだ<b>クジラ</b>がゆっくり沈む'},
+    {t:7,text:'まず<b>大型の生きもの</b>が肉を食べる'},
+    {t:11,text:'つぎに<b>小さな生きもの</b>が骨へ'},
+    {t:15,text:'最後は<b>細菌と貝</b>の町ができる'},
+    {t:20,text:'この段階は<b>数十年</b>つづく'}
+  ],
+  more:'Smith と Baco(2003)の総説は、深海の海底に沈んだクジラの死骸(鯨骨)に起きる変化を、大きく3つの段階にまとめています。まず大きな掃除屋(サメやヌタウナギなど)が肉を食べる段階、つぎに骨や周りの堆積物に小さな生きものが集まる段階、そして最後に、骨を分解する細菌がつくる硫化物をたよりにする生きものの、数十年つづく段階です。最後の段階には種の多い群集ができ、熱水噴出孔や冷湧水にいる生きものと同じ種もいるといいます。',
+  caveat:'画面のクジラ・サメ・虫・貝の数や大きさ、時間の長さは模式図で、実際の量や縮尺ではありません。私が開けたのは書誌と抄録の要約までで、章の本文(有料)は未入手のため、各段階の長さや種の数は画面に出していません。「鯨骨にしかいない種(特産種)がいるか」は、著者らも「いるかもしれない」という書き方で、決着していません。また、研究の多くは北東太平洋(カリフォルニア沖)の少数の鯨骨にもとづいており、すべての海の鯨骨で同じ順に進むとは限りません。',
+  source:{short:'Smith & Baco 2003, Oceanogr Mar Biol Annu Rev',cite:'Smith, C.R. & Baco, A.R. (2003). Ecology of whale falls at the deep-sea floor. In: Gibson, R.N. & Atkinson, R.J.A. (eds), Oceanography and Marine Biology: An Annual Review, 41, 311–354. London: Taylor & Francis.',query:'Ecology of whale falls at the deep-sea floor Smith Baco 2003'},
+  init(W,H){const r=rng(7001);
+    const top=Math.max(H*0.175,132),hh=H*0.5,gy=top+hh*0.8;
+    const snow=Array.from({length:40},()=>({x:r()*W,y:top+r()*hh,s:.6+r()*1.2,v:6+r()*10,p:r()*6}));
+    const worms=Array.from({length:46},()=>({u:r(),side:r()<.5?-1:1,d:3+r()*14,p:r(),a:r()*6}));
+    const clams=Array.from({length:30},()=>({u:r(),d:5+r()*26,side:r()<.5?-1:1,p:r(),sz:2.2+r()*2.2}));
+    const wisps=Array.from({length:18},()=>({u:r(),p:r()*8,s:.5+r()*.8}));
+    const sharks=[0,1,2].map(i=>({ph:i*2.1,rx:70+i*18,ry:22+i*8,sp:.8+i*.15}));
+    return{top,hh,gy,snow,worms,clams,wisps,sharks}},
+  draw(c,t,W,H,s){
+    const {top,hh,gy}=s;
+    vgrad(c,0,0,W,H,[[0,'#02070d'],[0.35,'#04101b'],[0.62,'#050c12'],[1,'#030507']]);
+    // 海底
+    const gg=c.createLinearGradient(0,gy,0,H);gg.addColorStop(0,'#1d2a2e');gg.addColorStop(0.3,'#0c1416');gg.addColorStop(1,'#030506');
+    c.fillStyle=gg;c.fillRect(0,gy,W,H-gy);
+    // マリンスノー
+    s.snow.forEach(p=>{const y=top+((p.y-top+t*p.v)%hh);c.fillStyle='rgba(200,225,240,'+(0.18+0.14*Math.sin(t+p.p))+')';c.beginPath();c.arc(p.x+3*Math.sin(t*.6+p.p),y,p.s,0,TAU);c.fill()});
+    // クジラ(沈む→着底)
+    const sink=sm(t,2.8,6.2),cx=W/2,L=210,x0=cx-L/2;
+    const wy=mix(top-50,gy-16,sink)+(1-sink)*4*Math.sin(t*1.2),flesh=1-sm(t,7.5,11.5);
+    const bodyY=u=>{const e=Math.sin(Math.PI*clamp(u*0.92+0.04));return 5+22*Math.pow(e,0.8)};
+    const sway=(1-sink)*0.06*Math.sin(t*1.4);
+    c.save();c.globalAlpha=sm(t,2.6,3.6);c.translate(cx,wy);c.rotate(-0.12*(1-sink)+sway);c.translate(-cx,-wy);
+    // 肉
+    if(flesh>0.02){
+      c.fillStyle='rgba(54,70,86,'+flesh+')';c.beginPath();
+      c.moveTo(x0,wy);
+      for(let i=0;i<=24;i++){const u=i/24;c.lineTo(x0+u*L,wy-bodyY(u))}
+      c.lineTo(x0+L+26,wy-14);c.lineTo(x0+L+30,wy-4);c.lineTo(x0+L+22,wy-8);c.lineTo(x0+L+26,wy+8);c.lineTo(x0+L,wy);
+      for(let i=24;i>=0;i--){const u=i/24;c.lineTo(x0+u*L,wy+bodyY(u)*0.6)}
+      c.closePath();c.fill();
+      c.fillStyle='rgba(120,150,170,'+(0.18*flesh)+')';c.beginPath();c.ellipse(cx-20,wy-8,70,6,0,0,TAU);c.fill()}
+    // 骨(背骨とあばら)
+    const bone=0.55+0.45*(1-flesh);
+    c.strokeStyle='rgba(225,230,215,'+bone+')';c.lineWidth=2.2;c.lineCap='round';
+    c.beginPath();c.moveTo(x0+10,wy);c.lineTo(x0+L+14,wy);c.stroke();
+    c.lineWidth=1.5;
+    for(let i=0;i<9;i++){const u=0.12+i*0.095,bx=x0+u*L,h=bodyY(u)*0.75;
+      c.beginPath();c.moveTo(bx,wy);c.quadraticCurveTo(bx-3,wy-h*0.9,bx+4,wy-h);c.stroke();
+      c.beginPath();c.moveTo(bx,wy);c.quadraticCurveTo(bx-3,wy+h*0.5,bx+4,wy+h*0.55);c.stroke()}
+    c.beginPath();c.ellipse(x0+6,wy,10,6,0,0,TAU);c.stroke();
+    c.restore();
+    const on=(u,side,d)=>{const bx=x0+u*L,h=bodyY(u)*0.75;return[bx+4*side*0.3,wy+side*(h*0.4+d*0.5)]};
+    // 段階1: 大きな掃除屋
+    const sa=sm(t,6.2,7.2)*(1-sm(t,10.4,11.6));
+    if(sa>0.02)s.sharks.forEach((k,i)=>{
+      const a=t*k.sp+k.ph,x=cx+Math.cos(a)*k.rx,y=wy-6+Math.sin(a)*k.ry,dx=-Math.sin(a)*k.rx*k.sp,dy=Math.cos(a)*k.ry*k.sp,ang=Math.atan2(dy,dx);
+      c.save();c.translate(x,y);c.rotate(ang);c.globalAlpha=sa;
+      c.fillStyle='#8aa0ad';c.beginPath();c.ellipse(0,0,15,4.2,0,0,TAU);c.fill();
+      c.beginPath();c.moveTo(-13,0);c.lineTo(-22,-6);c.lineTo(-20,0);c.lineTo(-22,6);c.closePath();c.fill();
+      c.beginPath();c.moveTo(-2,-3);c.lineTo(-6,-9);c.lineTo(3,-3);c.closePath();c.fill();
+      c.globalAlpha=1;c.restore()});
+    if(sa>0.02){ // ヌタウナギ風の小さな影
+      for(let i=0;i<6;i++){const u=.2+i*.12,p=on(u,i%2?1:-1,6);c.strokeStyle='rgba(180,150,160,'+(0.7*sa)+')';c.lineWidth=2;c.beginPath();c.moveTo(p[0],p[1]);c.quadraticCurveTo(p[0]+4,p[1]+3*Math.sin(t*5+i),p[0]+9,p[1]+1);c.stroke()}}
+    // 段階2: 小さな生きもの
+    s.worms.forEach(w=>{const g=sm(t,10.6+w.p*3,12+w.p*3)*(1-0.55*sm(t,15,18));if(g<=0.03)return;
+      const p=on(w.u,w.side,w.d);c.strokeStyle='rgba(255,170,150,'+(0.85*g)+')';c.lineWidth=1.4;
+      c.beginPath();c.moveTo(p[0],p[1]);c.quadraticCurveTo(p[0]+3,p[1]+w.side*3*Math.sin(t*3+w.a),p[0]+6,p[1]+w.side*5);c.stroke()});
+    // 段階3: 硫化物と貝
+    const sul=sm(t,14,16.5);
+    if(sul>0.02){c.globalCompositeOperation='lighter';
+      s.wisps.forEach(w=>{const u=(t*0.18*w.s+w.p)%1,p=on(w.u,-1,0),y=p[1]-u*38,x=p[0]+6*Math.sin(t+w.p*3);
+        glow(c,x,y,10+8*u,'255,230,120',0.22*sul*(1-u))});
+      s.clams.forEach(m=>{const g=sm(t,14.6+m.p*3,16.6+m.p*3);if(g<=0.03)return;
+        const p=on(m.u,m.side,m.d);glow(c,p[0],p[1],7+m.sz,'110,255,200',0.35*g);});
+      c.globalCompositeOperation='source-over';
+      s.clams.forEach(m=>{const g=sm(t,14.6+m.p*3,16.6+m.p*3);if(g<=0.03)return;
+        const p=on(m.u,m.side,m.d);c.fillStyle='rgba(120,235,200,'+(0.9*g)+')';c.beginPath();c.ellipse(p[0],p[1],m.sz*1.3*g,m.sz*g,0,0,TAU);c.fill()})}
+    // 字幕ピル
+    const pill=(str,x,y,a,col,size)=>{if(a<=0)return;c.font='900 '+size+'px "Noto Sans JP",sans-serif';const w=c.measureText(str).width+16;
+      c.fillStyle='rgba(5,8,8,'+(0.78*a)+')';c.beginPath();c.roundRect(x-w/2,y-size*0.85,w,size*1.7,size*0.85);c.fill();
+      txt(c,str,x,y+0.5,size,'rgba('+col+','+a+')','center',900)};
+    const py0=Math.max(H*0.145,115);
+    pill('光の届かない深海の底',W/2,py0,sm(t,.8,1.6)*(1-sm(t,2.8,3.4)),'170,215,240',13);
+    pill('死んだクジラが沈んでいく',W/2,py0,sm(t,3.4,4.2)*(1-sm(t,6,6.6)),'200,225,245',13);
+    pill('① 大きな生きもの(サメなど)が肉を食べる',W/2,py0,sm(t,7,7.8)*(1-sm(t,10.2,10.8)),'255,214,170',11.5);
+    pill('② 小さな生きものが骨にむらがる',W/2,py0,sm(t,11,11.8)*(1-sm(t,14,14.6)),'255,190,175',12);
+    pill('③ 骨のまわりに細菌と貝の町',W/2,py0,sm(t,15,15.8)*(1-sm(t,19.4,20)),'150,255,215',12.5);
+    pill('③ は数十年つづくとされる',W/2,py0,sm(t,20.2,21),'255,235,150',12.5);
+    txt(c,'模式図',W-12,top+hh+10,10,'rgba(225,238,250,.8)','right');
+  }
+});
+
+window.SCENES=[S[60],S[59],S[58],S[57],S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
