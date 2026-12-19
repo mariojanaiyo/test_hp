@@ -3291,5 +3291,80 @@ S.push({
   }
 });
 
-window.SCENES=[S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+S.push({
+  id:'figwasp', pin:{t:12,text:'ずるは損する！'}, hook:['イチジクは、手抜きの','ハチを罰する？'], tag:'共生と裏切り', dur:24,
+  title:'イチジクとハチの、ずるを見張るしくみ',
+  beats:[
+    {t:0,text:'イチジクの実の中に、<b>ハチ</b>'},
+    {t:4.5,text:'ハチは<b>花粉を運び</b>、卵を産む'},
+    {t:8.8,text:'でも<b>花粉を運ばない</b>ハチもいる'},
+    {t:12.3,text:'花粉なしの実では、<b>ハチの子が育ちにくい</b>'},
+    {t:17,text:'ずるの<b>得を、木が減らす</b>'},
+    {t:20.5,text:'6種の野外調査で、<b>手間のかかる種</b>に見られた'}
+  ],
+  more:'イチジクの実の中の花は、小さなイチジクコバチが花粉を運んで初めて種になります。ハチはそのお礼に、実の中に卵を産みます。ところが花粉を運ばないハチがいると、ハチだけが得をしてしまいます。野外の実験と観察で6種のイチジクとハチを調べたところ、花粉を運ぶのに手間がかかる(能動的に授粉する)種では、花粉を運ばなかったハチの子のほうが育ちにくくなっていました(木による罰・サンクション)。手間のかからない受粉をするものでは、その差は見られませんでした。',
+  caveat:'画面は模式図で、ハチの数や実の大きさは実際とは違います。論文が示したのは「花粉を運ばなかったハチの適応度(子の数など)が下がる」ことで、木がどんな方法でそうしているかの細部は動画では描いていません。ハチ側の「ずるいハチ」が現れる例もあり、2021年にはイチジクの寄生バチが共生から進化した例(Zhang et al. PNAS)が報告されています。私が確認できたのは抄録までで、本文と6種の個別の数字は未確認です。',
+  source:{short:'Jandér & Herre 2010, Proc R Soc B',cite:'Jandér, K. C. & Herre, E. A. (2010). Host sanctions and pollinator cheating in the fig tree-fig wasp mutualism. Proceedings of the Royal Society B, 277(1687), 1481-1488. doi:10.1098/rspb.2009.2157',query:'Host sanctions and pollinator cheating in the fig tree-fig wasp mutualism'},
+  init(W,H){const r=rng(2010);
+    const fl=Array.from({length:46},()=>{const a=r()*TAU,d=Math.sqrt(r())*0.8;return{a,d,ph:r()*6,v:r()}});
+    const wa=Array.from({length:4},(_,i)=>({t0:0.6+i*0.9,ph:r()*6,y:r()*40}));
+    const wb=Array.from({length:3},(_,i)=>({t0:9.2+i*0.9,ph:r()*6,y:r()*40}));
+    const br=Array.from({length:16},()=>({a:r()*TAU,d:Math.sqrt(r())*0.72,v:r()}));
+    return{fl,wa,wb,br}},
+  draw(c,t,W,H,s){
+    const top=H*0.12,bot=H*0.56,cy=top+(bot-top)*0.58,R=66;
+    c.fillStyle='#050a07';c.fillRect(0,0,W,H);
+    vgrad(c,0,top-30,W,bot-top+30,[[0,'#0a160e'],[1,'#12201a']]);
+    // 枝
+    c.strokeStyle='#4a3622';c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(0,top-2);c.lineTo(W,top+4);c.stroke();
+    const sep=sm(t,8,9.8),ax=mix(W/2,95,sep),bx=265,bal=sep;
+    const dim=sm(t,14,18);
+    const fig=(x,col,al,shr)=>{
+      c.save();c.translate(x,cy);c.scale(1,1-shr*0.08);c.globalAlpha=al;
+      c.strokeStyle='#5a4a2c';c.lineWidth=2;c.beginPath();c.moveTo(0,-R);c.lineTo(0,-R-(cy-top)+4+(1-0)*0);c.stroke();
+      c.fillStyle=col;c.beginPath();c.moveTo(0,R+8);c.bezierCurveTo(R*1.25,R*0.7,R*1.15,-R*0.8,0,-R);c.bezierCurveTo(-R*1.15,-R*0.8,-R*1.25,R*0.7,0,R+8);c.fill();
+      c.fillStyle='rgba(20,8,10,0.55)';c.beginPath();c.ellipse(0,R+3,6,3,0,0,TAU);c.fill();
+      c.restore()};
+    fig(ax,'#6b2d52',1,0);
+    if(bal>0)fig(bx,lerpColor([107,45,82],[84,60,48],dim),bal,dim);
+    const inner=(x,al)=>{c.save();c.translate(x,cy+4);c.globalAlpha=al;c.fillStyle='rgba(235,150,170,0.28)';c.beginPath();c.ellipse(0,0,R*0.78,R*0.82,0,0,TAU);c.fill();c.restore()};
+    inner(ax,sm(t,0.2,1));if(bal>0)inner(bx,bal);
+    // 小花(花粉を受けると黄色に)
+    const seedOn=sm(t,5,8),seedB=0;
+    s.fl.forEach((f,i)=>{
+      [[ax,1,seedOn>f.v?1:0],[bx,bal,0]].forEach(p=>{if(p[1]<=0)return;
+        const x=p[0]+Math.cos(f.a)*f.d*R*0.75,y=cy+4+Math.sin(f.a)*f.d*R*0.78;
+        c.fillStyle=p[2]?'rgba(255,225,110,'+0.9*p[1]+')':'rgba(240,190,205,'+0.55*p[1]+')';
+        c.beginPath();c.arc(x,y,1.8,0,TAU);c.fill()})});
+    // ハチ
+    const wasp=(x,y,pollen,al,ang)=>{c.save();c.translate(x,y);c.rotate(ang);c.scale(1.7,1.7);c.globalAlpha=al;
+      c.fillStyle='#17110c';c.beginPath();c.ellipse(0,0,6,2.6,0,0,TAU);c.fill();c.beginPath();c.arc(6.5,0,2.1,0,TAU);c.fill();
+      c.fillStyle='rgba(210,230,255,0.55)';c.beginPath();c.ellipse(-1,-4,5,2,-0.5,0,TAU);c.fill();
+      if(pollen){c.globalCompositeOperation='lighter';glow(c,0,0,9,'255,225,100',0.7);c.globalCompositeOperation='source-over'}
+      c.restore()};
+    const fly=(x,w,pollen)=>{const u=t-w.t0;if(u<0)return;const f=sm(u,0,2.2);
+      const sx=x+(w.y%2?-1:1)*(60+w.y),sy=cy+R+30+w.y*0.4,ex=x,ey=cy+R+4;
+      if(f>=1)return;
+      wasp(mix(sx,ex,f)+Math.sin(u*9+w.ph)*3,mix(sy,ey,f)+Math.cos(u*7+w.ph)*3,pollen,1-sm(f,0.85,1),Math.atan2(ey-sy,ex-sx)+Math.PI)};
+    s.wa.forEach(w=>fly(ax,w,true));s.wb.forEach(w=>fly(bx,w,false));
+    // ハチの子(12秒以降)
+    const gA=sm(t,12,16);
+    [[ax,14,1],[bx,3,bal]].forEach((p,k)=>{if(p[2]<=0)return;
+      s.br.forEach((b,i)=>{if(i>=p[1]||gA<=b.v*0.9)return;
+        const x=p[0]+Math.cos(b.a)*b.d*R*0.72,y=cy+4+Math.sin(b.a)*b.d*R*0.76;
+        c.fillStyle='rgba(255,246,215,'+0.9*p[2]+')';c.beginPath();c.ellipse(x,y,2.6,1.7,b.a,0,TAU);c.fill();
+        c.globalCompositeOperation='lighter';glow(c,x,y,7,'255,240,200',0.25*p[2]);c.globalCompositeOperation='source-over'})});
+    // ラベル
+    const l1=sm(t,9.8,10.6);
+    if(l1>0){txt(c,'花粉を運んだ実',ax,cy+R+26,12,'rgba(255,225,110,'+l1+')','center');txt(c,'花粉なしの実',bx,cy+R+26,12,'rgba(200,205,205,'+l1+')','center')}
+    const l2=sm(t,13.6,14.6);
+    if(l2>0){txt(c,'ハチの子 多い',ax,cy+R+46,12.5,'rgba(255,246,215,'+l2+')','center');txt(c,'ハチの子 少ない',bx,cy+R+46,12.5,'rgba(255,170,150,'+l2+')','center')}
+    const n1=sm(t,0.4,1.2)*(1-sm(t,4,4.8));
+    if(n1>0)txt(c,'実の中の小さな花',W/2,top+10,11,'rgba(240,190,205,'+n1+')','center');
+    const n3=sm(t,21,22);
+    if(n3>0)txt(c,'模式図',W/2,bot+30,10.5,'rgba(200,210,220,'+n3+')','center');
+  }
+});
+
+window.SCENES=[S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
