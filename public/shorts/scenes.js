@@ -5382,5 +5382,81 @@ S.push({
   }
 });
 
-window.SCENES=[S[60],S[59],S[58],S[57],S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+S.push({
+  id:'earthworm',pin:{t:12.6,text:'落ち葉が消えた！'},hook:['ミミズが入ると、','森の床が変わる？'],tag:'外来ミミズと森',dur:25,
+  title:'ミミズのいなかった森に、ミミズが入ると？',
+  beats:[
+    {t:0,text:'北米の北の<b>森の地面</b>'},
+    {t:3.2,text:'もともと<b>ミミズはいない</b>地域がある'},
+    {t:7,text:'外から来た<b>ミミズ</b>が入りこむ'},
+    {t:11.5,text:'<b>落ち葉の層</b>がうすくなる'},
+    {t:17,text:'林床の<b>草花</b>が減る森もある'},
+    {t:21.5,text:'ミミズのせい<b>だけ</b>？'}
+  ],
+  more:'Bohlen らの総説(2004)は、ヨーロッパやアジア原産の外来ミミズが、もともとミミズのいない北米の北の森に入りこんでいることを取りあげています。この森では、落ち葉が長い時間をかけて積もり、分厚い層になっていました。ミミズが入ると、この層や土のつくりが変わり、炭素や窒素の流れ、土の中の生きものの顔ぶれ、林床の植物にも影響が出ると整理しています。別の総説(Frelich ら 2006)も、落ち葉の層がうすくなることと、いくつかの林床植物が侵入中に減ることを報告しています。',
+  caveat:'画面のミミズの数・落ち葉の厚さ・草花の数は模式図で、実際の量や速さではありません。影響はミミズの種類や場所で大きく違い、窒素の循環への影響は一定しないとされます。植物が減る原因を、ミミズだけに決められるとは限りません(シカの食べ方など、ほかの要因との組み合わせも指摘されています)。私が開けたのは Bohlen らの抄録の要約と、Frelich らの抄録の要約までで、どちらも本文は未入手です。巻号は記録によって表記が違うため、画面には出していません。',
+  source:{short:'Bohlen et al. 2004, Front Ecol Environ',cite:'Bohlen, P.J., Scheu, S., Hale, C.M., McLean, M.A., Migge, S., Groffman, P.M. & Parkinson, D. (2004). Non-native invasive earthworms as agents of change in northern temperate forests. Frontiers in Ecology and the Environment, 427–435. 補足: Frelich, L.E. et al. (2006). Biological Invasions 8(6):1235–1245. doi:10.1007/s10530-006-9019-3',query:'Non-native invasive earthworms as agents of change in northern temperate forests'},
+  init(W,H){const r=rng(7101);
+    const top=Math.max(H*0.175,132),hh=H*0.5,gy=top+hh*0.52;
+    const leaves=Array.from({length:150},()=>({x:r()*W,d:r(),w:5+r()*6,a:(r()-.5)*1.2,c:r()}));
+    const flowers=Array.from({length:15},(_,i)=>({x:14+(i+.2+r()*.6)*(W-28)/15,h:9+r()*9,p:r(),hue:r()<.5?0:1}));
+    const worms=Array.from({length:16},()=>({y:r(),off:(r()-.5)*60,ph:r()*6,len:11+r()*8}));
+    const dots=Array.from({length:70},()=>({x:r()*W,y:r(),s:.6+r()*1.2}));
+    return{top,hh,gy,leaves,flowers,worms,dots}},
+  draw(c,t,W,H,s){
+    const {top,hh,gy}=s;
+    vgrad(c,0,0,W,H,[[0,'#07120d'],[0.4,'#0b1a12'],[0.7,'#0d1510'],[1,'#050806']]);
+    // 木の幹(森の背景)
+    [[24,9],[96,6],[262,7],[334,10]].forEach(k=>{c.fillStyle='rgba(30,44,32,.85)';c.fillRect(k[0]-k[1]/2,top-30,k[1],gy-top+30)});
+    glow(c,W/2,top+20,150,'120,200,140',0.07);
+    // 土
+    const sg=c.createLinearGradient(0,gy,0,gy+hh*0.48);sg.addColorStop(0,'#2a2018');sg.addColorStop(1,'#120d0a');
+    c.fillStyle=sg;c.fillRect(0,gy,W,H-gy);
+    s.dots.forEach(d=>{const y=gy+4+d.y*(hh*0.46);c.fillStyle='rgba(120,95,70,.25)';c.fillRect(d.x,y,d.s,d.s)});
+    // ミミズの前線(左→右)
+    const f0=sm(t,7.6,17.6),front=mix(-30,W+40,f0);
+    const thick=x=>mix(5,24,clamp((x-front)/46));
+    // 落ち葉の層
+    c.beginPath();c.moveTo(0,gy+3);
+    for(let x=0;x<=W;x+=6)c.lineTo(x,gy-thick(x)+1.5*Math.sin(x*.21));
+    c.lineTo(W,gy+3);c.closePath();
+    const lg=c.createLinearGradient(0,gy-26,0,gy+3);lg.addColorStop(0,'#8a5a22');lg.addColorStop(1,'#4a2f14');c.fillStyle=lg;c.fill();
+    s.leaves.forEach(l=>{const th=thick(l.x);const y=gy-th*(0.1+0.9*l.d);if(y>gy)return;
+      c.save();c.translate(l.x,y);c.rotate(l.a);c.fillStyle=l.c<.5?'rgba(205,140,50,.55)':'rgba(150,90,35,.55)';c.beginPath();c.ellipse(0,0,l.w*0.5,1.8,0,0,TAU);c.fill();c.restore()});
+    // 草花(前線が過ぎると、時間差で減る)
+    s.flowers.forEach(fl=>{
+      const th=thick(fl.x);
+      const gone=clamp((front-fl.x-10)/60)*sm(t,13,20);
+      const k=1-gone*(0.45+0.55*fl.p);
+      if(k<=0.03)return;
+      const base=gy-th,h=fl.h*k;
+      c.strokeStyle='rgba(110,200,120,'+(0.9*k)+')';c.lineWidth=1.3;c.beginPath();c.moveTo(fl.x,base);c.lineTo(fl.x+1.5*Math.sin(t*1.3+fl.p*6),base-h);c.stroke();
+      c.fillStyle='rgba(110,200,120,'+(0.8*k)+')';c.beginPath();c.ellipse(fl.x-3,base-h*0.45,3.2*k,1.4*k,-0.5,0,TAU);c.fill();c.beginPath();c.ellipse(fl.x+3,base-h*0.45,3.2*k,1.4*k,0.5,0,TAU);c.fill();
+      c.globalCompositeOperation='lighter';glow(c,fl.x,base-h-1,6+3*k,fl.hue?'255,150,200':'255,240,170',0.55*k);c.globalCompositeOperation='source-over';
+      c.fillStyle=fl.hue?'rgba(255,175,215,'+k+')':'rgba(255,245,200,'+k+')';c.beginPath();c.arc(fl.x,base-h-1,2.1*k,0,TAU);c.fill();
+    });
+    // ミミズ(土の中、前線のまわり)
+    const wa=sm(t,7.2,8.4);
+    if(wa>0.02)s.worms.forEach(w=>{
+      const x=front+w.off*0.6-8,y=gy+6+w.y*(hh*0.4);
+      if(x<-20||x>W+20)return;
+      const L=w.len*1.5;c.strokeStyle='rgba(235,150,140,'+(0.9*wa)+')';c.lineWidth=3.2;c.lineCap='round';c.beginPath();
+      for(let i=0;i<=10;i++){const u=i/10;const px=x-u*L,py=y+3*Math.sin(t*5+w.ph+u*5);if(i===0)c.moveTo(px,py);else c.lineTo(px,py)}
+      c.stroke()});
+    // 字幕ピル
+    const pill=(str,x,y,a,col,size)=>{if(a<=0)return;c.font='900 '+size+'px "Noto Sans JP",sans-serif';const w=c.measureText(str).width+16;
+      c.fillStyle='rgba(5,8,6,'+(0.78*a)+')';c.beginPath();c.roundRect(x-w/2,y-size*0.85,w,size*1.7,size*0.85);c.fill();
+      txt(c,str,x,y+0.5,size,'rgba('+col+','+a+')','center',900)};
+    const py0=Math.max(H*0.145,115);
+    pill('北米の北の森の地面',W/2,py0,sm(t,.8,1.6)*(1-sm(t,2.8,3.4)),'170,230,185',13);
+    pill('もともとミミズがいない地域がある',W/2,py0,sm(t,3.4,4.2)*(1-sm(t,6.4,7)),'200,235,205',12);
+    pill('外から来たミミズが入りこむ',W/2,py0,sm(t,7.2,8)*(1-sm(t,11,11.5)),'255,190,180',12.5);
+    pill('落ち葉の層がうすくなる',W/2,py0,sm(t,11.5,12.2)*(1-sm(t,16.6,17.2)),'255,205,140',12.5);
+    pill('林床の草花が減る森もある',W/2,py0,sm(t,17.4,18.2)*(1-sm(t,21,21.6)),'255,175,215',12.5);
+    pill('ミミズのせいだけ？',W/2,py0,sm(t,21.8,22.6),'255,235,150',13);
+    txt(c,'模式図',W-12,top+hh+10,10,'rgba(225,238,250,.8)','right');
+  }
+});
+
+window.SCENES=[S[61],S[60],S[59],S[58],S[57],S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
