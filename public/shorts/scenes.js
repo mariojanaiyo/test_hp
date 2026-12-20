@@ -3438,5 +3438,64 @@ S.push({
   }
 });
 
-window.SCENES=[S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+S.push({
+  id:'flowerbuzz', pin:{t:12,text:'蜜が甘くなった！'}, hook:['花は、ハチの','羽音を聞いている？'], tag:'植物の感覚', dur:24,
+  title:'花は、羽音で蜜を甘くする',
+  beats:[
+    {t:0,text:'海辺に咲く<b>黄色い花</b>が2つ'},
+    {t:4.5,text:'左の花にだけ<b>ハチの羽音</b>を流す'},
+    {t:9,text:'花びらが<b>細かくふるえる</b>'},
+    {t:12.3,text:'3分で、蜜が<b>甘くなった</b>'},
+    {t:16,text:'糖度は<b>約16%→約19%</b>'},
+    {t:19.5,text:'高い音や無音では、<b>変わらない</b>'}
+  ],
+  more:'イスラエルの研究チームは、海辺に咲くオオマツヨイグサの仲間(Oenothera drummondii)の花で、蜜を空にしてから音を聞かせ、3分後に新しくたまった蜜の糖度を測りました。ミツバチの羽音(や、それに近い低い音)を聞かせた花は、無音や高すぎる音の花より、糖度が約1.2倍になりました。レーザーで測ると、花びらは羽音で実際にふるえていました。花が音を受け取って、受粉してもらえる確率を上げているのかもしれません。',
+  caveat:'画面は模式図で、花の形や数は実際とは違います。示されたのは1種の花での結果で、「耳」のような器官があると分かったわけではなく、花びらのふるえが信号になっているという説明は「そうかもしれない」の段階です。他の種での追試は、まだ査読前の報告(2025年のツツジの預印本)があるだけです。私が確認できたのは論文の本文(PMC)で、補足資料は未確認です。',
+  source:{short:'Veits et al. 2019, Ecol Lett',cite:'Veits, M., Khait, I., Obolski, U., et al. (2019). Flowers respond to pollinator sound within minutes by increasing nectar sugar concentration. Ecology Letters, 22(9), 1483-1492. doi:10.1111/ele.13331',query:'Flowers respond to pollinator sound within minutes by increasing nectar sugar concentration'},
+  init(W,H){const r=rng(2019);
+    return{st:Array.from({length:14},()=>({a:r()*TAU,d:r(),ph:r()*6}))}},
+  draw(c,t,W,H,s){
+    const top=H*0.1,bot=H*0.58,cy=top+(bot-top)*0.5;
+    vgrad(c,0,0,W,bot+20,[[0,'#0a1424'],[0.6,'#1c2a3a'],[1,'#1c2a22']]);
+    const sound=sm(t,4.5,5)*(1-sm(t,16,17));
+    const shake=sm(t,8.5,9.5)*(1-sm(t,16,17));
+    const sweet=sm(t,12,15.5);
+    const flower=(x,active)=>{
+      c.save();c.translate(x,cy);
+      const jx=active?Math.sin(t*38)*1.6*shake:0;
+      // 茎
+      c.strokeStyle='#3d6a3a';c.lineWidth=4;c.beginPath();c.moveTo(0,22);c.lineTo(jx*0.3,92);c.stroke();
+      // 花びら(4枚)
+      for(let k=0;k<4;k++){const a=Math.PI/4+k*Math.PI/2;
+        c.save();c.translate(jx,0);c.rotate(a);
+        c.fillStyle='#f2d44c';c.beginPath();c.ellipse(0,-26,19,26,0,0,TAU);c.fill();
+        c.strokeStyle='rgba(180,140,20,0.45)';c.lineWidth=1;c.beginPath();c.moveTo(0,-8);c.lineTo(0,-44);c.stroke();
+        c.restore()}
+      // 蜜
+      const col=lerpColor([225,200,120],[255,150,40],active?sweet:0);
+      c.fillStyle='rgb('+col[0]+','+col[1]+','+col[2]+')';c.beginPath();c.arc(jx,0,7,0,TAU);c.fill();
+      if(active&&sweet>0){c.globalCompositeOperation='lighter';glow(c,jx,0,36,'255,170,50',0.55*sweet);c.globalCompositeOperation='source-over'}
+      c.restore()};
+    flower(90,true);flower(270,false);
+    // スピーカー(左のみ)
+    c.fillStyle='#d8d8d0';c.fillRect(66,top-14,48,16);c.fillStyle='#333';c.beginPath();c.arc(90,top-6,5,0,TAU);c.fill();
+    if(sound>0)for(let k=0;k<3;k++){const u=((t*0.8+k/3)%1);c.strokeStyle='rgba(255,230,140,'+(0.6*(1-u)*sound)+')';c.lineWidth=1.6;c.beginPath();c.arc(90,top-6,10+u*(cy-top+10),Math.PI*0.2,Math.PI*0.8);c.stroke()}
+    // 糖度メーター
+    const meter=(x,v,col,al)=>{c.fillStyle='rgba(255,255,255,0.12)';c.fillRect(x-40,bot-10,80,9);c.fillStyle=col;c.fillRect(x-40,bot-10,80*v,9)};
+    const ml=sm(t,10.5,11.5);
+    if(ml>0){meter(90,mix(0.16,0.195,sweet)/0.3,'rgba(255,170,60,'+ml+')');meter(270,0.16/0.3,'rgba(200,205,205,'+ml+')');
+      txt(c,'蜜の糖度',W/2,bot-14,10.5,'rgba(220,225,230,'+ml+')','center')}
+    // ラベル
+    const l1=sm(t,0.4,1.2)*(1-sm(t,4,4.6));
+    if(l1>0)txt(c,'海辺の花(オオマツヨイグサの仲間)',W/2,top+4,11,'rgba(240,235,200,'+l1+')','center');
+    const l2=sm(t,5.5,6.5);
+    if(l2>0){txt(c,'羽音あり',90,cy+112,12.5,'rgba(255,225,140,'+l2+')','center');txt(c,'無音',270,cy+112,12.5,'rgba(200,205,205,'+l2+')','center')}
+    const l3=sm(t,16,17);
+    if(l3>0){txt(c,'約19%',90,bot+22,13,'rgba(255,190,90,'+l3+')','center');txt(c,'約16%',270,bot+22,13,'rgba(200,205,205,'+l3+')','center')}
+    const n3=sm(t,21,22);
+    if(n3>0)txt(c,'模式図',W/2,bot+44,10.5,'rgba(200,210,220,'+n3+')','center');
+  }
+});
+
+window.SCENES=[S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
