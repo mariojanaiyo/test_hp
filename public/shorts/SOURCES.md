@@ -120,3 +120,6 @@
   Artifact: https://claude.ai/artifact/3vuTva5QqKquCQkhEXYLfU 録画: shorts_video/fernspike.webm YouTube: 未投稿(2026-12-11、toriaezu_test にログインしたブラウザが無かった。接続3台のうち1台はいなとぴ_INTP、1台は Studio が youtube.com に戻された(この2台は toriaezu_test の Studio が権限なし)、残り1台は Google のログイン画面に転送)
 
 - **figwasp** (2026-12-19): 書誌(Proc R Soc B 277(1687):1481-1488, DOI 10.1098/rspb.2009.2157, PMID 20071379)を Crossref と Europe PMC で確認。抄録を Europe PMC API(https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=AUTH:%22Jander%20KC%22%20AND%20PUB_YEAR:2010&format=json&resultType=core)で読み、主張を確認: 6種のイチジク・ハチの組で野外の実験と観察、能動的に授粉する種で花粉を運ばないハチの適応度が下がる(受動的な種では見られない)。状態: 主張確認済み=抄録まで。ズレ: BACKLOG の仮フックは「罰する」だが、論文は「受粉が手間な種だけ」なので字幕・説明にその限定を入れ、数字は出していない。反論・更新: Zhang et al. 2021 PNAS(DOI 10.1073/pnas.2021148118)でイチジクの寄生バチが共生から進化した例(書誌のみ確認)を caveat に入れた。本文・個別の数字は未確認。
+
+- **fearcascade** (2026-12-20): 書誌(Nat Commun 7:10698, DOI 10.1038/ncomms10698, PMID 26906881)と抄録を Europe PMC API で確認、本文を PMC4766389 で読んで主張と数字を確認: カナダ・ガルフ諸島で1か月、犬(捕食者)またはアザラシ・アシカ(比較)の声を流す実験。アライグマの採食が66%減、カニ97%・魚81%・多毛類59%・ミナミカニ61%増、サソリウオ減少、タマキビ生存低下。状態: 主張確認済み=本文(PMC)まで。補足資料は未確認。ズレ: BACKLOG の仮フック「鹿は逃げる?」は不正確(対象はアライグマと海辺の生き物)なので直した。流した声は犬の吠え声でオオカミ等ではない点を caveat に明記。
+

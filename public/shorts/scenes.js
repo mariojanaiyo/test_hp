@@ -3366,5 +3366,77 @@ S.push({
   }
 });
 
-window.SCENES=[S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+S.push({
+  id:'fearcascade', pin:{t:12,text:'声だけで逃げた！'}, hook:['犬の吠え声を流すと、','海辺の生き物は？'], tag:'恐れの景観', dur:24,
+  title:'こわがるだけで、食べる量が変わる',
+  beats:[
+    {t:0,text:'夜の海辺、<b>アライグマ</b>がカニを探す'},
+    {t:4.5,text:'木のスピーカーから<b>犬の声</b>'},
+    {t:9,text:'比べる音は<b>アザラシ</b>など'},
+    {t:12.3,text:'吠え声で、<b>採食をやめて</b>逃げる'},
+    {t:16,text:'1か月で、採食が<b>66%減</b>'},
+    {t:19.5,text:'カニは<b>97%増</b>、魚は81%増'}
+  ],
+  more:'カナダ西海岸の島では、天敵の大型肉食獣がいなくなり、アライグマが海辺で好き放題にカニや魚を食べていました。研究者は木にスピーカーをつるし、1か月、犬の吠え声を流しました。アライグマは海辺にいる時間も食べる時間も減り、カニや魚などが増えました。襲われなくても「こわさ」だけで、食べる側の行動が変わり、下の生き物まで影響が届いたのです。',
+  caveat:'画面は模式図で、数や動きは実際とは違います。流した「大型肉食獣の声」は犬の吠え声で、オオカミやクーガーの声ではありません(比べる音はアザラシ・アシカの声)。数字はカナダ・ガルフ諸島の島での実験(2013〜2014年)の結果で、他の場所や動物にそのまま当てはまるとは限りません。私が確認できたのは論文の本文(PMC)で、補足資料は未確認です。',
+  source:{short:'Suraci et al. 2016, Nat Commun',cite:'Suraci, J. P., Clinchy, M., Dill, L. M., Roberts, D. & Zanette, L. Y. (2016). Fear of large carnivores causes a trophic cascade. Nature Communications, 7, 10698. doi:10.1038/ncomms10698',query:'Fear of large carnivores causes a trophic cascade Suraci'},
+  init(W,H){const r=rng(2016);
+    const cr=Array.from({length:12},(_,i)=>({x:60+r()*250,y:r(),ph:r()*6,on:i<6?0:1.2+r()*0.8}));
+    const fi=Array.from({length:7},()=>({x:20+r()*320,ph:r()*6,y:r()}));
+    return{cr,fi}},
+  draw(c,t,W,H,s){
+    const top=H*0.1,bot=H*0.58,gy=top+(bot-top)*0.36,wy=top+(bot-top)*0.7;
+    vgrad(c,0,0,W,gy,[[0,'#050a14'],[1,'#0c1a22']]);
+    vgrad(c,0,gy,W,wy-gy,[[0,'#2a2a22'],[1,'#3a3426']]);
+    vgrad(c,0,wy,W,bot-wy+20,[[0,'#10343f'],[1,'#06161e']]);
+    for(let i=0;i<5;i++){c.strokeStyle='rgba(150,210,225,0.12)';c.lineWidth=1;c.beginPath();const y=wy+8+i*11;for(let x=0;x<=W;x+=10)c.lineTo(x,y+Math.sin(x*0.05+t*1.4+i)*1.8);c.stroke()}
+    // 木とスピーカー
+    c.fillStyle='#0b0f0c';c.fillRect(300,top-4,14,gy-top+8);
+    c.fillStyle='#0e1a12';c.beginPath();c.ellipse(307,top+6,44,16,0,0,TAU);c.fill();
+    c.fillStyle='#d8d8d0';c.fillRect(272,top+18,16,14);c.fillStyle='#333';c.beginPath();c.arc(280,top+26,4,0,TAU);c.fill();
+    const play=sm(t,4.5,5)*(1-sm(t,16,17));
+    // 吠え声の輪
+    if(play>0)for(let k=0;k<3;k++){const u=((t*0.7+k/3)%1);c.strokeStyle='rgba(255,210,120,'+(0.55*(1-u)*play)+')';c.lineWidth=1.6;c.beginPath();c.arc(280,top+26,8+u*70,Math.PI*0.55,Math.PI*1.3);c.stroke()}
+    // アライグマ位置
+    const flee=sm(t,11.4,13.4),back=sm(t,16.5,17.5);
+    const fx=mix(mix(70+Math.min(t,11.4)*14,40,0),20,flee);
+    const rx=flee<1?mix(70+Math.min(t,11.4)*14,-30,flee):mix(-30,-30,0);
+    const ry=mix(wy-10,gy-4,flee);
+    const away=flee>=1&&t<99;
+    // カニ(1か月後に増える)
+    const grow=sm(t,15,20);
+    s.cr.forEach((q,i)=>{const on=i<6?1:grow*(q.on>0?1:0);if(on<=0)return;
+      const x=q.x,y=gy+10+q.y*(wy-gy-18);
+      c.save();c.globalAlpha=on;c.fillStyle='#e0603c';c.beginPath();c.ellipse(x,y,5,3.2,0,0,TAU);c.fill();
+      for(let k=-1;k<=1;k+=2){c.strokeStyle='#e0603c';c.lineWidth=1;c.beginPath();c.moveTo(x+k*5,y);c.lineTo(x+k*8,y-2+Math.sin(t*5+q.ph)*1.2);c.stroke()}
+      c.restore()});
+    // 魚(水中)
+    s.fi.forEach((f,i)=>{const on=i<3?1:grow;if(on<=0)return;const x=(f.x+t*8*(i%2?1:-1)+720)%360,y=wy+10+f.y*(bot-wy-16);
+      c.fillStyle='rgba(170,215,230,'+0.75*on+')';c.beginPath();c.ellipse(x,y,6,2.4,0,0,TAU);c.fill();c.beginPath();c.moveTo(x-(i%2?6:-6),y);c.lineTo(x-(i%2?10:-10),y-3);c.lineTo(x-(i%2?10:-10),y+3);c.fill()});
+    // アライグマ
+    const scare=flee>0&&flee<1;
+    if(rx>-25){c.save();c.translate(rx,ry);
+      const bob=Math.sin(t*6)*(flee<0.1?1:3);c.translate(0,bob*0.3);
+      c.fillStyle='#4b4b50';c.beginPath();c.ellipse(0,-8,14,7,0,0,TAU);c.fill();
+      c.strokeStyle='#2b2b2e';c.lineWidth=3;c.beginPath();c.moveTo(-13,-9);c.quadraticCurveTo(-24,-12,-26,-4);c.stroke();
+      c.fillStyle='#4b4b50';const hy=flee<0.1?-3+Math.sin(t*2)*1.2:-13;c.beginPath();c.ellipse(15,hy,6,5,0,0,TAU);c.fill();
+      c.fillStyle='#111';c.fillRect(12,hy-2,8,3);
+      c.strokeStyle='#4b4b50';c.lineWidth=2.4;for(const lx of[-8,-3,6,10]){c.beginPath();c.moveTo(lx,-4);c.lineTo(lx+Math.sin(t*(flee>0?14:3)+lx)*3,2);c.stroke()}
+      c.restore();
+      if(flee<0.05&&t>1){/* 食べる */}
+    }
+    if(scare||flee>0&&rx>-25){const a=sm(t,11.4,11.9);txt(c,'！',rx+15,ry-30,20,'rgba(255,220,120,'+a+')','center')}
+    // ラベル
+    const l1=sm(t,0.4,1.2)*(1-sm(t,4,4.6));
+    if(l1>0)txt(c,'アライグマ',W/2,top+34,11,'rgba(220,225,230,'+l1+')','center');
+    const l2=sm(t,15.5,16.5);
+    if(l2>0){txt(c,'食べる時間 66%減',W/2,gy+14,13,'rgba(255,225,140,'+l2+')','center')}
+    const l3=sm(t,19,20.5);
+    if(l3>0){txt(c,'カニ 97%増',100,wy+22,13,'rgba(255,170,130,'+l3+')','center');txt(c,'魚 81%増',260,wy+22,13,'rgba(190,230,245,'+l3+')','center')}
+    const n3=sm(t,21,22);
+    if(n3>0)txt(c,'模式図',W/2,bot+30,10.5,'rgba(200,210,220,'+n3+')','center');
+  }
+});
+
+window.SCENES=[S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
