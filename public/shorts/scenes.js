@@ -5458,5 +5458,93 @@ S.push({
   }
 });
 
-window.SCENES=[S[61],S[60],S[59],S[58],S[57],S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+S.push({
+  id:'starling',pin:{t:11.6,text:'たった6〜7羽！'},hook:['ムクドリの大群は、','何羽を見て飛ぶ？'],tag:'群れと鳥の目',dur:26,
+  title:'何百羽もの群れで、1羽は何羽に合わせている？',
+  beats:[
+    {t:0,text:'夕暮れの<b>ムクドリの大群</b>'},
+    {t:3.6,text:'ぶつからず、<b>ばらけない</b>'},
+    {t:7.4,text:'群れの中の<b>1羽</b>に注目'},
+    {t:11.2,text:'相手は平均<b>6〜7羽</b>と推定'},
+    {t:14.6,text:'広がっても<b>距離より数</b>'},
+    {t:19,text:'敵にも<b>ばらけにくい</b>(計算)'},
+    {t:23,text:'別の鳥では<b>ちがう結果</b>も'}
+  ],
+  more:'Ballerini らはローマで、ムクドリの群れを複数のカメラで撮り、1羽ずつの位置を立体的に復元しました。となりの鳥の並び方の偏りを手がかりに調べると、1羽が影響し合う相手は「決まった距離の中の全員」ではなく「近いほうから平均6〜7羽」と考えるのが合っていました。コンピューターの模擬実験では、この決め方のほうが、敵のような乱れを受けても群れがまとまりやすくなりました。',
+  caveat:'画面の鳥の数・動き・タカは模式図です。6〜7羽は平均の推定値で、鳥が実際にどこを見ているかを直接測ったものではありません。まとまりやすさは2次元の計算の結果で、野外でタカに襲わせた実験ではありません。調べたのはムクドリ1種・1か所のねぐらです。チムニーアマツバメでは「決まった距離の中の鳥に合わせる」ほうが合うという報告があります(Evangelista et al. 2017)。',
+  source:{short:'Ballerini et al. 2008, PNAS',cite:'Ballerini, M., Cabibbo, N., Candelier, R., Cavagna, A., Cisbani, E., Giardina, I., Lecomte, V., Orlandi, A., Parisi, G., Procaccini, A., Viale, M. & Zdravkovic, V. (2008). Interaction ruling animal collective behavior depends on topological rather than metric distance: Evidence from a field study. PNAS 105(4):1232–1237. doi:10.1073/pnas.0711437105. 反対の結果(別の鳥): Evangelista, D.J. et al. (2017). Proc. R. Soc. B. doi:10.1098/rspb.2016.2602',query:'Interaction ruling animal collective behavior depends on topological rather than metric distance'},
+  init(W,H){const r=rng(5420);
+    const birds=Array.from({length:520},()=>{const a=r()*TAU,d=Math.pow(r(),0.55);return{u:Math.cos(a)*d,v:Math.sin(a)*d,p:r()*TAU,q:r()*TAU,f:.7+r()*.6}});
+    let focal=0,best=9;birds.forEach((b,i)=>{const d=Math.hypot(b.u-.05,b.v);if(d<best){best=d;focal=i}});
+    const sky=Array.from({length:14},(_,i)=>({x:i*W/13-14,w:22+r()*22,h:14+r()*30}));
+    return{birds,focal,sky,cy:Math.max(H*0.36,250)}},
+  draw(c,t,W,H,s){
+    const cy=s.cy,gy=Math.max(H*0.56,cy+130);
+    vgrad(c,0,0,W,gy,[[0,'#10122c'],[0.45,'#3a2b58'],[0.78,'#9a5567'],[1,'#e89a62']]);
+    c.fillStyle='#0b0910';c.fillRect(0,gy,W,H-gy);
+    glow(c,W*0.72,gy-6,110,'255,200,130',0.45);
+    // 街の影(丸屋根と家並み)
+    c.fillStyle='#0b0910';s.sky.forEach(k=>c.fillRect(k.x,gy-k.h,k.w+2,k.h+1));
+    c.beginPath();c.arc(W*0.22,gy-34,22,Math.PI,0);c.fill();c.fillRect(W*0.22-22,gy-35,44,36);c.fillRect(W*0.22-2,gy-66,4,12);
+    // 群れの位置(時刻だけで決まる)
+    const ex=1+0.8*sm(t,14.4,16.6)-0.8*sm(t,18.4,19.6);
+    const hawkU=clamp((t-19.6)/3.2),hx=mix(W+40,-50,hawkU),hy=cy-30+64*Math.sin(hawkU*Math.PI);
+    const hawkOn=sm(t,19.6,20.2)*(1-sm(t,22.6,23.2));
+    const fx=W/2+14*Math.sin(t*.55),fy=cy+10*Math.sin(t*.8);
+    const posAt=(b,tt,k)=>{
+      const rx=146*(1+0.14*Math.sin(tt*.6)),ry=78*(1+0.2*Math.sin(tt*.9+1));
+      let x=b.u*rx*k,y=b.v*ry*k+14*k*Math.sin(b.u*2.6+tt*1.5)-b.u*14*Math.sin(tt*.45);
+      x+=1.6*Math.sin(tt*2.1*b.f+b.p);y+=1.6*Math.cos(tt*1.8*b.f+b.q);
+      return[fx+x,fy+y]};
+    const P=s.birds.map(b=>{const p=posAt(b,t,ex);
+      if(hawkOn>0){const dx=p[0]-hx,dy=p[1]-hy,d=Math.hypot(dx,dy)+.01,push=38*Math.exp(-d*d/2400)*hawkOn;p[0]+=dx/d*push;p[1]+=dy/d*push}
+      return p});
+    const F=P[s.focal];
+    const za=sm(t,7.2,10)*(1-sm(t,18.2,19.6)),z=mix(1,3.6,za);
+    const camx=mix(W/2,F[0],za),camy=mix(cy,F[1],za);
+    const lift=72*za*(1-sm(t,13.8,14.8)); // スタンプに線が隠れないよう上へ
+    const Q=p=>[W/2+(p[0]-camx)*z,cy-lift+(p[1]-camy)*z];
+    const near=P.map((p,i)=>[Math.hypot(p[0]-F[0],p[1]-F[1]),i]).filter(e=>e[1]!==s.focal).sort((a,b)=>a[0]-b[0]).slice(0,7);
+    const isNear={};near.forEach(e=>isNear[e[1]]=1);
+    const hi=sm(t,7.8,8.8)*(1-sm(t,18,18.8)),ln=sm(t,10.4,11.6)*(1-sm(t,18,18.8));
+    const bird=(x,y,sz,ang,flap,col,lw)=>{const w=sz*(0.35+0.65*Math.abs(Math.sin(flap)));
+      c.save();c.translate(x,y);c.rotate(ang);c.strokeStyle=col;c.lineWidth=lw;c.lineCap='round';c.lineJoin='round';
+      c.beginPath();c.moveTo(-sz*.5,-w);c.lineTo(sz*.45,0);c.lineTo(-sz*.5,w);c.stroke();c.restore()};
+    const size=3.2*Math.sqrt(z),ang=Math.PI+0.16*Math.sin(t*.45);
+    // 影響し合う相手への線
+    if(ln>0){const f=Q(F);near.forEach((e,k)=>{const g=sm(t,10.4+k*.16,11+k*.16);if(g<=0)return;const q=Q(P[e[1]]);
+      c.strokeStyle='rgba(150,245,255,'+(0.95*ln)+')';c.lineWidth=1.6;c.beginPath();c.moveTo(f[0],f[1]);c.lineTo(mix(f[0],q[0],g),mix(f[1],q[1],g));c.stroke()})}
+    s.birds.forEach((b,i)=>{const q=Q(P[i]);if(q[0]<-12||q[0]>W+12||q[1]<-12||q[1]>gy+10)return;
+      if(i===s.focal||(isNear[i]&&ln>.3))return;
+      bird(q[0],q[1],size,ang+0.12*Math.sin(b.p+t),t*11*b.f+b.p,'rgba(12,8,20,'+(0.92-0.3*hi)+')',1.25*Math.sqrt(z))});
+    if(ln>.3)near.forEach(e=>{const q=Q(P[e[1]]),b=s.birds[e[1]];glow(c,q[0],q[1],14,'120,240,255',0.7*ln);bird(q[0],q[1],size*1.15,ang,t*11*b.f+b.p,'#c9fbff',2.4)});
+    {const q=Q(F);if(hi>0)glow(c,q[0],q[1],22,'255,230,120',0.85*hi);
+      bird(q[0],q[1],size*(1+.3*hi),ang,t*11,hi>.3?'#ffe680':'#0c0814',(1.25+1.2*hi)*Math.sqrt(z)*(hi>.3?.7:1))}
+    // 「同じ距離」の円(広がる前の7羽目までの距離)
+    const ra=sm(t,14.2,14.8)*(1-sm(t,18,18.6));
+    if(ra>0){const base=s.birds.map(b=>posAt(b,t,1)),o=base[s.focal];
+      const R=base.map(p=>Math.hypot(p[0]-o[0],p[1]-o[1])).sort((a,b)=>a-b)[7];
+      const f=Q(F);c.setLineDash([5,5]);c.strokeStyle='rgba(255,225,140,'+(0.95*ra)+')';c.lineWidth=1.8;c.beginPath();c.arc(f[0],f[1],R*z,0,TAU);c.stroke();c.setLineDash([])}
+    // タカ
+    if(hawkOn>0){c.save();c.translate(hx,hy);c.globalAlpha=hawkOn;const w=9*Math.sin(t*9);
+      c.fillStyle='#1a0806';c.shadowColor='#ff7a50';c.shadowBlur=14;
+      c.beginPath();c.moveTo(-17,0);c.quadraticCurveTo(-3,-5,2,-21-w);c.quadraticCurveTo(7,-6,12,-3);c.lineTo(20,-5);c.lineTo(17,0);c.lineTo(20,5);c.lineTo(12,3);c.quadraticCurveTo(7,6,2,21+w);c.quadraticCurveTo(-3,5,-17,0);c.fill();c.restore()}
+    // 字幕ピル
+    const pill=(str,x,y,a,col,size)=>{if(a<=0)return;c.font='900 '+size+'px "Noto Sans JP",sans-serif';const w=c.measureText(str).width+16;
+      c.fillStyle='rgba(8,6,16,'+(0.8*a)+')';c.beginPath();c.roundRect(x-w/2,y-size*0.85,w,size*1.7,size*0.85);c.fill();
+      txt(c,str,x,y+0.5,size,'rgba('+col+','+a+')','center',900)};
+    const py0=Math.max(H*0.145,115);
+    pill('ローマの夕空のムクドリ',W/2,py0,sm(t,.8,1.6)*(1-sm(t,3.2,3.8)),'255,215,180',13);
+    pill('何百羽もがまとまって動く',W/2,py0,sm(t,4,4.8)*(1-sm(t,7,7.5)),'240,225,250',12.5);
+    pill('この1羽は、どれに合わせる？',W/2,py0,sm(t,8,8.8)*(1-sm(t,10.6,11.1)),'255,230,130',12.5);
+    pill('近いほうから6〜7羽(並びから推定)',W/2,py0,sm(t,11.6,12.3)*(1-sm(t,14,14.5)),'170,245,255',12.5);
+    pill('群れが広がっても、相手は6〜7羽',W/2,py0,sm(t,14.8,15.5)*(1-sm(t,18,18.6)),'170,245,255',12.5);
+    pill('点線＝広がる前の距離',W/2,py0+28,sm(t,16,16.8)*(1-sm(t,18,18.6)),'255,225,140',11.5);
+    pill('計算では、敵が来てもまとまりやすい',W/2,py0,sm(t,19.4,20.2)*(1-sm(t,22.6,23.2)),'255,190,170',12);
+    pill('どの鳥も同じとは限らない',W/2,py0,sm(t,23.2,24),'255,235,150',13);
+    txt(c,'模式図',W-12,gy+14,10,'rgba(225,238,250,.8)','right');
+  }
+});
+
+window.SCENES=[S[62],S[61],S[60],S[59],S[58],S[57],S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
