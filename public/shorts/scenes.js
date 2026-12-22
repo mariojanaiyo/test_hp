@@ -5546,5 +5546,136 @@ S.push({
   }
 });
 
-window.SCENES=[S[62],S[61],S[60],S[59],S[58],S[57],S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+S.push({
+  id:'asgard',pin:{t:13,text:'長い突起！'},hook:['12年かけて育てた','古細菌に、触手？'],tag:'深海の泥と古細菌',dur:25,
+  title:'深海の泥から育てた古細菌は、どんな姿？',
+  beats:[
+    {t:0,text:'深海の<b>泥</b>(水深2,533 m)'},
+    {t:3.6,text:'研究は約<b>12年</b>がかり'},
+    {t:7.6,text:'<b>ゆっくり</b>育つ。倍になるのに14〜25日'},
+    {t:11.6,text:'小さな細胞に<b>長い突起</b>'},
+    {t:16.2,text:'相手と<b>水素・ギ酸</b>を交換'},
+    {t:20.4,text:'<b>真核生物の起源</b>の仮説も提案'},
+    {t:23.4,text:'ただし<b>仮説</b>の段階'}
+  ],
+  more:'Imachi らは、日本の南海トラフ(熊野沖)の水深2,533 mの深海の泥から、アスガルド古細菌の仲間(ロキ古細菌に近い)を取り出して培養しました。生物反応器で2,000日以上かけて集積するなど、約12年の研究でした。この古細菌(Prometheoarchaeum syntrophicum、MK-D1株)は、酸素のない場所で、倍になるのに約14〜25日という、とてもゆっくりした育ち方をします。細胞は直径300〜750 nm(平均550 nm)ほどの小さな球で、長くて枝分かれすることもある突起を持ちます。アミノ酸を分解し、水素やギ酸をやりとりして、メタンをつくる古細菌などと一緒に育ちました。著者らはこれらをもとに、真核生物のでき方についての仮説(からめて・包みこみ・取りこむ、E3モデル)を提案しています。',
+  caveat:'画面の細胞の形・数・動き・E3モデルの流れは模式図です。E3モデルは著者ら自身が「仮説」とするもので、証明された真核生物の起源ではありません。真核生物の共通の祖先が現れたのは、この古細菌の時代から約20億年あとと考えられ、包みこみの仕組みにはさらに証拠が必要と著者らは述べています。調べたのは1つの株(MK-D1)で、アスガルド古細菌すべてが同じとは限りません。私が開けたのは PMC の本文と Nature のページの抄録・要約までで、図や補足資料は直接見ていません。',
+  source:{short:'Imachi et al. 2020, Nature',cite:'Imachi, H., Nobu, M.K., Nakahara, N. et al. (2020). Isolation of an archaeon at the prokaryote–eukaryote interface. Nature 577(7791):519–525. doi:10.1038/s41586-019-1916-6',query:'Isolation of an archaeon at the prokaryote–eukaryote interface'},
+  init(W,H){const r=rng(8811);
+    const top=Math.max(H*0.175,132),hh=H*0.5,cy=top+hh*0.5;
+    const snow=Array.from({length:60},()=>({x:r()*W,y:r(),s:.6+r()*1.4,v:.2+r()*.5}));
+    const grains=Array.from({length:140},()=>({x:r()*W,y:r(),s:.6+r()*1.6,c:r()}));
+    const prot=Array.from({length:7},(_,i)=>({a:-2.6+i*0.85+(r()-.5)*.3,L:26+r()*34,b:(r()-.5)*1.4,ph:r()*6,br:r()<.6}));
+    const dots=Array.from({length:18},()=>({p:r(),k:r()<.5?0:1}));
+    return{top,hh,cy,snow,grains,prot,dots}},
+  draw(c,t,W,H,s){
+    const {top,hh,cy}=s;
+    vgrad(c,0,0,W,H,[[0,'#020812'],[0.45,'#061428'],[0.8,'#0a1a26'],[1,'#03070c']]);
+    s.snow.forEach(p=>{const y=top-40+((p.y*(hh+120)+t*p.v*14)%(hh+120));c.fillStyle='rgba(170,200,230,.25)';c.fillRect(p.x,y,p.s,p.s)});
+    const aS=1-sm(t,6.6,7.4);          // 泥・瓶の場面
+    const aC=sm(t,7.2,8.2);            // 細胞の場面
+    // ---- 場面A1: 海底の泥 ----
+    const a1=sm(t,.2,.9)*(1-sm(t,3.2,3.8));
+    if(a1>0){
+      const sy=top+hh*0.46;
+      c.globalAlpha=a1;
+      const g=c.createLinearGradient(0,sy,0,top+hh);g.addColorStop(0,'#3a3328');g.addColorStop(1,'#14100c');c.fillStyle=g;c.fillRect(0,sy,W,hh*0.54+20);
+      s.grains.forEach(p=>{c.fillStyle=p.c<.5?'rgba(150,130,100,.35)':'rgba(90,75,60,.4)';c.fillRect(p.x,sy+4+p.y*(hh*0.5),p.s,p.s)});
+      // 水深の目盛り
+      c.strokeStyle='rgba(160,210,255,.6)';c.lineWidth=1.2;c.setLineDash([3,3]);c.beginPath();c.moveTo(34,top-6);c.lineTo(34,sy);c.stroke();c.setLineDash([]);
+      c.beginPath();c.moveTo(29,sy-5);c.lineTo(34,sy);c.lineTo(39,sy-5);c.stroke();
+      txt(c,'水深 2,533 m',46,top+hh*0.2,12,'rgba(190,225,255,.95)','left',900);
+      txt(c,'南海トラフ(熊野沖)',46,top+hh*0.2+18,10.5,'rgba(190,225,255,.8)','left',700);
+      // 泥から採るコア(管)が刺さる
+      const d=sm(t,1.4,2.8);
+      c.fillStyle='rgba(200,225,245,.35)';c.fillRect(W*0.62,sy-26-(1-d)*40,16,52+0);
+      c.strokeStyle='rgba(210,235,255,.8)';c.lineWidth=1.5;c.strokeRect(W*0.62,sy-26-(1-d)*40,16,52);
+      glow(c,W*0.62+8,sy+14,28,'255,200,120',0.25*d);
+      c.globalAlpha=1;
+    }
+    // ---- 場面A2: 培養びんと年数 ----
+    const a2=sm(t,3.6,4.3)*(1-sm(t,6.6,7.3));
+    if(a2>0){
+      c.globalAlpha=a2;
+      const bx=W/2,by=top+hh*0.5,bw=84,bh=118;
+      c.fillStyle='rgba(120,100,70,.45)';c.beginPath();c.roundRect(bx-bw/2+4,by-bh/2+30,bw-8,bh-34,8);c.fill();
+      c.strokeStyle='rgba(205,230,250,.85)';c.lineWidth=2;c.beginPath();c.roundRect(bx-bw/2,by-bh/2,bw,bh,12);c.stroke();
+      c.strokeRect(bx-14,by-bh/2-12,28,12);
+      for(let i=0;i<9;i++){const bt=(t*.5+i*.37)%1;c.fillStyle='rgba(220,235,250,.5)';c.beginPath();c.arc(bx-24+((i*17)%48),by+bh/2-12-bt*(bh-46),1.6,0,TAU);c.fill()}
+      const yr=Math.round(12*sm(t,3.9,6.6));
+      txt(c,yr+'年',bx,by-bh/2-34,26,'rgba(255,230,140,'+a2+')','center',900);
+      txt(c,'集積に2,000日以上',bx,by+bh/2+20,11.5,'rgba(200,225,250,'+(0.9*a2)+')','center',700);
+      c.globalAlpha=1;
+    }
+    // ---- 場面B〜F: 細胞 ----
+    if(aC>0){
+      c.globalAlpha=aC;
+      const cx=W/2-(t>16?mix(0,36,sm(t,16.2,17.4)):0),R=mix(40,32,sm(t,11,12.2));
+      const split=sm(t,9.4,10.6)*(1-sm(t,10.6,11.4)); // 分裂ぎわ
+      // 細胞
+      const cell=(x,y,r,al)=>{
+        const g=c.createRadialGradient(x-r*.3,y-r*.3,1,x,y,r);g.addColorStop(0,'rgba(255,215,150,'+al+')');g.addColorStop(1,'rgba(200,110,70,'+al+')');
+        c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();
+        c.strokeStyle='rgba(255,235,190,'+al+')';c.lineWidth=1.5;c.stroke()};
+      // 時計(倍になるまで)
+      const clk=sm(t,7.8,10)*(1-sm(t,10.8,11.4));
+      if(clk>0){const rr=R+14;c.strokeStyle='rgba(255,255,255,'+(0.2*clk)+')';c.lineWidth=3;c.beginPath();c.arc(cx,cy,rr,0,TAU);c.stroke();
+        c.strokeStyle='rgba(255,230,130,'+clk+')';c.lineWidth=3;c.lineCap='round';c.beginPath();c.arc(cx,cy,rr,-Math.PI/2,-Math.PI/2+TAU*sm(t,8,10));c.stroke()}
+      if(t<9.6||t>11){
+        if(t>=11&&t<11.6){cell(cx,cy,R,1)}else cell(cx,cy,R,1);
+      }else{
+        const d=mix(0,R*0.9,sm(t,9.6,10.6));cell(cx-d,cy,R*0.82,1);cell(cx+d,cy,R*0.82,1);
+      }
+      // 突起
+      const pg=sm(t,11.6,14.2)*(1-0.0);
+      if(pg>0)s.prot.forEach((p,i)=>{
+        const L=p.L*pg*(1+0.35*sm(t,16,20)),n=12;
+        c.strokeStyle='rgba(255,200,130,0.9)';c.lineWidth=2.2-0.4*(i%2);c.lineCap='round';c.beginPath();
+        let x=cx+Math.cos(p.a)*R,y=cy+Math.sin(p.a)*R,ang=p.a;c.moveTo(x,y);
+        const pts=[];
+        for(let k=1;k<=n;k++){ang+=p.b*0.09+0.06*Math.sin(t*.8+p.ph+k*.7);x+=Math.cos(ang)*L/n;y+=Math.sin(ang)*L/n;c.lineTo(x,y);pts.push([x,y,ang,k])}
+        c.stroke();
+        if(p.br&&pg>.6){const q=pts[7];c.beginPath();c.moveTo(q[0],q[1]);
+          let bx=q[0],by=q[1],ba=q[2]+0.7;for(let k=0;k<4;k++){ba+=0.05*Math.sin(t+k);bx+=Math.cos(ba)*L*.07;by+=Math.sin(ba)*L*.07;c.lineTo(bx,by)}c.stroke()}
+      });
+      // 大きさ
+      const sc=sm(t,12,13)*(1-sm(t,15.6,16.4));
+      if(sc>0){c.strokeStyle='rgba(255,255,255,'+(0.9*sc)+')';c.lineWidth=1.6;const y=cy+R+54;c.beginPath();c.moveTo(cx-R,y);c.lineTo(cx+R,y);c.moveTo(cx-R,y-4);c.lineTo(cx-R,y+4);c.moveTo(cx+R,y-4);c.lineTo(cx+R,y+4);c.stroke();
+        txt(c,'細胞は約0.55 μm(平均)',cx,y+14,11,'rgba(255,255,255,'+(0.9*sc)+')','center',700)}
+      // 相手の微生物とやりとり
+      const pa=sm(t,16.2,17.2);
+      if(pa>0){
+        const px=W/2+86,py=cy+8,pr=18;
+        const g=c.createRadialGradient(px-4,py-4,1,px,py,pr);g.addColorStop(0,'rgba(190,240,215,'+pa+')');g.addColorStop(1,'rgba(70,160,130,'+pa+')');
+        const ent=sm(t,20.6,22.6);
+        c.globalAlpha=aC;c.fillStyle=g;c.beginPath();c.ellipse(mix(px,cx+R*0.35,ent*0.55),py,pr*1.1,pr*.85,0,0,TAU);c.fill();
+        // 水素・ギ酸の粒(アミノ酸は細胞へ、水素やギ酸は相手へ)
+        const fl=sm(t,17.4,18.2)*(1-sm(t,20.2,20.8));
+        if(fl>0)s.dots.forEach((d,i)=>{
+          const u=(t*.35+d.p)%1;
+          if(d.k===0){const x=mix(cx+R+10,px-pr-4,u),y=mix(cy-6,py,u)+6*Math.sin(u*TAU);
+            glow(c,x,y,7,'150,240,255',0.8*fl);c.fillStyle='rgba(210,250,255,'+fl+')';c.beginPath();c.arc(x,y,1.8,0,TAU);c.fill()}
+          else{const x=mix(cx-R-34,cx-R,u),y=cy-24+i*3.2-30+ (i%5)*8;
+            if(i%3===0){c.fillStyle='rgba(255,215,130,'+(0.9*fl*(1-u*.2))+')';c.fillRect(x,y,2.4,2.4)}}
+        });
+      }
+      c.globalAlpha=1;
+    }
+    // 字幕ピル
+    const pill=(str,x,y,a,col,size)=>{if(a<=0)return;c.font='900 '+size+'px "Noto Sans JP",sans-serif';const w=c.measureText(str).width+16;
+      c.fillStyle='rgba(2,8,16,'+(0.8*a)+')';c.beginPath();c.roundRect(x-w/2,y-size*0.85,w,size*1.7,size*0.85);c.fill();
+      txt(c,str,x,y+0.5,size,'rgba('+col+','+a+')','center',900)};
+    const py0=Math.max(H*0.145,115);
+    pill('深海の泥から取り出す',W/2,py0,sm(t,.6,1.4)*(1-sm(t,3,3.6)),'190,225,255',13);
+    pill('培養の研究は約12年',W/2,py0,sm(t,3.8,4.6)*(1-sm(t,6.8,7.4)),'255,230,140',13);
+    pill('倍になるのに14〜25日',W/2,py0,sm(t,7.6,8.4)*(1-sm(t,11,11.6)),'255,230,140',12.5);
+    pill('小さな細胞から長い突起',W/2,py0,sm(t,11.8,12.6)*(1-sm(t,15.6,16.2)),'255,205,150',12.5);
+    pill('アミノ酸を分解、水素・ギ酸を渡す',W/2,py0,sm(t,16.6,17.4)*(1-sm(t,20,20.6)),'170,245,255',12);
+    pill('仮説: 突起で相手をからめ、包みこむ？',W/2,py0,sm(t,20.8,21.6)*(1-sm(t,23.2,23.7)),'255,190,170',11.5);
+    pill('真核生物の起源は、まだ仮説',W/2,py0,sm(t,23.6,24.3),'255,235,150',12.5);
+    txt(c,'模式図',W-12,top+hh+10,10,'rgba(225,238,250,.8)','right');
+  }
+});
+
+window.SCENES=[S[63],S[62],S[61],S[60],S[59],S[58],S[57],S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
