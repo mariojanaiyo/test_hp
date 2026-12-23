@@ -3497,5 +3497,64 @@ S.push({
   }
 });
 
-window.SCENES=[S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+S.push({
+  id:'sleepclear', pin:{t:12,text:'すき間が開いた！'}, hook:['眠っている間に、','脳は洗われている？'], tag:'脳と睡眠', dur:24,
+  title:'眠ると、脳のすき間が広がる',
+  beats:[
+    {t:0,text:'脳の中は、<b>細胞とそのすき間</b>'},
+    {t:4.5,text:'起きているマウスは、すき間が<b>せまい</b>'},
+    {t:9,text:'眠ると、細胞が<b>小さくなって</b>…'},
+    {t:12.3,text:'すき間が開いて、<b>液が流れた</b>'},
+    {t:16,text:'すき間は<b>約14%→約23%</b>'},
+    {t:19.5,text:'老廃物の排出は<b>約2倍</b>(マウス)'}
+  ],
+  more:'アメリカの研究チームは、マウスの脳で、細胞のすき間(間質)の広さと、脳脊髄液が脳の中へ流れこむ量を調べました。眠っている(または麻酔をかけた)マウスでは、大脳皮質のすき間が、起きているときの約14%から約23%に広がり(60%以上の増加)、液の出入りが大きく増えました。放射性のアミロイドβ(アルツハイマー病に関わるたんぱく質)を脳に入れると、眠っているマウスのほうが約2倍の速さで取りのぞかれました。眠りには、脳の老廃物を洗い流す役目があるのかもしれません。',
+  caveat:'画面は模式図で、細胞の数や形、すき間の広がり方は実際とは違います。結果はマウスのもので、ヒトで同じことが起きると確かめられたわけではありません。しかも議論が続いています: 2024年にイギリスの研究チームが、同じマウスで「眠りや麻酔のあいだは、脳からの排出はむしろ減る」と報告し(Miao et al. 2024, Nat Neurosci)、元の研究側は測り方を批判しています(この反論論文は検索結果で題名と主張を見ただけで、本文は未確認)。私が確認できたのは2013年論文の本文(PDF)で、補足資料は未確認です。',
+  source:{short:'Xie et al. 2013, Science',cite:'Xie, L., Kang, H., Xu, Q., et al., Nedergaard, M. (2013). Sleep drives metabolite clearance from the adult brain. Science, 342(6156), 373-377. doi:10.1126/science.1241224',query:'Sleep drives metabolite clearance from the adult brain'},
+  init(W,H){const r=rng(2013);
+    const top=H*0.1,bot=H*0.58,rows=Math.max(3,Math.floor((bot-top-34)/40)),cells=[],ps=[];
+    for(let j=0;j<rows;j++)for(let i=0;i<8;i++){const x=22+i*46+(j%2)*23,y=top+30+j*40;cells.push({x,y});
+      if(i<7&&r()<0.5)ps.push({x:x+23,y:y+(j%2?0:0),ph:r()*6,go:r()<0.55,v:0.6+r()*0.8,d:r()*2})}
+    return{cells,ps,rows,fl:Array.from({length:rows},(_,j)=>({y:top+30+j*40+20,o:r()*100}))}},
+  draw(c,t,W,H,s){
+    const top=H*0.1,bot=H*0.58;
+    vgrad(c,0,0,W,bot+20,[[0,'#0a0f1e'],[0.6,'#141a30'],[1,'#1a1830']]);
+    const sh=sm(t,9.5,12.5),fl=sm(t,12,14)*(1-sm(t,21,22));
+    const rad=mix(20,15,sh);
+    // 流れ(液)
+    if(fl>0){c.globalCompositeOperation='lighter';
+      s.fl.forEach((f,j)=>{for(let k=0;k<5;k++){const x=((t*90+f.o+k*80)%420)-30;c.strokeStyle='rgba(90,170,255,'+(0.5*fl)+')';c.lineWidth=1.8;c.beginPath();c.moveTo(x,f.y-(j%2?23:0)+ (j%2?0:0));c.lineTo(x+14,f.y-(j%2?23:0));c.stroke()}});
+      c.globalCompositeOperation='source-over'}
+    // 細胞
+    s.cells.forEach(p=>{c.fillStyle='#6a5aa8';c.beginPath();c.arc(p.x,p.y,rad,0,TAU);c.fill();
+      c.fillStyle='rgba(30,20,60,0.55)';c.beginPath();c.arc(p.x,p.y,rad*0.4,0,TAU);c.fill()});
+    // アミロイドβの粒
+    const fo=sm(t,12.5,19);
+    c.globalCompositeOperation='lighter';
+    s.ps.forEach(p=>{
+      const mv=p.go?fo*(40+p.v*420)*(p.d*0.3+0.7):fo*4;
+      const x=p.x+mv+Math.sin(t*3+p.ph)*0.8,y=p.y+Math.cos(t*2.6+p.ph)*0.8;
+      const a=p.go?(1-sm(mv,W-p.x-10,W-p.x+30)):1;
+      if(a<=0)return;
+      glow(c,x,y,7,'255,190,70',0.55*a);c.fillStyle='rgba(255,215,120,'+a+')';c.beginPath();c.arc(x,y,2.4,0,TAU);c.fill()});
+    c.globalCompositeOperation='source-over';
+    // 月
+    const mo=sm(t,10,12);
+    if(mo>0){c.fillStyle='rgba(240,235,200,'+mo+')';c.beginPath();c.arc(W-28,top-2,9,0,TAU);c.fill();c.fillStyle='#10152a';c.beginPath();c.arc(W-24,top-5,8,0,TAU);c.fill()}
+    // ラベル
+    const l1=sm(t,0.4,1.2)*(1-sm(t,4,4.6));
+    if(l1>0)txt(c,'脳の中(模式図・マウス)',W/2,top+4,11,'rgba(220,225,245,'+l1+')','center');
+    const la=sm(t,5,6)*(1-sm(t,9.5,10.2)),lb=sm(t,10.8,11.8);
+    if(la>0)txt(c,'起きている',W/2,top+4,13,'rgba(255,225,140,'+la+')','center');
+    if(lb>0)txt(c,'眠っている',W/2,top+4,13,'rgba(150,200,255,'+lb+')','center');
+    const lp=sm(t,13,14);
+    if(lp>0)txt(c,'● アミロイドβ(老廃物)',W/2,bot-12,10.5,'rgba(255,205,110,'+lp+')','center');
+    const l3=sm(t,16,17);
+    if(l3>0)txt(c,'細胞のすき間  約14% → 約23%',W/2,bot+22,13,'rgba(150,200,255,'+l3+')','center');
+    const n3=sm(t,21,22);
+    if(n3>0)txt(c,'模式図',W/2,bot+44,10.5,'rgba(200,210,220,'+n3+')','center');
+  }
+});
+
+window.SCENES=[S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
