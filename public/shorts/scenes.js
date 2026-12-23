@@ -5677,5 +5677,107 @@ S.push({
   }
 });
 
-window.SCENES=[S[63],S[62],S[61],S[60],S[59],S[58],S[57],S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+function yawnFace(c,x,y,r,m,fur,look,al){
+  c.save();c.globalAlpha=al;
+  c.fillStyle=fur;
+  c.beginPath();c.arc(x-r*1.02,y-r*0.1,r*0.34,0,TAU);c.fill();
+  c.beginPath();c.arc(x+r*1.02,y-r*0.1,r*0.34,0,TAU);c.fill();
+  c.beginPath();c.arc(x,y,r,0,TAU);c.fill();
+  c.fillStyle='rgba(222,184,150,.95)';
+  c.beginPath();c.ellipse(x,y+r*0.34,r*0.66,r*0.56,0,0,TAU);c.fill();
+  c.beginPath();c.ellipse(x,y-r*0.12,r*0.72,r*0.34,0,0,TAU);c.fill();
+  const sq=clamp(m*1.6);
+  c.fillStyle='#120a06';
+  if(sq>0.5){c.fillRect(x-r*0.4,y-r*0.1,r*0.22,2);c.fillRect(x+r*0.18,y-r*0.1,r*0.22,2)}
+  else{c.beginPath();c.arc(x-r*0.28+look*r*0.07,y-r*0.12,r*0.09,0,TAU);c.arc(x+r*0.28+look*r*0.07,y-r*0.12,r*0.09,0,TAU);c.fill()}
+  c.fillRect(x-r*0.16,y+r*0.16,r*0.06,r*0.07);c.fillRect(x+r*0.1,y+r*0.16,r*0.06,r*0.07);
+  if(m>0.04){c.fillStyle='#2a0d0b';c.beginPath();c.ellipse(x,y+r*0.54,r*0.3,r*(0.05+0.3*m),0,0,TAU);c.fill();
+    c.fillStyle='rgba(235,140,130,.85)';c.beginPath();c.ellipse(x,y+r*(0.54+0.1*m),r*0.18,r*0.1*m,0,0,TAU);c.fill()}
+  else{c.strokeStyle='#2a0d0b';c.lineWidth=Math.max(1,r*0.05);c.beginPath();c.moveTo(x-r*0.22,y+r*0.54);c.lineTo(x+r*0.22,y+r*0.54);c.stroke()}
+  c.restore();
+}
+S.push({
+  id:'yawn',pin:{t:12.6,text:'差が出た！'},hook:['あくびは、仲間ほど','うつる？'],tag:'あくびとチンパンジー',dur:26,
+  title:'チンパンジーは、だれのあくびにつられる？',
+  beats:[
+    {t:0,text:'<b>チンパンジー23頭</b>に映像を見せた'},
+    {t:3.6,text:'同じ群れの<b>仲間</b>のあくび映像'},
+    {t:6.6,text:'つられて<b>あくび</b>が出る'},
+    {t:9,text:'<b>他の群れ</b>の個体だと…'},
+    {t:12.6,text:'仲間のほうが<b>多くあくび</b>した'},
+    {t:17.8,text:'著者は<b>共感</b>との関連を主張'},
+    {t:22,text:'ただし<b>議論中</b>'}
+  ],
+  more:'Campbell と de Waal は、アメリカの研究施設(エモリー大学のヤーキス国立霊長類研究センター)で、2つの群れで暮らすチンパンジー23頭に、約9秒の映像を見せました。映像は、同じ群れの個体と、別の群れの個体の、あくびと、静止した顔(対照)です。同じ群れの仲間のあくびを見たときは、対照の映像や、別の群れの個体のあくびを見たときより、多くあくびをしました。別の群れの個体のあくびでは、対照との差がはっきりしませんでした。著者らは、あくびのうつりやすさが共感の目安になるという考えの支持だと述べています。',
+  caveat:'画面のチンパンジー・映像・棒の長さは模式図で、実際のあくびの回数ではありません。著者ら自身が、23頭は多いほうでも少なすぎるかもしれないこと、映像を見せた順番の影響を完全には除けないこと、「見知らぬ個体」と「別の群れ」を分けられていないことを述べています。同じ著者らの2014年の研究(Proc R Soc B)では、見知らぬ人間にもあくびがうつり、見知らぬチンパンジーにはあまりうつりませんでした。また Massen と Gallup の2017年の総説は、あくびと共感の結びつきを示す証拠は一貫せず、まだ言い切れないとしています。ヒトの話は、この研究では確かめていません。',
+  source:{short:'Campbell & de Waal 2011, PLoS ONE',cite:'Campbell, M.W. & de Waal, F.B.M. (2011). Ingroup-outgroup bias in contagious yawning by chimpanzees supports link to empathy. PLoS ONE 6(4):e18283. doi:10.1371/journal.pone.0018283 / 反論・総説: Massen, J.J.M. & Gallup, A.C. (2017). Why contagious yawning does not (yet) equate to empathy. Neurosci Biobehav Rev 80:573–585.',query:'Ingroup-outgroup bias in contagious yawning by chimpanzees supports link to empathy'},
+  init(W,H){const r=rng(5521);
+    const top=Math.max(H*0.175,132),hh=H*0.5;
+    const dust=Array.from({length:50},()=>({x:r()*W,y:r(),s:.6+r()*1.4,v:.3+r()*.6,p:r()*6}));
+    return{top,hh,dust}},
+  draw(c,t,W,H,s){
+    const {top,hh}=s;
+    vgrad(c,0,0,W,H,[[0,'#0b110d'],[0.5,'#121a12'],[1,'#050806']]);
+    s.dust.forEach(p=>{const y=top-30+((p.y*(hh+60)+t*p.v*6)%(hh+60));c.fillStyle='rgba(190,220,170,'+(0.1+0.12*Math.sin(t*.8+p.p)**2)+')';c.fillRect(p.x,y,p.s,p.s)});
+    const bump=(a,b)=>sm(t,a,a+(b-a)*.3)*(1-sm(t,b-(b-a)*.3,b));
+    const cx=W/2,sw=138,sh=84,sy=top+hh*0.02,vy=top+hh*0.78,vr=32;
+    const aF=sm(t,.2,.9)*(1-sm(t,13,13.8));
+    if(aF>0){
+      c.globalAlpha=aF;
+      const mode=t<3.5?0:(t<8.7?1:2);
+      const col=mode===1?'110,225,190':(mode===2?'255,170,100':'200,210,200');
+      const fur=mode===1?'#5a4636':(mode===2?'#3a3a42':'#4d4a42');
+      const ms=mode===1?bump(4.4,6.4):(mode===2?bump(9.8,11.8):0);
+      // 画面
+      c.fillStyle='rgba(8,14,12,.95)';c.beginPath();c.roundRect(cx-sw/2,sy,sw,sh,10);c.fill();
+      c.strokeStyle='rgba('+col+',.9)';c.lineWidth=2.4;c.beginPath();c.roundRect(cx-sw/2,sy,sw,sh,10);c.stroke();
+      c.save();c.beginPath();c.roundRect(cx-sw/2+3,sy+3,sw-6,sh-6,8);c.clip();
+      yawnFace(c,cx,sy+sh*0.5,25,ms,fur,0,1);c.restore();
+      txt(c,mode===1?'同じ群れの仲間':(mode===2?'別の群れの個体':'静止した顔(対照)'),cx,sy+sh+14,11.5,'rgba('+col+',.95)','center',900);
+      // うつる波
+      const rp=bump(5.6,7.6);
+      if(mode===1&&rp>0)for(let i=0;i<3;i++){const u=((t-5.6)*0.5+i/3)%1;const y=mix(sy+sh+26,vy-vr-6,u);
+        c.strokeStyle='rgba(110,225,190,'+(0.5*rp*(1-u))+')';c.lineWidth=2;c.beginPath();c.ellipse(cx,y,mix(10,34,u),mix(3,9,u),0,0,TAU);c.stroke()}
+      // 見ているチンパンジー
+      const mv=bump(6.5,8.4);
+      if(mv>0.2)glow(c,cx,vy,70,'110,225,190',0.22*mv);
+      const look=mode===2?Math.sin(t*1.6)*1.2:0;
+      yawnFace(c,cx,vy,vr,mv,'#6a4d36',look,1);
+      if(t>=11.4&&t<13){const a=sm(t,11.4,12)*(1-sm(t,12.6,13));txt(c,'…',cx+vr+16,vy-vr*0.8,20,'rgba(255,200,140,'+a+')','center',900)}
+      txt(c,'見ている個体',cx,vy+vr+22,10.5,'rgba(220,235,220,.75)','center',700);
+      c.globalAlpha=1;
+    }
+    // ---- 模式図の棒 ----
+    const aB=sm(t,13.2,14.2);
+    if(aB>0){
+      c.globalAlpha=aB;
+      const x0=34,maxL=W-34-34;
+      const rows=[
+        {y:top+hh*0.16,l:'静止した顔(対照)',v:0.24,col:'200,210,200',a:14.2},
+        {y:top+hh*0.42,l:'別の群れの個体のあくび',v:0.3,col:'255,170,100',a:15.2},
+        {y:top+hh*0.68,l:'同じ群れの仲間のあくび',v:0.74,col:'110,225,190',a:16.2}];
+      rows.forEach(r=>{
+        txt(c,r.l,x0,r.y-16,12,'rgba('+r.col+',.95)','left',900);
+        c.fillStyle='rgba(255,255,255,.08)';c.beginPath();c.roundRect(x0,r.y-6,maxL,16,8);c.fill();
+        const L=maxL*r.v*sm(t,r.a,r.a+1.6);
+        if(L>2){c.fillStyle='rgba('+r.col+',.9)';c.beginPath();c.roundRect(x0,r.y-6,L,16,8);c.fill();glow(c,x0+L,r.y+2,16,r.col,0.35)}
+      });
+      txt(c,'見た個体が出したあくびの量(イメージ)',x0,top+hh*0.68+34,10.5,'rgba(220,235,220,.75)','left',700);
+      c.globalAlpha=1;
+    }
+    const pill=(str,x,y,a,col,size)=>{if(a<=0)return;c.font='900 '+size+'px "Noto Sans JP",sans-serif';const w=c.measureText(str).width+16;
+      c.fillStyle='rgba(4,10,6,'+(0.8*a)+')';c.beginPath();c.roundRect(x-w/2,y-size*0.85,w,size*1.7,size*0.85);c.fill();
+      txt(c,str,x,y+0.5,size,'rgba('+col+','+a+')','center',900)};
+    const py0=Math.max(H*0.145,115);
+    pill('9秒の映像を見せる',W/2,py0,sm(t,.6,1.4)*(1-sm(t,3.2,3.7)),'210,225,210',13);
+    pill('同じ群れの仲間のあくび',W/2,py0,sm(t,3.8,4.5)*(1-sm(t,8.4,8.9)),'110,225,190',13);
+    pill('別の群れの個体のあくび',W/2,py0,sm(t,9,9.7)*(1-sm(t,12.4,12.9)),'255,185,120',13);
+    pill('仲間のあくびのほうが、うつった',W/2,py0,sm(t,13,13.8)*(1-sm(t,17.4,17.9)),'255,235,150',12.5);
+    pill('著者: 共感とつながる、という解釈',W/2,py0,sm(t,18,18.7)*(1-sm(t,21.6,22.1)),'190,235,255',12);
+    pill('共感と言い切れるかは、議論中',W/2,py0,sm(t,22.2,22.9),'255,200,160',12.5);
+    txt(c,'模式図',W-12,top+hh+10,10,'rgba(225,238,225,.8)','right');
+  }
+});
+
+window.SCENES=[S[64],S[63],S[62],S[61],S[60],S[59],S[58],S[57],S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
