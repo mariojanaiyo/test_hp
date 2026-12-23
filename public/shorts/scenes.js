@@ -3556,5 +3556,77 @@ S.push({
   }
 });
 
-window.SCENES=[S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+S.push({
+  id:'whalefall', pin:{t:12,text:'骨に190種！'}, hook:['深海のクジラの骨に、','何種類が住んでいる？'], tag:'深海と連鎖', dur:24,
+  title:'クジラの骨は、深海の「町」になる',
+  beats:[
+    {t:0,text:'深海の底は、<b>食べ物がとぼしい</b>'},
+    {t:4.5,text:'そこへ<b>クジラの体</b>が沈んでくる'},
+    {t:9,text:'骨になっても、<b>生き物が集まる</b>'},
+    {t:12.3,text:'背骨の数本に<b>190種</b>の動物'},
+    {t:16,text:'熱水の噴出域の<b>121種</b>超え'},
+    {t:19.5,text:'骨の町は<b>何十年も</b>続くらしい'}
+  ],
+  more:'ハワイ大学の研究者が、アメリカ・カリフォルニア沖の深海(960〜1910m)に沈んだ3頭分のクジラの骨格から背骨を持ち帰り、付いていた小さな動物を数えました。いちばん多い骨では190種、別の骨でも180種がいて、当時知られていた熱水噴出域の最多(121種)を上回りました。硫化物を利用する微生物に頼るもの、骨の有機物を食べるもの、腐った有機物に寄ってくるもの、もともと硬い場所にすむもの。いろいろな暮らし方が重なることが、多様さの理由ではないかと著者は考えています。',
+  caveat:'画面は模式図で、クジラや生き物の形、数、時間の進み方は実際とは違います。調べたのはカリフォルニア沖の3頭分の骨格(各1〜7本の背骨)だけで、数えたのは表面の小さな動物です(魚などの大きな動物や泥の中は含みません)。3頭目は102種で、骨によって差があります。多様さの理由と「何十年も続く」は著者の見立てです。海域が違うと移り変わり方も一様ではないと考えられ、モントレー湾の研究(Lundsten et al. 2010)は抄録も本文も確認できていません。私が確認できたのは2003年論文の本文(PDF)です。',
+  source:{short:'Baco & Smith 2003, MEPS',cite:'Baco, A.R., & Smith, C.R. (2003). High species richness in deep-sea chemoautotrophic whale skeleton communities. Marine Ecology Progress Series, 260, 109-114.',query:'High species richness in deep-sea chemoautotrophic whale skeleton communities'},
+  init(W,H){const r=rng(2003);
+    return{snow:Array.from({length:46},()=>({x:r()*W,y:r()*H*0.6,v:5+r()*9,p:r()*6})),
+      bugs:Array.from({length:190},(_,i)=>({u:r(),ox:(r()-0.5)*26,oy:-r()*30+9,d:r(),c:i%5,p:r()*6,sz:1.3+r()*1.4})),
+      eat:Array.from({length:12},()=>({a:r()*TAU,d:r(),p:r()*6}))}},
+  draw(c,t,W,H,s){
+    const top=H*0.1,bot=H*0.58,floor=bot-46;
+    c.fillStyle='#000';c.fillRect(0,0,W,H);
+    vgrad(c,0,0,W,bot+20,[[0,'#02060f'],[0.65,'#061224'],[1,'#0a1626']]);
+    // マリンスノー
+    s.snow.forEach(p=>{const y=(p.y+t*p.v)%(floor);c.fillStyle='rgba(190,210,230,0.35)';c.fillRect(p.x+Math.sin(t+p.p)*3,y,1.4,1.4)});
+    // 海底
+    c.fillStyle='#1b2030';c.beginPath();c.moveTo(0,floor+6);for(let x=0;x<=W;x+=30)c.lineTo(x,floor+4+Math.sin(x*0.07)*3);c.lineTo(W,bot+20);c.lineTo(0,bot+20);c.fill();
+    const sink=sm(t,3.6,7.2),flesh=1-sm(t,7.5,10.5);
+    const cy=mix(top-30,floor-20,sink);
+    // 背骨の位置(頭は左)
+    const bone=u=>[mix(98,306,u),cy+Math.sin(u*Math.PI)*-12+u*14];
+    if(t>3.4){
+      // 骨
+      c.strokeStyle='#e6dfc8';c.fillStyle='#e6dfc8';c.lineCap='round';
+      for(let i=0;i<17;i++){const q=bone(i/16);const k=1-i/24;c.beginPath();c.ellipse(q[0],q[1],5.6*k,7*k,0,0,TAU);c.fill();
+        if(i<10){c.lineWidth=2.4*k;c.beginPath();c.moveTo(q[0],q[1]+4);c.quadraticCurveTo(q[0]+14,q[1]+18,q[0]+3,q[1]+30*k);c.stroke()}}
+      c.beginPath();c.moveTo(98,cy-11);c.quadraticCurveTo(52,cy-10,36,cy+9);c.quadraticCurveTo(68,cy+2,100,cy+8);c.fill();
+      c.lineWidth=3;c.beginPath();c.moveTo(94,cy+8);c.quadraticCurveTo(66,cy+22,40,cy+14);c.stroke();
+      // 肉
+      if(flesh>0){c.globalAlpha=flesh;c.fillStyle='#4d6580';
+        c.beginPath();c.moveTo(32,cy+8);c.bezierCurveTo(60,cy-52,220,cy-44,306,cy+6);c.lineTo(340,cy-14);c.lineTo(332,cy+14);c.lineTo(342,cy+34);c.lineTo(302,cy+22);c.bezierCurveTo(210,cy+44,80,cy+40,32,cy+8);c.fill();
+        c.fillStyle='#0b1420';c.beginPath();c.arc(68,cy+2,3,0,TAU);c.fill();c.globalAlpha=1}
+      // 肉を食べる生き物
+      const sc=sm(t,7,8)*(1-sm(t,9.8,11));
+      if(sc>0)s.eat.forEach(p=>{const x=180+Math.cos(p.a+t*0.7)*(60+p.d*80),y=cy+Math.sin(p.a+t*1.3)*(16+p.d*16);
+        c.strokeStyle='rgba(255,170,150,'+sc+')';c.lineWidth=3;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+7,y+Math.sin(t*9+p.p)*4,x+14,y);c.stroke()});
+    }
+    // 微生物のマット
+    const mat=sm(t,9.5,11.5);
+    if(mat>0){c.globalCompositeOperation='lighter';for(let i=0;i<9;i++){const q=bone(i/8);glow(c,q[0],q[1],17,'235,240,200',0.12*mat)}c.globalCompositeOperation='source-over'}
+    // 小さな動物(190個)
+    const cols=['255,190,80','90,220,255','255,120,170','150,255,160','200,160,255'];
+    const burst=sm(t,11.6,12.3);
+    c.globalCompositeOperation='lighter';
+    s.bugs.forEach((b,i)=>{const born=i<28?sm(t,10+b.d*1.6,10.5+b.d*1.6):sm(t,11.7+b.d*0.7,12.1+b.d*0.7);
+      if(born<=0)return;const q=bone(b.u);
+      const x=q[0]+b.ox+Math.sin(t*2+b.p)*1.3,y=q[1]+b.oy+Math.cos(t*1.7+b.p)*1.3;
+      glow(c,x,y,5,cols[b.c],0.18*born);c.fillStyle='rgba('+cols[b.c]+','+born+')';c.beginPath();c.arc(x,y,b.sz*born,0,TAU);c.fill()});
+    if(burst>0){const rp=sm(t,11.9,13.4);if(rp<1){c.strokeStyle='rgba(255,240,190,'+(0.7*(1-rp))+')';c.lineWidth=2.5;c.beginPath();c.arc(190,floor-20,20+rp*190,0,TAU);c.stroke()}}
+    c.globalCompositeOperation='source-over';
+    // ラベル
+    const l1=sm(t,0.4,1.2)*(1-sm(t,4,4.6));
+    if(l1>0)txt(c,'深海の底(水深およそ1000m〜)',W/2,top+36,11,'rgba(200,220,240,'+l1+')','center');
+    const l2=sm(t,13,14)*(1-sm(t,15.6,16.2));
+    if(l2>0)txt(c,'色の点は種のちがい(イメージ)',W/2,top+36,11,'rgba(220,230,245,'+l2+')','center');
+    const l3=sm(t,16,17);
+    if(l3>0){const bar=(y,lab,n,col)=>{txt(c,lab,108,y,11,'rgba(225,232,245,'+l3+')','right');c.fillStyle='rgba('+col+','+l3+')';c.fillRect(116,y-5,n*sm(t,16,17.6),10);txt(c,n+'種',122+n*sm(t,16,17.6),y,11.5,'rgba('+col+','+l3+')')};
+      bar(top+40,'クジラの骨',190,'255,200,100');bar(top+62,'熱水噴出域',121,'130,180,230')}
+    const n3=sm(t,21,22);
+    if(n3>0)txt(c,'模式図',W/2,bot+22,10.5,'rgba(200,210,220,'+n3+')','center');
+  }
+});
+
+window.SCENES=[S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
