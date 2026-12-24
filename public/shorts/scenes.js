@@ -5779,5 +5779,96 @@ S.push({
   }
 });
 
-window.SCENES=[S[64],S[63],S[62],S[61],S[60],S[59],S[58],S[57],S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+S.push({
+  id:'citrate',pin:{t:12,text:'クエン酸を食べた！'},hook:['3万世代めの大腸菌、','新しいえさを食べた？'],tag:'大腸菌の長期進化実験',dur:26,
+  title:'12の大腸菌集団のうち、1つだけが変わった',
+  beats:[
+    {t:0,text:'同じ大腸菌から<b>12集団</b>をスタート(1988年)'},
+    {t:3.6,text:'毎日えさを替えて<b>3万世代</b>'},
+    {t:8,text:'えさには<b>クエン酸</b>もあるのに、食べられない'},
+    {t:12,text:'1集団だけが<b>クエン酸を食べた</b>'},
+    {t:15.2,text:'過去のクローンから<b>やり直し</b>てみると…'},
+    {t:19,text:'後のクローンほど<b>出やすい</b>'},
+    {t:23,text:'<b>履歴</b>が、変化のしやすさを左右した'}
+  ],
+  more:'Blount・Borland・Lenski は、1988年に同じ1つの大腸菌から始めた12の集団を、毎日えさを替えながら育て続けました。えさにはブドウ糖が少しと、クエン酸が多く入っていますが、大腸菌はこの条件ではクエン酸を使えません。3万世代以上の間、使えるようになった集団はなく、31,500世代ごろまでに、1つの集団(Ara-3)で使える変異体が現れました。著者らは、冷凍保存したその集団の過去のクローンから進化をやり直し、後の世代のクローンほど、使える変異体が出やすいことを示しました。そこから、20,000世代ごろまでに「出やすくなる下地」となる変異が起きていた、と結論しています。',
+  caveat:'画面のフラスコ・菌・棒や点は模式図で、実際の数や位置ではありません。論文が示したのは、1集団での出来事と、その過去のクローンのやり直し実験です。下地になった変異が何かは、この論文では特定されていません(20,000世代ごろまでに起きたという推定)。',
+  source:{short:'Blount et al. 2008, PNAS',cite:'Blount, Z.D., Borland, C.Z. & Lenski, R.E. (2008). Historical contingency and the evolution of a key innovation in an experimental population of Escherichia coli. PNAS 105(23):7899–7906. doi:10.1073/pnas.0803151105',query:'Historical contingency and the evolution of a key innovation in an experimental population of Escherichia coli'},
+  init(W,H){const r=rng(8801);
+    const top=Math.max(H*0.175,132),hh=H*0.5;
+    const fl=Array.from({length:12},(_,k)=>({
+      bac:Array.from({length:7},()=>({a:r()*TAU,d:r()*13,v:.4+r()*.8,p:r()*6})),
+      cit:Array.from({length:6},()=>({a:r()*TAU,d:4+r()*16,p:r()*6}))}));
+    return{top,hh,fl}},
+  draw(c,t,W,H,s){
+    const {top,hh,fl}=s;
+    vgrad(c,0,0,W,H,[[0,'#0c0d14'],[0.5,'#12111a'],[1,'#06060a']]);
+    const aF=sm(t,.2,1)*(1-sm(t,13.6,14.4));
+    const gx0=W/2-120,gy0=top+hh*0.06;
+    if(aF>0){
+      c.globalAlpha=aF;
+      const bloom=sm(t,11.4,13);
+      fl.forEach((f,k)=>{
+        const col=k%4,row=(k/4)|0,x=gx0+col*80,y=gy0+26+row*66,R=24,star=(k===5);
+        c.fillStyle='rgba(40,46,70,.55)';c.beginPath();c.arc(x,y,R,0,TAU);c.fill();
+        c.strokeStyle=star&&bloom>0?'rgba(255,200,90,'+(0.5+0.5*bloom)+')':'rgba(150,165,210,.55)';c.lineWidth=star?2.2:1.6;c.beginPath();c.arc(x,y,R,0,TAU);c.stroke();
+        f.cit.forEach(q=>{const eat=star?bloom:0;const a=0.55*(1-eat*0.85);
+          c.fillStyle='rgba(255,196,80,'+a+')';const px=x+Math.cos(q.a+t*.2+q.p)*q.d*0.9,py=y+Math.sin(q.a+t*.23+q.p)*q.d*0.9;
+          c.beginPath();c.arc(px,py,2.1,0,TAU);c.fill()});
+        const nb=star?7+Math.round(bloom*14):7;
+        for(let i=0;i<nb;i++){const q=f.bac[i%7];const off=i>=7?(i-7)*.7:0;
+          const px=x+Math.cos(q.a+t*.5*q.v+off)*(q.d+off*1.3)*0.95,py=y+Math.sin(q.a*1.3+t*.45*q.v+off)*(q.d+off*1.3)*0.95;
+          c.fillStyle=star&&bloom>0?'rgba(255,225,150,.95)':'rgba(130,230,200,.9)';
+          c.beginPath();c.ellipse(px,py,3.2,1.7,q.a+t*.6,0,TAU);c.fill()}
+        if(star&&bloom>0)glow(c,x,y,46,'255,200,90',0.3*bloom);
+        if(star&&t>10.4)txt(c,'Ara-3',x,y+R+13,10.5,'rgba(255,215,140,'+sm(t,10.4,11)+')','center',900);
+      });
+      const gen=Math.round(mix(0,31500,sm(t,1.6,11)));
+      txt(c,'世代: '+gen.toLocaleString('en-US'),W/2,gy0+26+2*66+58,17,'rgba(235,240,255,.95)','center',900);
+      const ly=gy0+26+2*66+88;
+      c.fillStyle='rgba(255,196,80,.85)';c.beginPath();c.arc(W/2-92,ly-4,3,0,TAU);c.fill();
+      txt(c,'クエン酸(たくさん)',W/2-84,ly,10.5,'rgba(255,215,150,.95)','left',700);
+      c.fillStyle='rgba(130,230,200,.95)';c.beginPath();c.ellipse(W/2+34,ly-4,4,2.2,0,0,TAU);c.fill();
+      txt(c,'大腸菌',W/2+43,ly,10.5,'rgba(170,240,220,.95)','left',700);
+      c.globalAlpha=1;
+    }
+    // ---- やり直し実験の模式図 ----
+    const aT=sm(t,14.4,15.4);
+    if(aT>0){
+      c.globalAlpha=aT;
+      const x0=34,x1=W-34,by=top+hh*0.5,mx=g=>mix(x0,x1,g/33000);
+      c.strokeStyle='rgba(180,190,230,.6)';c.lineWidth=2;c.beginPath();c.moveTo(x0,by);c.lineTo(x1,by);c.stroke();
+      txt(c,'世代',x1,by+38,10,'rgba(200,210,240,.8)','right',700);
+      [0,10000,20000,30000].forEach(g=>{c.strokeStyle='rgba(180,190,230,.6)';c.beginPath();c.moveTo(mx(g),by-4);c.lineTo(mx(g),by+4);c.stroke();
+        txt(c,g?(g/1000)+'千':'0',mx(g),by+20,10,'rgba(200,210,240,.85)','center',700)});
+      const rs=[[2500,0],[5000,0],[10000,0],[15000,0],[20000,1],[25000,1],[27000,1],[30000,1],[31500,1]];
+      rs.forEach(([g,ok],i)=>{
+        const a0=15.6+i*.35,a=sm(t,a0,a0+.6);if(a<=0)return;
+        const x=mx(g),y=by-26-(ok?0:0);
+        c.fillStyle='rgba(120,135,190,'+(0.8*a)+')';c.beginPath();c.arc(x,by,4,0,TAU);c.fill();
+        const b=sm(t,a0+.9,a0+1.6);
+        if(!ok&&b>0){txt(c,'×',x,y,15,'rgba(150,160,200,'+(0.9*b)+')','center',900)}
+        if(ok&&b>0){glow(c,x,y-4,18,'255,200,90',0.5*b);c.fillStyle='rgba(255,215,120,'+b+')';c.beginPath();c.arc(x,y-4,5.5,0,TAU);c.fill()}
+      });
+      const pot=sm(t,19,20);
+      if(pot>0){c.strokeStyle='rgba(255,200,90,'+(0.8*pot)+')';c.setLineDash([4,4]);c.lineWidth=1.6;c.beginPath();c.moveTo(mx(20000),by-60);c.lineTo(mx(20000),by+8);c.stroke();c.setLineDash([]);
+        txt(c,'ここまでに下地?',mx(20000),by-70,11,'rgba(255,215,140,'+pot+')','center',900)}
+      txt(c,'×: 出なかった   ●: 使える変異体が出た',x0,by+56,10.5,'rgba(200,210,240,.85)','left',700);
+      c.globalAlpha=1;
+    }
+    const pill=(str,x,y,a,col,size)=>{if(a<=0)return;c.font='900 '+size+'px "Noto Sans JP",sans-serif';const w=c.measureText(str).width+16;
+      c.fillStyle='rgba(6,6,14,'+(0.8*a)+')';c.beginPath();c.roundRect(x-w/2,y-size*0.85,w,size*1.7,size*0.85);c.fill();
+      txt(c,str,x,y+0.5,size,'rgba('+col+','+a+')','center',900)};
+    const py0=Math.max(H*0.145,115);
+    pill('12の同じ集団を毎日育てる(1988〜)',W/2,py0,sm(t,.6,1.4)*(1-sm(t,7.6,8.1)),'210,225,255',12.5);
+    pill('3万世代、だれもクエン酸を使えない',W/2,py0,sm(t,8.2,8.9)*(1-sm(t,11.4,11.9)),'255,215,150',12.5);
+    pill('1集団だけ、クエン酸を使えた',W/2,py0,sm(t,12,12.7)*(1-sm(t,14,14.6)),'255,235,150',12.5);
+    pill('冷凍クローンから、やり直す',W/2,py0,sm(t,14.6,15.3)*(1-sm(t,18.4,18.9)),'190,215,255',12.5);
+    pill('後のクローンほど、出やすい',W/2,py0,sm(t,19,19.7)*(1-sm(t,22.4,22.9)),'255,235,150',12.5);
+    pill('どの変異が下地かは、未特定',W/2,py0,sm(t,23,23.7),'255,200,160',12.5);
+    txt(c,'模式図',W-12,top+hh+10,10,'rgba(225,230,245,.8)','right');
+  }
+});
+
+window.SCENES=[S[65],S[64],S[63],S[62],S[61],S[60],S[59],S[58],S[57],S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
