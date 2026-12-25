@@ -5870,5 +5870,97 @@ S.push({
   }
 });
 
-window.SCENES=[S[65],S[64],S[63],S[62],S[61],S[60],S[59],S[58],S[57],S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+S.push({
+  id:'crust',pin:{t:12,text:'ふみ割った！'},hook:['砂漠の地面は、','生きた膜？'],tag:'砂漠の生物土壌クラスト',dur:24,
+  title:'砂漠の地面を、目に見えにくい膜がおおっている',
+  beats:[
+    {t:0,text:'砂漠の地面には<b>生きた膜</b>がある'},
+    {t:3.6,text:'<b>シアノバクテリア</b>などの細い糸の集まり'},
+    {t:6.6,text:'風が吹くと、膜のない側は<b>削られる</b>'},
+    {t:9.2,text:'膜は<b>ちり</b>をとらえ、<b>窒素</b>を足す'},
+    {t:12,text:'車や家畜に<b>ふまれると…</b>'},
+    {t:16,text:'こわれた所から<b>土が流れ出す</b>'},
+    {t:20,text:'<b>栄養</b>も、いっしょに失われる'}
+  ],
+  more:'Belnap は、砂漠の地面の表面をおおう「生物土壌クラスト」を総説しました。主な部分は、シアノバクテリアとシアノ地衣類で、ほとんどの砂漠の地表で目立ちます。クラストは、もとの岩石をくだき、栄養をふくむちりをとらえ、新しく固定した炭素と窒素を足すことで、土の肥えかたを高めます。また、水や風による土の侵食を抑え、糸の働きで栄養が植物の使える形にとどまるのを助けます。車や家畜などでこわれると、土砂の流出が大きく増え、肥えかたも失われます。',
+  caveat:'画面の断面、砂つぶ、糸、車の動きは模式図で、実際の量や速さではありません。「膜のある側」と「ない側」の比較も、働きを見せるための単純化です。この動画は総説の要旨(抄録)までで照合しており、数値や、場所・クラストの種類による違いは本文では確かめていないため、出していません。',
+  source:{short:'Belnap 2003, Algological Studies',cite:'Belnap, J. (2003). Biological soil crusts in deserts: A short review of their role in soil fertility, stabilization, and water relations. Algological Studies 109(1):113–126. doi:10.1127/1864-1318/2003/0109-0113',query:'Biological soil crusts in deserts: A short review of their role in soil fertility, stabilization, and water relations'},
+  init(W,H){const r=rng(9101);
+    const top=Math.max(H*0.175,132),hh=H*0.5;
+    const spk=Array.from({length:230},()=>({x:r()*W,y:r(),s:.6+r()*1.1,c:r()}));
+    const fil=Array.from({length:80},()=>({x:r()*W*0.52,a:r()*TAU,l:6+r()*10,p:r()*6}));
+    const sand=Array.from({length:210},()=>({x:r()*W,u:r(),v:.18+r()*.2,h:10+r()*34,d:60+r()*90,s:.8+r()*1.2}));
+    const dust=Array.from({length:16},()=>({x:8+r()*W*0.5,t0:8.6+r()*3.4,s:1+r()*.8}));
+    const nit=Array.from({length:22},()=>({x:6+r()*W*0.5,p:r(),v:.2+r()*.15}));
+    return{top,hh,spk,fil,sand,dust,nit}},
+  draw(c,t,W,H,s){
+    const {top,hh,spk,fil,sand,dust,nit}=s;
+    const sy=top+hh*0.34,by=top+hh*0.98,divx=W*0.52;
+    const wheelX=t<11?-30:mix(-30,divx-6,clamp((t-11)/6.5));
+    const brk=x=>t<11?0:clamp((wheelX-x)/14)*sm(t,11.6,12.4);
+    const left=x=>x<divx-2;
+    const crustA=x=>left(x)?(1-brk(x))*sm(t,.6,3.2):0;
+    const blow=x=>{if(!left(x))return sm(t,5.2,6.6);return brk(x)*sm(t,12.4,14)};
+    const eros=x=>{if(!left(x))return sm(t,5.4,20);return brk(x)*sm(t,12.6,22)};
+    vgrad(c,0,0,W,H,[[0,'#171019'],[0.45,'#241a17'],[1,'#0a0707']]);
+    const g=c.createLinearGradient(0,top,0,sy);g.addColorStop(0,'rgba(255,170,110,0)');g.addColorStop(1,'rgba(255,170,110,.10)');c.fillStyle=g;c.fillRect(0,top,W,sy-top);
+    // 地面
+    const top_y=x=>sy+9*eros(x);
+    c.beginPath();c.moveTo(0,by);for(let x=0;x<=W;x+=4)c.lineTo(x,top_y(x));c.lineTo(W,by);c.closePath();
+    const gg=c.createLinearGradient(0,sy,0,by);gg.addColorStop(0,'#8a6a45');gg.addColorStop(1,'#3a2a1d');c.fillStyle=gg;c.fill();
+    c.save();c.clip();
+    spk.forEach(p=>{const y=sy+p.y*(by-sy);c.fillStyle='rgba('+(p.c<.5?'205,170,120':'110,80,52')+',.55)';c.beginPath();c.arc(p.x,y,p.s,0,TAU);c.fill()});
+    c.restore();
+    // 膜(クラスト)
+    for(let x=0;x<divx;x+=3){const a=crustA(x);if(a<=0)continue;
+      c.fillStyle='rgba(54,110,96,'+(0.9*a)+')';c.fillRect(x,top_y(x)-6,3.4,9);
+      c.fillStyle='rgba(120,215,180,'+(0.55*a)+')';c.fillRect(x,top_y(x)-6,3.4,2)}
+    fil.forEach(f=>{const a=crustA(f.x);if(a<=0)return;const y=top_y(f.x)-1+Math.sin(f.p)*1.5;
+      c.strokeStyle='rgba(150,240,200,'+(0.7*a)+')';c.lineWidth=1;c.beginPath();
+      c.moveTo(f.x,y);c.quadraticCurveTo(f.x+Math.cos(f.a)*f.l*.5,y-3-Math.sin(f.p+t*.6)*1.2,f.x+Math.cos(f.a)*f.l,y+Math.sin(f.a)*3);c.stroke()});
+    if(crustA(W*0.3)>0.5)glow(c,W*0.26,sy-2,70,'110,230,180',0.10*sm(t,2.5,4)*crustA(W*0.3));
+    // ちり(とらえられる)と窒素(足される)
+    dust.forEach(d=>{const a=sm(t,d.t0,d.t0+.6);if(a<=0||!left(d.x))return;
+      const k=clamp((t-d.t0)/1.8);const y=mix(sy-60,top_y(d.x)-5,k);const ca=crustA(d.x);
+      if(ca<=0&&k>=1)return;
+      c.fillStyle='rgba(225,200,160,'+(0.9*a*(k<1?1:ca))+')';c.beginPath();c.arc(d.x,y,d.s,0,TAU);c.fill()});
+    const na=sm(t,9.4,10.6);
+    if(na>0)nit.forEach(n=>{const ca=crustA(n.x)*na;if(ca<=0)return;const u=(t*n.v+n.p)%1;
+      const y=mix(top_y(n.x)-1,top_y(n.x)+46,u);c.fillStyle='rgba(255,214,110,'+(0.9*ca*Math.sin(u*Math.PI))+')';
+      c.beginPath();c.arc(n.x+Math.sin(t+n.p*9)*2,y,1.9,0,TAU);c.fill();glow(c,n.x,y,7,'255,210,100',0.35*ca*Math.sin(u*Math.PI))});
+    // 風と飛ぶ砂
+    const wa=sm(t,4.6,5.8);
+    if(wa>0){for(let i=0;i<5;i++){const y=sy-30-i*16,u=((t*.28+i*.23)%1);const x=mix(-40,W+20,u);
+      c.strokeStyle='rgba(235,225,205,'+(0.20*wa*Math.sin(u*Math.PI))+')';c.lineWidth=1.2;c.beginPath();c.moveTo(x,y);c.lineTo(x+46,y);c.stroke()}}
+    sand.forEach(p=>{const k=blow(p.x);if(k<=0)return;const u=(t*p.v+p.u)%1;
+      const x=p.x+u*p.d,y=top_y(p.x)-Math.sin(u*Math.PI)*p.h-2;
+      c.fillStyle='rgba(225,190,140,'+(0.85*k*Math.sin(u*Math.PI))+')';c.beginPath();c.arc(x,y,p.s,0,TAU);c.fill()});
+    // 車輪
+    const wa2=sm(t,10.4,11.2)*(1-sm(t,17.2,18.2));
+    if(wa2>0){const R=22,wx=wheelX,wy=top_y(Math.max(wx,0))-R-3;c.globalAlpha=wa2;
+      c.fillStyle='#16161c';c.beginPath();c.arc(wx,wy,R,0,TAU);c.fill();
+      c.strokeStyle='rgba(180,185,205,.7)';c.lineWidth=2;c.beginPath();c.arc(wx,wy,R,0,TAU);c.stroke();
+      const rot=wx/R;for(let i=0;i<4;i++){const a=rot+i*Math.PI/2;c.beginPath();c.moveTo(wx,wy);c.lineTo(wx+Math.cos(a)*R*.9,wy+Math.sin(a)*R*.9);c.stroke()}
+      c.globalAlpha=1}
+    // 区画ラベル
+    const la=sm(t,3.2,4);
+    txt(c,'膜あり',divx/2,by-8,11,'rgba(170,240,210,'+(0.9*la)+')','center',900);
+    txt(c,'膜なし',(divx+W)/2,by-8,11,'rgba(240,215,170,'+(0.9*la)+')','center',900);
+    c.strokeStyle='rgba(255,255,255,'+(0.25*la)+')';c.setLineDash([3,4]);c.lineWidth=1;c.beginPath();c.moveTo(divx,sy-26);c.lineTo(divx,by);c.stroke();c.setLineDash([]);
+    const pill=(str,x,y,a,col,size)=>{if(a<=0)return;c.font='900 '+size+'px "Noto Sans JP",sans-serif';const w=c.measureText(str).width+16;
+      c.fillStyle='rgba(6,6,14,'+(0.8*a)+')';c.beginPath();c.roundRect(x-w/2,y-size*0.85,w,size*1.7,size*0.85);c.fill();
+      txt(c,str,x,y+0.5,size,'rgba('+col+','+a+')','center',900)};
+    const py0=Math.max(H*0.145,115);
+    pill('砂漠の地面の断面',W/2,py0,sm(t,.4,1.2)*(1-sm(t,3.4,4)),'235,225,205',12.5);
+    pill('糸の集まりが、砂をつなぐ',W/2,py0,sm(t,4,4.7)*(1-sm(t,6.4,6.9)),'170,240,210',12.5);
+    pill('膜のない側は、砂が飛ぶ',W/2,py0,sm(t,6.9,7.6)*(1-sm(t,9,9.5)),'255,220,170',12.5);
+    pill('ちりをとらえ、窒素を足す',W/2,py0,sm(t,9.5,10.2)*(1-sm(t,11.6,12)),'255,225,140',12.5);
+    pill('ふまれて、膜がこわれる',W/2,py0,sm(t,12.2,12.9)*(1-sm(t,15.6,16.1)),'255,200,170',12.5);
+    pill('こわれた所から、砂が飛ぶ',W/2,py0,sm(t,16.2,16.9)*(1-sm(t,19.6,20.1)),'255,220,170',12.5);
+    pill('土の栄養も、失われる',W/2,py0,sm(t,20.2,20.9),'255,225,140',12.5);
+    txt(c,'模式図',W-12,top+hh+10,10,'rgba(225,230,245,.8)','right');
+  }
+});
+
+window.SCENES=[S[66],S[65],S[64],S[63],S[62],S[61],S[60],S[59],S[58],S[57],S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
