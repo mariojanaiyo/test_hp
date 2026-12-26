@@ -5962,5 +5962,97 @@ S.push({
   }
 });
 
-window.SCENES=[S[66],S[65],S[64],S[63],S[62],S[61],S[60],S[59],S[58],S[57],S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+S.push({
+  id:'suez',pin:{t:12,text:'わたった！'},hook:['海をつなぐと、','生きものも渡る？'],tag:'スエズ運河と外来種',dur:24,
+  title:'運河ひとつで、ふたつの海の生きものがつながる',
+  beats:[
+    {t:0,text:'ふたつの海は、<b>陸</b>でへだてられていた'},
+    {t:3.6,text:'<b>1869年</b>、スエズ運河がひらく'},
+    {t:8,text:'運河を通って<b>北へ</b>…'},
+    {t:12.4,text:'<b>地中海</b>に入ってきた'},
+    {t:16,text:'東の地中海は<b>運河</b>経由が多い'},
+    {t:20,text:'しかも、多くは<b>暖かい海</b>の種'}
+  ],
+  more:'Galil は、1800年代末からの2,200本をこえる文献を調べ、地中海には558種の外来の動物(後生動物)がいると整理しました。東の地中海では、外来種の多くがスエズ運河を通って入りました。外来種の大半は暖かい海を好む種です。ふたつの海を人がつなぐと、生きものの行き来が変わる、という話です。',
+  caveat:'画面の地図の形、運河の位置、点の数と動きは模式図で、実際の量や経路ではありません。558種は運河以外(船・養殖など)の経路もふくむ外来動物の合計で、運河から来た数ではありません。数え方は研究や年で変わり、のちの論文では数がふえています。この動画は2008年の総説の抄録までで照合しており、本文の内訳は確かめていません。',
+  source:{short:'Galil 2008, Hydrobiologia',cite:'Galil, B. S. (2008). Alien species in the Mediterranean Sea—which, when, where, why? Hydrobiologia 606:105–116. doi:10.1007/s10750-008-9342-z',query:'Alien species in the Mediterranean Sea which, when, where, why Galil 2008'},
+  init(W,H){const r=rng(5203);
+    const top=Math.max(H*0.175,132),hh=H*0.5;
+    const cx=W*0.64;
+    const dots=Array.from({length:46},(_,i)=>{
+      const east=r()<0.72;
+      return{rx:W*0.42+r()*W*0.52,ry:r(),ph:r()*6,d0:i*0.11+r()*0.4,
+        stay:i%3===2,tx:east?cx-30+r()*(W-cx+20):12+r()*(cx-50),ty:0.1+r()*0.8,sp:.55+r()*.5,c:r()}});
+    const bg=Array.from({length:70},()=>({x:r()*W,y:r(),p:r()*6,s:.5+r()}));
+    return{top,hh,cx,dots,bg}},
+  draw(c,t,W,H,s){
+    const {top,hh,cx,dots,bg}=s;
+    const medT=top,medB=top+hh*0.34,redT=top+hh*0.66,redB=top+hh;
+    const open=sm(t,4.4,8.2);
+    vgrad(c,0,0,W,H,[[0,'#0b1220'],[0.5,'#0e1a26'],[1,'#05080e']]);
+    // 地中海
+    const gm=c.createLinearGradient(0,medT,0,medB);gm.addColorStop(0,'#1c4f7a');gm.addColorStop(1,'#2a7396');
+    c.fillStyle=gm;c.fillRect(0,medT,W,medB-medT);
+    // 紅海(左下は陸)
+    const gr=c.createLinearGradient(0,redT,0,redB);gr.addColorStop(0,'#2f6f8f');gr.addColorStop(1,'#1c4a6a');
+    c.fillStyle=gr;c.beginPath();c.moveTo(W*0.38,redT);c.lineTo(W,redT);c.lineTo(W,redB);c.lineTo(W*0.3,redB);c.closePath();c.fill();
+    bg.forEach(p=>{const y=medT+p.y*(redB-medT);const inMed=y<medB,inRed=y>redT&&p.x>W*0.36;if(!inMed&&!inRed)return;
+      c.fillStyle='rgba(190,230,255,'+(0.10+0.10*Math.sin(t*.8+p.p))+')';c.fillRect(p.x,y,p.s*2,1)});
+    // 陸(帯)
+    const gl=c.createLinearGradient(0,medB,0,redT);gl.addColorStop(0,'#7a6240');gl.addColorStop(1,'#5b4630');
+    c.fillStyle=gl;c.fillRect(0,medB,W,redT-medB);
+    c.fillStyle='#5b4630';c.beginPath();c.moveTo(0,redT);c.lineTo(W*0.38,redT);c.lineTo(W*0.3,redB);c.lineTo(0,redB);c.closePath();c.fill();
+    // 運河(水が上へ流れて開く)
+    const cw=9;
+    if(open>0){const yy=mix(redT,medB,open);
+      const gc=c.createLinearGradient(0,yy,0,redT);gc.addColorStop(0,'#3a86a8');gc.addColorStop(1,'#2f6f8f');
+      c.fillStyle=gc;c.fillRect(cx-cw/2,yy-1,cw,redT-yy+1);
+      glow(c,cx,yy,18,'160,225,255',0.35*(1-sm(t,8.2,9)))}
+    // ラベル
+    const la=sm(t,.6,1.6);
+    txt(c,'地中海',14,medT+14,12,'rgba(210,235,255,'+(0.95*la)+')','left',900);
+    txt(c,'紅海',W-14,redT+14,12,'rgba(210,235,255,'+(0.95*la)+')','right',900);
+    txt(c,'東',W-10,medT+hh*0.17,11,'rgba(210,235,255,'+(0.6*la)+')','right',700);
+    const la2=sm(t,8.4,9.4);
+    txt(c,'スエズ運河',cx+12,(medB+redT)/2,10.5,'rgba(255,240,200,'+(0.95*la2)+')','left',900);
+    // 生きもの(点)
+    dots.forEach(d=>{
+      const home=[d.rx+Math.sin(t*.7+d.ph)*5,redT+22+d.ry*(redB-redT-34)+Math.cos(t*.6+d.ph)*3];
+      const go=d.stay?0:sm(t,8.2+d.d0,9.2+d.d0);
+      let x,y,a=1;
+      if(go<=0){x=home[0];y=home[1]}
+      else{
+        const u=clamp((t-(8.4+d.d0))/(3.6+d.d0*0.25));
+        // 紅海→運河の入口→運河の出口→地中海のなか
+        const p0=home,p1=[cx,redT+8],p2=[cx,medB-2],p3=[mix(cx,d.tx,0.6),medB-6],p4=[d.tx,medT+(medB-medT)*d.ty];
+        const spread=clamp((t-(12+d.d0*0.9))/(7+d.d0));
+        if(u<1){const q=polyAt([p0,p1,p2],u);x=q[0];y=q[1]}
+        else{const q=polyAt([p2,p3,p4],spread);x=q[0]+Math.sin(t*.9+d.ph)*3*spread;y=q[1]+Math.cos(t*.8+d.ph)*2*spread}
+      }
+      const warm=d.c<.5?'255,170,120':'255,205,120';
+      c.fillStyle='rgba('+warm+',0.95)';c.beginPath();c.arc(x,y,2.1,0,TAU);c.fill();
+      glow(c,x,y,8,warm,0.35);
+    });
+    // 地中海に入った点がふえる様子をそえる輪
+    const ring=sm(t,12,13)*(1-sm(t,14.4,15.4));
+    if(ring>0){c.strokeStyle='rgba(255,220,150,'+(0.6*ring)+')';c.lineWidth=1.5;c.beginPath();c.arc(cx,medB-2,10+ring*0+ (t-12)*8,0,TAU);c.stroke()}
+    // 暖かい海の印(右側に温度のグラデーション帯)
+    const wa=sm(t,19.6,20.8);
+    if(wa>0){const g=c.createLinearGradient(0,0,W,0);g.addColorStop(0,'rgba(120,180,255,0)');g.addColorStop(1,'rgba(255,160,90,'+(0.22*wa)+')');
+      c.fillStyle=g;c.fillRect(0,medT,W,medB-medT)}
+    const pill=(str,x,y,a,col,size)=>{if(a<=0)return;c.font='900 '+size+'px "Noto Sans JP",sans-serif';const w=c.measureText(str).width+16;
+      c.fillStyle='rgba(6,6,14,'+(0.8*a)+')';c.beginPath();c.roundRect(x-w/2,y-size*0.85,w,size*1.7,size*0.85);c.fill();
+      txt(c,str,x,y+0.5,size,'rgba('+col+','+a+')','center',900)};
+    const py0=Math.max(H*0.145,115);
+    pill('ふたつの海は、陸でへだてられていた',W/2,py0,sm(t,.4,1.2)*(1-sm(t,3.4,4)),'225,235,250',12.5);
+    pill('1869年、運河がひらく',W/2,py0,sm(t,4,4.7)*(1-sm(t,8,8.6)),'255,240,200',12.5);
+    pill('運河を通って、北へ',W/2,py0,sm(t,8.6,9.3)*(1-sm(t,11.8,12.3)),'255,220,170',12.5);
+    pill('地中海に、入ってきた',W/2,py0,sm(t,12.4,13.1)*(1-sm(t,15.6,16.1)),'255,225,150',12.5);
+    pill('東の地中海は、運河経由が多い',W/2,py0,sm(t,16.2,16.9)*(1-sm(t,19.6,20.1)),'255,220,170',12.5);
+    pill('暖かい海の種が、ほとんど',W/2,py0,sm(t,20.2,20.9),'255,190,130',12.5);
+    txt(c,'模式図',W-12,top+hh+10,10,'rgba(225,230,245,.8)','right');
+  }
+});
+
+window.SCENES=[S[67],S[66],S[65],S[64],S[63],S[62],S[61],S[60],S[59],S[58],S[57],S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
