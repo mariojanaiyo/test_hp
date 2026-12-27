@@ -6054,5 +6054,122 @@ S.push({
   }
 });
 
-window.SCENES=[S[67],S[66],S[65],S[64],S[63],S[62],S[61],S[60],S[59],S[58],S[57],S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+S.push({
+  id:'vent',pin:{t:12,text:'いた！'},hook:['光のない海底で、','虫の体にいたのは？'],tag:'熱水噴出孔と共生',dur:24,
+  title:'深海のチューブワームの体に、細菌がいた',
+  beats:[
+    {t:0,text:'光のとどかない<b>深海</b>の底'},
+    {t:3.6,text:'<b>噴出孔</b>に、チューブワーム'},
+    {t:8,text:'組織を<b>顕微鏡</b>で見ると…'},
+    {t:12.4,text:'組織の中に<b>細菌</b>の細胞がいた'},
+    {t:16,text:'<b>硫黄</b>を使う細菌らしい'},
+    {t:20,text:'虫と細菌は<b>共生</b>？'}
+  ],
+  more:'Cavanaugh らは、熱水噴出孔にすむチューブワーム(Riftia pachyptila)の組織を調べ、組織の構造(組織学)から、体の中に原核生物(細菌)の細胞があることを示しました。さらに酵素の証拠から、これらは硫黄を酸化して栄養をつくる化学合成の細菌で、虫と共生しているのではないかと提案しました。',
+  caveat:'画面の虫・細菌・熱水の形と動きは模式図です。確認できたのは書誌と抄録の要旨(1文)までで、本文は未確認のため、細菌の数や場所、酵素の名前は出していません。論文の題名どおり「共生者かもしれない」という提案で、その後の研究で確かめられた話とは分けて読んでください。',
+  source:{short:'Cavanaugh et al. 1981, Science',cite:'Cavanaugh, C. M., Gardiner, S. L., Jones, M. L., Jannasch, H. W., & Waterbury, J. B. (1981). Prokaryotic cells in the hydrothermal vent tube worm Riftia pachyptila Jones: possible chemoautotrophic symbionts. Science 213(4505):340. doi:10.1126/science.213.4505.340',query:'Prokaryotic cells in the hydrothermal vent tube worm Riftia pachyptila Jones: possible chemoautotrophic symbionts'},
+  init(W,H){const r=rng(8127);
+    const top=Math.max(H*0.175,132),hh=H*0.5;
+    const snow=Array.from({length:60},()=>({x:r()*W,y:r(),sp:.01+r()*.02,p:r()*6,s:.6+r()*1.2}));
+    const smoke=Array.from({length:22},(_,i)=>({ph:i/22,sx:(r()-.5)*26,sp:.07+r()*.05,s:3+r()*4}));
+    const worms=Array.from({length:7},(_,i)=>({dx:-34+i*11+(r()-.5)*4,h:hh*(0.2+r()*0.22),p:r()*6,d:i*.15}));
+    const cells=Array.from({length:22},()=>{const a=r()*TAU,d=Math.sqrt(r())*0.9;return{x:Math.cos(a)*d,y:Math.sin(a)*d,r:.2+r()*.1}});
+    const bact=Array.from({length:14},(_,i)=>{const a=r()*TAU,d=Math.sqrt(r())*0.78;return{x:Math.cos(a)*d,y:Math.sin(a)*d,a:r()*TAU,d0:i*.14,p:r()*6}});
+    const sulf=Array.from({length:12},(_,i)=>({d0:i*.32,sp:.5+r()*.2,off:(r()-.5)*14}));
+    return{top,hh,snow,smoke,worms,cells,bact,sulf}},
+  draw(c,t,W,H,s){
+    const {top,hh,snow,smoke,worms,cells,bact,sulf}=s;
+    const base=top+hh,cx=W*0.2,chTop=top+hh*0.5;
+    const lx=W*0.68,ly=top+hh*0.44,R=Math.min(66,W*0.19);
+    vgrad(c,0,0,W,H,[[0,'#02050b'],[0.5,'#040a14'],[1,'#010204']]);
+    // 海底
+    const gs=c.createLinearGradient(0,base-8,0,base+14);gs.addColorStop(0,'#14161c');gs.addColorStop(1,'#07080b');
+    c.fillStyle=gs;c.beginPath();c.moveTo(0,base+2);
+    for(let x=0;x<=W;x+=24)c.lineTo(x,base+2+Math.sin(x*.07)*3);
+    c.lineTo(W,base+16);c.lineTo(0,base+16);c.closePath();c.fill();
+    // マリンスノー
+    snow.forEach(p=>{const y=top-30+((p.y+t*p.sp)%1)*(hh+40);
+      c.fillStyle='rgba(200,215,235,'+(0.12+0.12*Math.sin(t+p.p)**2)+')';c.fillRect(p.x+Math.sin(t*.5+p.p)*4,y,p.s,p.s)});
+    // 噴出孔の煙突
+    const vent=sm(t,2.6,4.2);
+    c.fillStyle='#1b1a1f';c.beginPath();c.moveTo(cx-22,base+2);c.lineTo(cx-10,chTop+10);c.lineTo(cx-7,chTop);c.lineTo(cx+7,chTop+2);c.lineTo(cx+12,chTop+12);c.lineTo(cx+26,base+2);c.closePath();c.fill();
+    c.strokeStyle='rgba(120,100,90,.35)';c.lineWidth=1;c.beginPath();c.moveTo(cx-8,chTop+4);c.lineTo(cx-14,base);c.moveTo(cx+6,chTop+6);c.lineTo(cx+14,base);c.stroke();
+    if(vent>0){
+      glow(c,cx,chTop,46,'255,140,60',0.38*vent);
+      smoke.forEach(p=>{const u=(p.ph+t*p.sp)%1;const y=chTop-u*hh*0.42,x=cx+p.sx*u+Math.sin(t*1.2+p.ph*9)*5*u;
+        c.fillStyle='rgba(70,70,82,'+(0.5*(1-u)*vent)+')';c.beginPath();c.arc(x,y,p.s*(0.6+u*1.2),0,TAU);c.fill()});
+    }
+    // チューブワーム
+    worms.forEach((w,i)=>{
+      const g=sm(t,3.4+w.d,5.2+w.d);if(g<=0)return;
+      const sw=Math.sin(t*.9+w.p)*3;
+      const x0=cx+w.dx+(w.dx<0?-18:18),h=w.h*g,x1=x0+(w.dx<0?-6:6)+sw,y1=base-h;
+      c.lineCap='round';c.strokeStyle='rgba(235,232,222,.92)';c.lineWidth=4.2;
+      c.beginPath();c.moveTo(x0,base);c.quadraticCurveTo(x0+(x1-x0)*.2,base-h*.55,x1,y1);c.stroke();
+      c.strokeStyle='rgba(255,70,80,'+(0.95*g)+')';c.lineWidth=2.2;
+      c.beginPath();c.moveTo(x1,y1-1);c.lineTo(x1+sw*.3,y1-8*g);c.stroke();
+      glow(c,x1,y1-4,8,'255,70,80',0.3*g);
+    });
+    // 顕微鏡の円
+    const L=sm(t,7.6,8.8);
+    if(L>0){
+      const rr=R*L;
+      // 虫から円へのつなぎ線
+      const wi=worms[3],wx=cx+wi.dx+(wi.dx<0?-18:18)+(wi.dx<0?-6:6),wy=base-wi.h;
+      c.strokeStyle='rgba(180,220,255,'+(0.35*L)+')';c.lineWidth=1;c.setLineDash([3,4]);
+      c.beginPath();c.moveTo(wx,wy+6);c.lineTo(lx-rr*0.8,ly+rr*0.5);c.stroke();c.setLineDash([]);
+      c.save();c.beginPath();c.arc(lx,ly,rr,0,TAU);c.clip();
+      const gt=c.createRadialGradient(lx,ly,0,lx,ly,rr);gt.addColorStop(0,'#4a2236');gt.addColorStop(1,'#2a1224');
+      c.fillStyle=gt;c.fillRect(lx-rr,ly-rr,rr*2,rr*2);
+      cells.forEach(k=>{c.strokeStyle='rgba(255,170,190,.30)';c.lineWidth=1;c.beginPath();c.arc(lx+k.x*rr,ly+k.y*rr,k.r*rr,0,TAU);c.stroke()});
+      const sBoost=1+0.6*sm(t,16.4,18);
+      bact.forEach(b=>{
+        const a=sm(t,12+b.d0,12.6+b.d0);if(a<=0)return;
+        const bx=lx+b.x*rr,by=ly+b.y*rr,pulse=0.75+0.25*Math.sin(t*3+b.p);
+        glow(c,bx,by,10*sBoost,'170,255,140',0.5*a*pulse*sBoost);
+        c.save();c.translate(bx,by);c.rotate(b.a+Math.sin(t+b.p)*.2);
+        c.fillStyle='rgba(190,255,160,'+(0.95*a)+')';c.beginPath();c.roundRect(-4.5,-1.6,9,3.2,1.6);c.fill();c.restore();
+      });
+      c.restore();
+      c.strokeStyle='rgba(200,225,255,'+(0.7*L)+')';c.lineWidth=2;c.beginPath();c.arc(lx,ly,rr,0,TAU);c.stroke();
+      // 見つけた瞬間の輪
+      const ring=sm(t,12,12.4)*(1-sm(t,13.4,14.2));
+      if(ring>0){c.strokeStyle='rgba(190,255,160,'+(0.6*ring)+')';c.lineWidth=1.5;c.beginPath();c.arc(lx,ly,R+4+(t-12)*14,0,TAU);c.stroke()}
+    }
+    // 硫黄(噴出孔から円の中の細菌へ)
+    const sa=sm(t,15.8,16.6)*(1-sm(t,22.6,23.6));
+    if(sa>0){
+      sulf.forEach(p=>{const u=((t-15.8)*p.sp*0.45+p.d0)%1;if(u<0)return;
+        const q=polyAt([[cx+8,chTop-6],[(cx+lx)/2,chTop-hh*0.16+p.off],[lx-R*0.7,ly+R*0.1]],u);
+        const a=sa*Math.sin(u*Math.PI);
+        c.fillStyle='rgba(255,226,110,'+(0.95*a)+')';c.beginPath();c.arc(q[0],q[1],2,0,TAU);c.fill();
+        glow(c,q[0],q[1],7,'255,220,100',0.35*a)});
+    }
+    // 共生の印(虫と円を結ぶ光)
+    const sy=sm(t,20.2,21.2);
+    if(sy>0){const wi=worms[3],wx=cx+wi.dx+(wi.dx<0?-18:18)+(wi.dx<0?-6:6),wy=base-wi.h;
+      c.strokeStyle='rgba(190,255,160,'+(0.55*sy*(0.7+0.3*Math.sin(t*3)))+')';c.lineWidth=1.6;
+      c.beginPath();c.moveTo(wx,wy+6);c.lineTo(lx-R*0.8,ly+R*0.5);c.stroke()}
+    // ラベル
+    const la=sm(t,.8,1.8);
+    txt(c,'深海',14,top+12,12,'rgba(190,215,245,'+(0.9*la)+')','left',900);
+    const lb=sm(t,4.6,5.6);
+    txt(c,'熱水噴出孔',cx,base+14,10.5,'rgba(255,200,150,'+(0.9*lb)+')','center',900);
+    const lc=sm(t,12.6,13.4);
+    txt(c,'細菌',lx,ly+R+14,11,'rgba(190,255,160,'+(0.95*lc)+')','center',900);
+    const pill=(str,x,y,a,col,size)=>{if(a<=0)return;c.font='900 '+size+'px "Noto Sans JP",sans-serif';const w=c.measureText(str).width+16;
+      c.fillStyle='rgba(6,6,14,'+(0.8*a)+')';c.beginPath();c.roundRect(x-w/2,y-size*0.85,w,size*1.7,size*0.85);c.fill();
+      txt(c,str,x,y+0.5,size,'rgba('+col+','+a+')','center',900)};
+    const py0=Math.max(H*0.145,115);
+    pill('光のとどかない、深海の底',W/2,py0,sm(t,.4,1.2)*(1-sm(t,3.2,3.8)),'200,220,245',12.5);
+    pill('噴出孔のそばに、チューブワーム',W/2,py0,sm(t,3.8,4.5)*(1-sm(t,7.4,8)),'255,215,180',12.5);
+    pill('体の組織を、顕微鏡で見ると…',W/2,py0,sm(t,8,8.7)*(1-sm(t,11.8,12.3)),'205,225,255',12.5);
+    pill('組織の中に、細菌がいた',W/2,py0,sm(t,12.4,13.1)*(1-sm(t,15.6,16.1)),'190,255,160',12.5);
+    pill('硫黄を使う細菌らしい',W/2,py0,sm(t,16.2,16.9)*(1-sm(t,19.6,20.1)),'255,226,120',12.5);
+    pill('共生している、かもしれない',W/2,py0,sm(t,20.2,20.9),'190,255,160',12.5);
+    txt(c,'模式図',W-12,top+hh+10,10,'rgba(225,230,245,.8)','right');
+  }
+});
+
+window.SCENES=[S[68],S[67],S[66],S[65],S[64],S[63],S[62],S[61],S[60],S[59],S[58],S[57],S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
