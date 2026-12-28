@@ -6171,5 +6171,109 @@ S.push({
   }
 });
 
-window.SCENES=[S[68],S[67],S[66],S[65],S[64],S[63],S[62],S[61],S[60],S[59],S[58],S[57],S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+S.push({
+  id:'lice',pin:{t:12,text:'分かれた？'},hook:['服を着はじめた時期を、','シラミが知っている？'],tag:'シラミと服の起源',dur:24,
+  title:'シラミのDNAから、服を着はじめた時期をさぐる',
+  beats:[
+    {t:0,text:'人にすむ<b>シラミ</b>'},
+    {t:4,text:'頭には<b>アタマジラミ</b>'},
+    {t:8,text:'服には<b>コロモジラミ</b>'},
+    {t:12.4,text:'DNAで<b>分かれた時期</b>をはかると…'},
+    {t:16.4,text:'最大でも約<b>7万年前</b>(幅±4万年)'},
+    {t:20.4,text:'服の歴史と<b>重なる</b>？'}
+  ],
+  more:'Kittler らは、世界各地の人のシラミ40匹から、ミトコンドリアと核のDNAを4か所読みました。アフリカのシラミのほうが遺伝的な違いが大きく、人のシラミはアフリカで生まれたと考えられます。分子時計という方法で、コロモジラミが生まれたのは最大でも約7万2千年前(±4万2千年)と推定し、服が日常的に使われはじめたのは人類の歴史の中では比較的あとだと提案しました。',
+  caveat:'画面の人・シラミ・服の形と動きは模式図です。確認できたのは書誌と抄録の要旨までで、本文は未確認です。年代は分子時計による推定で幅が広く(±約4万年)、「コロモジラミの出現=服を着はじめた時期」という前提も、この論文自体に直接の考古学的証拠はありません。さらに Reed ら(2004, PLoS Biology)は、アタマジラミとコロモジラミは遺伝的にはっきり分かれた集団ではなく、Kittler らの年代は若すぎるとして、より古い推定を示しました。服の起源は決着していません。',
+  source:{short:'Kittler et al. 2003, Current Biology',cite:'Kittler, R., Kayser, M., & Stoneking, M. (2003). Molecular evolution of Pediculus humanus and the origin of clothing. Current Biology, 13(16), 1414–1417. / 反論: Reed, D. L., Smith, V. S., Hammond, S. L., Rogers, A. R., & Clayton, D. H. (2004). Genetic analysis of lice supports direct contact between modern and archaic humans. PLoS Biology, 2(11), e340.',query:'Molecular evolution of Pediculus humanus and the origin of clothing'},
+  init(W,H){const r=rng(6931);
+    const top=Math.max(H*0.175,132),hh=H*0.5;
+    const lice=Array.from({length:14},(_,i)=>({
+      home:i<7?0:1,                    // 0=頭 1=体
+      a:r()*TAU,d:Math.sqrt(r()),p:r()*6,sp:.6+r()*.8,
+      mv:i>=7&&i<11?1:0,               // 頭から体へ移るもの
+      d0:8.4+(i%4)*.55}));
+    return{top,hh,lice}},
+  draw(c,t,W,H,s){
+    const {top,hh,lice}=s;
+    vgrad(c,0,0,W,H,[[0,'#06080f'],[0.55,'#0a0f1c'],[1,'#030408']]);
+    const cx=W*0.5,hy=top+30,hr=17,by0=hy+hr+3,by1=top+hh*0.62;
+    const pa=sm(t,0,1.2);
+    // 人のシルエット
+    c.save();c.globalAlpha=pa;
+    c.strokeStyle='rgba(205,220,245,.85)';c.fillStyle='rgba(60,75,110,.55)';c.lineWidth=1.6;
+    c.beginPath();c.arc(cx,hy,hr,0,TAU);c.fill();c.stroke();
+    c.beginPath();c.moveTo(cx-24,by0);c.lineTo(cx+24,by0);c.lineTo(cx+19,by1);c.lineTo(cx-19,by1);c.closePath();c.fill();c.stroke();
+    c.beginPath();c.moveTo(cx-24,by0+2);c.lineTo(cx-36,by1-12);c.moveTo(cx+24,by0+2);c.lineTo(cx+36,by1-12);c.stroke();
+    c.beginPath();c.moveTo(cx-12,by1);c.lineTo(cx-14,by1+34);c.moveTo(cx+12,by1);c.lineTo(cx+14,by1+34);c.stroke();
+    c.restore();
+    // 髪
+    const ha=sm(t,3.2,4.4);
+    if(ha>0){c.strokeStyle='rgba(235,205,150,'+(0.8*ha)+')';c.lineWidth=1.3;
+      for(let i=0;i<9;i++){const x=cx-13+i*3.3;c.beginPath();c.moveTo(x,hy-hr+3);c.lineTo(x+(i-4)*0.9,hy-hr-5);c.stroke()}}
+    // 服
+    const ca=sm(t,7.6,9.4);
+    if(ca>0){c.fillStyle='rgba(90,150,235,'+(0.38*ca)+')';c.strokeStyle='rgba(150,200,255,'+(0.8*ca)+')';c.lineWidth=1.4;
+      c.beginPath();c.moveTo(cx-24,by0);c.lineTo(cx+24,by0);c.lineTo(cx+20,by1+6);c.lineTo(cx-20,by1+6);c.closePath();c.fill();c.stroke();
+      c.beginPath();c.moveTo(cx-24,by0);c.lineTo(cx-38,by1-8);c.lineTo(cx-31,by1-5);c.lineTo(cx-21,by0+14);c.moveTo(cx+24,by0);c.lineTo(cx+38,by1-8);c.lineTo(cx+31,by1-5);c.lineTo(cx+21,by0+14);c.stroke()}
+    // シラミ
+    const split=sm(t,12,12.8);
+    const lightsOn=sm(t,.8,1.8);
+    lice.forEach(l=>{
+      let x,y;
+      const hx=cx+Math.cos(l.a)*l.d*11,hyy=hy-2+Math.sin(l.a)*l.d*10;
+      const bx=cx+(Math.cos(l.a)*0.8)*l.d*15,byy=mix(by0+8,by1-6,(Math.sin(l.a*1.3)+1)/2)+Math.sin(t*l.sp+l.p)*1.5;
+      const wob=Math.sin(t*3*l.sp+l.p)*1.4;
+      if(l.home===0&&!l.mv){x=hx+wob;y=hyy+Math.cos(t*2*l.sp+l.p)}
+      else if(l.home===0){x=hx+wob;y=hyy}
+      else{x=bx+wob;y=byy}
+      if(l.mv){const u=sm(t,l.d0,l.d0+2.6);const px=cx+(l.p%2<1?-12:12);
+        const ax=mix(hx,px,u),ay=mix(hyy,mix(by0+10,by1-8,(l.p/6)),u);
+        x=ax+Math.sin(u*TAU)*3*(1-u*0.3);y=ay}
+      const isBody=(l.home===1)||(l.mv&&t>l.d0+2.4);
+      const col=isBody?mix3([235,235,245],[110,235,205],split):mix3([235,235,245],[255,200,95],split);
+      const rgb=col.map(Math.round).join(',');
+      glow(c,x,y,8,rgb,0.35*lightsOn);
+      c.fillStyle='rgba('+rgb+','+(0.95*lightsOn)+')';c.beginPath();c.ellipse(x,y,2.8,1.8,l.a,0,TAU);c.fill();
+      c.strokeStyle='rgba('+rgb+','+(0.7*lightsOn)+')';c.lineWidth=.7;
+      for(let k=-1;k<=1;k++){c.beginPath();c.moveTo(x+k*1.4,y-1.6);c.lineTo(x+k*2.2,y-3.4);c.moveTo(x+k*1.4,y+1.6);c.lineTo(x+k*2.2,y+3.4);c.stroke()}
+    });
+    function mix3(a,b,u){return [mix(a[0],b[0],u),mix(a[1],b[1],u),mix(a[2],b[2],u)]}
+    // ラベル
+    const la=sm(t,4.4,5.2)*(1-sm(t,7.6,8));
+    txt(c,'アタマジラミ',cx+30,hy-8,11,'rgba(255,205,110,'+(0.95*la)+')','left',900);
+    const lb=sm(t,9.4,10.2)+0;
+    txt(c,'コロモジラミ',cx+44,(by0+by1)/2,11,'rgba(130,240,215,'+(0.95*lb*split)+')','left',900);
+    if(t>4.4&&t<12.6){const lh=sm(t,4.4,5.2);txt(c,'アタマジラミ',cx+30,hy-8,11,'rgba(255,205,110,'+(0.0*lh)+')','left',900)}
+    // 年代のものさし
+    const tl=sm(t,12.6,13.8),ty=top+hh*0.88,x0=24,x1=W-24;
+    if(tl>0){
+      c.strokeStyle='rgba(215,225,245,'+(0.8*tl)+')';c.lineWidth=1.5;
+      c.beginPath();c.moveTo(x0,ty);c.lineTo(mix(x0,x1,tl),ty);c.stroke();
+      txt(c,'いま',x0,ty+13,10,'rgba(215,225,245,'+tl+')','left',700);
+      txt(c,'12万年前',x1,ty+13,10,'rgba(215,225,245,'+tl+')','right',700);
+      const xa=v=>mix(x0,x1,v/120);
+      const ba=sm(t,16,17.4);
+      if(ba>0){c.fillStyle='rgba(255,215,110,'+(0.22*ba)+')';c.fillRect(xa(30),ty-9,(xa(114)-xa(30))*ba,18);
+        c.strokeStyle='rgba(255,215,110,'+(0.8*ba)+')';c.lineWidth=1;c.strokeRect(xa(30),ty-9,(xa(114)-xa(30))*ba,18);
+        const m=sm(t,16.6,17.6);glow(c,xa(72),ty,18,'255,225,120',0.5*m);
+        c.fillStyle='rgba(255,235,150,'+m+')';c.beginPath();c.arc(xa(72),ty,4,0,TAU);c.fill();
+        txt(c,'約7万2千年前',xa(72),ty-20,11.5,'rgba(255,235,150,'+m+')','center',900);
+        txt(c,'幅 ±4万2千年',xa(72),ty+27,10,'rgba(255,225,130,'+(0.9*m)+')','center',700)}
+    }
+    // スタンプ前後の説明ピル
+    const pill=(str,x,y,a,col,size)=>{if(a<=0)return;c.font='900 '+size+'px "Noto Sans JP",sans-serif';const w=c.measureText(str).width+16;
+      c.fillStyle='rgba(6,6,14,'+(0.8*a)+')';c.beginPath();c.roundRect(x-w/2,y-size*0.85,w,size*1.7,size*0.85);c.fill();
+      txt(c,str,x,y+0.5,size,'rgba('+col+','+a+')','center',900)};
+    const py0=Math.max(H*0.145,115);
+    pill('人にすむシラミ',W/2,py0,sm(t,.4,1.2)*(1-sm(t,3.4,4)),'215,225,245',12.5);
+    pill('頭にいる',W/2,py0,sm(t,4,4.7)*(1-sm(t,7.4,8)),'255,210,120',12.5);
+    pill('服にもいる',W/2,py0,sm(t,8,8.7)*(1-sm(t,11.8,12.3)),'140,240,220',12.5);
+    pill('DNAの違いから年代をはかる',W/2,py0,sm(t,12.4,13.1)*(1-sm(t,16,16.5)),'205,225,255',12.5);
+    pill('分子時計の推定(幅が広い)',W/2,py0,sm(t,16.4,17.1)*(1-sm(t,20,20.5)),'255,226,120',12.5);
+    pill('服を着はじめた時期と重なる？',W/2,py0,sm(t,20.4,21.1),'190,255,200',12.5);
+    txt(c,'模式図',W-12,top+hh+10,10,'rgba(225,230,245,.8)','right');
+  }
+});
+
+window.SCENES=[S[69],S[68],S[67],S[66],S[65],S[64],S[63],S[62],S[61],S[60],S[59],S[58],S[57],S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
