@@ -6275,5 +6275,83 @@ S.push({
   }
 });
 
-window.SCENES=[S[69],S[68],S[67],S[66],S[65],S[64],S[63],S[62],S[61],S[60],S[59],S[58],S[57],S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+S.push({
+  id:'shark',pin:{t:12,text:'エイが増えた？'},hook:['大きなサメが減ると、','ホタテが消える？'],tag:'サメ・エイ・ホタテ',dur:24,
+  title:'大きなサメが減ると、貝の漁まで消えた？',
+  beats:[
+    {t:0,text:'アメリカ東岸の<b>沿岸の海</b>'},
+    {t:4.4,text:'約35年で<b>大きなサメ</b>が減った'},
+    {t:8.4,text:'食べられていた<b>エイ</b>は…'},
+    {t:12.4,text:'エイが<b>増えた</b>と推定'},
+    {t:16.4,text:'ホタテが減り、<b>漁が終了</b>'},
+    {t:20.4,text:'本当に<b>サメのせい</b>？'}
+  ],
+  more:'Myers らは、北米大西洋岸で約35年のあいだに、ほかのサメやエイを食べる大型のサメが減り、その獲物の14種のうち12種が増えたと報告しました。とくにアメリカアカエイ類のカウノーズ・レイが大きく増え、ノースカロライナのホタテ漁(100年つづいた)は2004年に終わりました。著者らは、頂点の捕食者の仲間がまるごと減ると、下の生きものに連鎖が起きると考えました。',
+  caveat:'画面のサメ・エイ・ホタテの数と動きは模式図です。確認できたのは原著の本文までです。サメの減少は調査が少ない種もあり、貝の減少には乱獲・病気・生息地の破壊なども関わると著者自身が述べています。さらに Grubbs ら(2016, Scientific Reports)は、サメの減少とエイの増加、エイの増加と貝の減少の時期が合わず、エイの増え方も著者の見積もりより小さいとして、この連鎖に反論しました。決着していません。',
+  source:{short:'Myers et al. 2007, Science',cite:'Myers, R. A., Baum, J. K., Shepherd, T. D., Powers, S. P., & Peterson, C. H. (2007). Cascading effects of the loss of apex predatory sharks from a coastal ocean. Science, 315(5820), 1846–1849. / 反論: Grubbs, R. D., et al. (2016). Critical assessment and ramifications of a purported marine trophic cascade. Scientific Reports, 6, 20970.',query:'Cascading effects of the loss of apex predatory sharks from a coastal ocean'},
+  init(W,H){const r=rng(7771);
+    const top=Math.max(H*0.175,132),hh=H*0.5;
+    const sharks=Array.from({length:7},(_,i)=>({p:r()*6,sp:.35+r()*.3,y:.12+r()*.16,out:i<2?99:4.6+(i-2)*.7,amp:.3+r()*.1}));
+    const rays=Array.from({length:14},(_,i)=>({p:r()*6,sp:.4+r()*.4,y:.42+r()*.18,on:i<3?1.6:12.2+(i-3)*.42,amp:.28+r()*.12,sz:.9+r()*.3,k:r()}));
+    const sc=Array.from({length:16},(_,i)=>({x:.07+.86*(i+.5*r())/16,off:r()*.5,gone:16.6+r()*3}));
+    return{top,hh,sharks,rays,sc}},
+  draw(c,t,W,H,s){
+    const {top,hh,sharks,rays,sc}=s;
+    vgrad(c,0,0,W,H,[[0,'#050912'],[0.5,'#08202e'],[1,'#030609']]);
+    // 海の領域
+    vgrad(c,0,top,W,hh,[[0,'rgba(40,120,160,.35)'],[1,'rgba(8,40,70,.55)']]);
+    c.strokeStyle='rgba(160,215,240,.35)';c.lineWidth=1;c.beginPath();c.moveTo(0,top);c.lineTo(W,top);c.stroke();
+    const sea=top+hh*0.9;
+    c.fillStyle='rgba(120,100,70,.45)';c.fillRect(0,sea,W,top+hh-sea);
+    const fin=sm(t,.2,1.2);
+    // サメ
+    sharks.forEach(o=>{
+      const a=fin*(1-sm(t,o.out,o.out+.9));if(a<=0.01)return;
+      const ph=t*o.sp+o.p,x=W/2+Math.sin(ph)*W*(0.36+o.amp*0.2),y=top+hh*o.y+Math.sin(ph*1.7)*4,d=Math.cos(ph)>0?1:-1;
+      c.save();c.translate(x,y);c.scale(d,1);c.globalAlpha=a;
+      glow(c,0,0,26,'150,190,230',.25);
+      c.fillStyle='rgba(150,175,205,.95)';c.beginPath();c.ellipse(0,0,17,5,0,0,TAU);c.fill();
+      c.beginPath();c.moveTo(-4,-4);c.lineTo(2,-13);c.lineTo(5,-4);c.closePath();c.fill();
+      c.beginPath();c.moveTo(-15,0);c.lineTo(-24,-8+Math.sin(t*5+o.p)*2);c.lineTo(-22,0);c.lineTo(-24,8+Math.sin(t*5+o.p)*2);c.closePath();c.fill();
+      c.fillStyle='rgba(10,20,35,.9)';c.beginPath();c.arc(11,-1,1,0,TAU);c.fill();
+      c.restore()});
+    // エイ
+    rays.forEach(o=>{
+      const a=sm(t,o.on,o.on+.9);if(a<=0.01)return;
+      const ph=t*o.sp+o.p,dive=sm(t,17,19.5);
+      const x=W/2+Math.sin(ph)*W*o.amp*1.3,y=mix(top+hh*o.y+Math.sin(ph*1.6)*4,sea-9,dive*0.9),d=Math.cos(ph)>0?1:-1;
+      const fl=Math.sin(t*4+o.p)*3;
+      c.save();c.translate(x,y);c.scale(d*o.sz,o.sz);c.globalAlpha=a;
+      glow(c,0,0,22,'255,200,120',.18);
+      c.fillStyle='rgba(255,196,120,.92)';c.beginPath();c.moveTo(11,0);c.lineTo(-2,-8-fl);c.lineTo(-11,-1);c.lineTo(-2,8+fl);c.closePath();c.fill();
+      c.strokeStyle='rgba(255,210,150,.9)';c.lineWidth=1;c.beginPath();c.moveTo(-11,0);c.lineTo(-22,2+Math.sin(t*3+o.p)*2);c.stroke();
+      c.restore()});
+    // ホタテ
+    const sa=sm(t,1.4,2.4);
+    sc.forEach(o=>{
+      const a=sa*(1-sm(t,o.gone,o.gone+.7));if(a<=0.01)return;
+      const x=o.x*W,y=sea+3;
+      c.fillStyle='rgba(255,170,190,'+(0.9*a)+')';c.strokeStyle='rgba(255,215,225,'+a+')';c.lineWidth=.8;
+      c.beginPath();c.arc(x,y,6,Math.PI,TAU);c.closePath();c.fill();c.stroke();
+      for(let k=-2;k<=2;k++){c.beginPath();c.moveTo(x,y);c.lineTo(x+k*2.2,y-5.5);c.stroke()}
+      const e=sm(t,o.gone-.5,o.gone)*(1-sm(t,o.gone,o.gone+.7));if(e>0)glow(c,x,y-3,14,'255,230,170',.5*e)});
+    // 漁が終わった印
+    const en=sm(t,19,20);
+    if(en>0){txt(c,'ホタテ漁 終了',W/2,sea+(top+hh-sea)*0.55,11,'rgba(255,225,170,'+en+')','center',900)}
+    // 説明ピル
+    const pill=(str,x,y,a,col,size)=>{if(a<=0)return;c.font='900 '+size+'px "Noto Sans JP",sans-serif';const w=c.measureText(str).width+16;
+      c.fillStyle='rgba(6,6,14,'+(0.8*a)+')';c.beginPath();c.roundRect(x-w/2,y-size*0.85,w,size*1.7,size*0.85);c.fill();
+      txt(c,str,x,y+0.5,size,'rgba('+col+','+a+')','center',900)};
+    const py0=Math.max(H*0.145,115);
+    pill('沿岸の海の食べる・食べられる',W/2,py0,sm(t,.4,1.2)*(1-sm(t,4,4.5)),'215,225,245',12.5);
+    pill('大きなサメが減っていく',W/2,py0,sm(t,4.6,5.3)*(1-sm(t,8,8.4)),'190,210,240',12.5);
+    pill('食べていたエイは？',W/2,py0,sm(t,8.5,9.2)*(1-sm(t,12,12.3)),'255,210,150',12.5);
+    pill('エイが増えたと推定',W/2,py0,sm(t,12.4,13.1)*(1-sm(t,16,16.4)),'255,200,130',12.5);
+    pill('ホタテがへり、漁が終わった',W/2,py0,sm(t,16.4,17.1)*(1-sm(t,20,20.4)),'255,200,215',12.5);
+    pill('原因は本当にサメ？(反論あり)',W/2,py0,sm(t,20.4,21.1),'190,255,200',12.5);
+    txt(c,'模式図',W-12,top+hh+10,10,'rgba(225,230,245,.8)','right');
+  }
+});
+
+window.SCENES=[S[70],S[69],S[68],S[67],S[66],S[65],S[64],S[63],S[62],S[61],S[60],S[59],S[58],S[57],S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
