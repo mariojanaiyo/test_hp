@@ -6353,5 +6353,121 @@ S.push({
   }
 });
 
-window.SCENES=[S[70],S[69],S[68],S[67],S[66],S[65],S[64],S[63],S[62],S[61],S[60],S[59],S[58],S[57],S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+S.push({
+  id:'dog',pin:{t:12.4,text:'分解が得意！'},hook:['犬の体は、人の','ごはんに合わせた？'],tag:'犬・オオカミ・ゲノム',dur:24,
+  title:'犬の遺伝子に、デンプンの跡が残っている？',
+  beats:[
+    {t:0,text:'<b>オオカミ</b>と<b>犬</b>を比べた'},
+    {t:4.4,text:'<b>36か所</b>に、選ばれた跡'},
+    {t:8.4,text:'<b>10個</b>は消化・代謝の遺伝子'},
+    {t:12.4,text:'犬は<b>デンプンを分解</b>しやすい'},
+    {t:16.4,text:'<b>人のごはん</b>を食べはじめた？'},
+    {t:20.4,text:'でも<b>農耕のあと</b>かも？'}
+  ],
+  more:'Axelsson らは、犬とオオカミのゲノムを読み比べて、約380万か所の違いから、家畜化のあいだに選ばれたらしい36の領域を見つけました。そのうち19の領域には脳の働きに関わる遺伝子があり、さらにデンプンの消化や脂肪の代謝に関わる遺伝子が10個ありました。著者らは、犬のほうがデンプンを消化しやすいことを示す機能の証拠も挙げ、肉食のオオカミと違って、デンプンの多い食事への適応が、犬の家畜化の早い段階の大事な一歩だったと考えました。',
+  caveat:'画面の動物・遺伝子の位置・デンプンの粒は模式図です。確認できたのは原著の抄録までで、本文の数値(コピー数や酵素の活性)は確かめていないので出していません。デンプンへの適応がいつ起きたかは議論があります。Ollivier ら(2016, Royal Society Open Science)は、古代の犬13頭のDNAから、アミラーゼ遺伝子のコピーが増えたのは、少なくとも約7000年前(新石器時代の南東ヨーロッパ)からで、地域によって差があると報告しました。Arendt ら(2016, Heredity)は、この遺伝子の数が農耕の広がりと重なると述べ、家畜化の最初ではなく農耕と結びつく可能性を示しています。',
+  source:{short:'Axelsson et al. 2013, Nature',cite:'Axelsson, E., Ratnakumar, A., Arendt, M.-L., et al. (2013). The genomic signature of dog domestication reveals adaptation to a starch-rich diet. Nature, 495, 360–364. / 関連: Ollivier, M., et al. (2016). Amy2B copy number variation reveals starch diet adaptations in ancient European dogs. Royal Society Open Science, 3(11), 160449. / Arendt, M., et al. (2016). Diet adaptation in dog reflects spread of prehistoric agriculture. Heredity, 117(5), 301–306.',query:'The genomic signature of dog domestication reveals adaptation to a starch-rich diet'},
+  init(W,H){const r=rng(8801);
+    const top=Math.max(H*0.175,132),hh=H*0.5;
+    const n=36;const ticks=Array.from({length:n},(_,i)=>({x:.06+.88*(i+.15+r()*.7)/n,h:10+r()*8}));
+    const idx=ticks.map((_,i)=>i);for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
+    idx.slice(0,10).forEach((v,k)=>{ticks[v].k=k+1});
+    const grains=Array.from({length:22},()=>({x:.2+r()*.6,p:r()*4,sp:.22+r()*.12,sz:1.6+r()*1.4,side:r()<.5?-1:1}));
+    return{top,hh,ticks,grains}},
+  draw(c,t,W,H,s){
+    const {top,hh,ticks,grains}=s;
+    vgrad(c,0,0,W,H,[[0,'#07100f'],[0.55,'#0e2018'],[1,'#050a08']]);
+    vgrad(c,0,top,W,hh,[[0,'rgba(60,110,90,.18)'],[1,'rgba(30,60,45,.3)']]);
+    const gy=top+hh*0.9;
+    c.strokeStyle='rgba(200,225,200,.22)';c.lineWidth=1;c.beginPath();c.moveTo(0,gy);c.lineTo(W,gy);c.stroke();
+    // ゲノム(模式図)
+    const by=top+hh*0.2,bx0=16,bw=W-32;
+    const ba=sm(t,.4,1.2);
+    c.globalAlpha=ba;c.fillStyle='rgba(150,180,225,.4)';c.beginPath();c.roundRect(bx0,by,bw,8,4);c.fill();c.globalAlpha=1;
+    ticks.forEach((o,i)=>{
+      const a=sm(t,4.4+i*0.09,4.4+i*0.09+.4);if(a<=0.01)return;
+      const x=bx0+o.x*bw;
+      let e=0;if(o.k){e=sm(t,8.6+o.k*.25,8.6+o.k*.25+.5)}
+      const col=e>0.5?'255,185,90':'150,205,255';
+      c.strokeStyle='rgba('+col+','+(0.9*a)+')';c.lineWidth=e>0.5?2.2:1.4;c.beginPath();c.moveTo(x,by+4);c.lineTo(x,by-o.h*(1+e*.5));c.stroke();
+      if(e>0.01)glow(c,x,by-o.h*.8,13,'255,185,90',.5*e)});
+    // 動物
+    const aa=sm(t,.2,1);
+    const wx=W*0.24,dx=W*0.76,sc=2.5;
+    c.globalAlpha=aa;
+    const wph=t*2.2,dph=t*2.2+1;
+    wolf(c,wx,gy,sc,1,Math.sin(t*.9)*0.3,'rgba(170,190,220,.95)');
+    // 犬(垂れ耳・巻いたしっぽ)
+    c.save();c.translate(dx,gy);c.scale(-sc,sc);
+    const dc='rgba(255,196,120,.97)';
+    c.strokeStyle=dc;c.fillStyle=dc;c.lineWidth=1.8;c.lineCap='round';c.shadowColor=dc;c.shadowBlur=9;
+    c.beginPath();c.ellipse(0,-10,11,4.8,0,0,TAU);c.fill();
+    [[-7,0],[-3,2],[5,3.5],[9,5.5]].forEach(l=>{const sw=Math.sin(t*.9+l[1])*1.5;c.beginPath();c.moveTo(l[0],-7);c.lineTo(l[0]+sw,0);c.stroke()});
+    const wag=Math.sin(t*6)*2;
+    c.beginPath();c.moveTo(-11,-11);c.quadraticCurveTo(-15,-17,-13+wag*.4,-21);c.stroke();
+    c.beginPath();c.ellipse(13,-14,4.4,3.6,0,0,TAU);c.fill();
+    c.beginPath();c.moveTo(16,-15);c.lineTo(21,-13);c.lineTo(16,-12);c.fill();
+    c.beginPath();c.ellipse(11,-16,1.8,3.2,.5,0,TAU);c.fill();
+    c.shadowBlur=0;c.fillStyle='#2a1a0a';c.beginPath();c.arc(15,-14.8,1,0,TAU);c.fill();
+    c.restore();
+    c.globalAlpha=1;
+    txt(c,'オオカミ',wx,gy+13,10.5,'rgba(190,205,230,'+aa+')','center',900);
+    txt(c,'犬',dx,gy+13,10.5,'rgba(255,215,160,'+aa+')','center',900);
+    // デンプンの粒
+    const ga=sm(t,12.4,13.2)*(1-sm(t,19.6,20.4));
+    if(ga>0.01){
+      const gt0=top+hh*0.36,gt1=gy-4;
+      grains.forEach(o=>{
+        const u=((t*o.sp+o.p)%1);
+        const x=W*(0.5+o.side*(0.1+(o.x-.2)*.45*(0.3+u*.7)));
+        const y=mix(gt0,gt1,u);
+        const side=o.side>0?'dog':'wolf';
+        const near=u>0.75;
+        let a=ga;
+        if(side==='wolf'&&near)a*=Math.max(0,1-(u-.75)*3);
+        c.fillStyle='rgba(245,225,170,'+(0.9*a)+')';c.beginPath();c.arc(x,y,o.sz,0,TAU);c.fill();
+        if(side==='dog'&&u>.8){const e=sm(u,.8,.9)*(1-sm(u,.95,1));glow(c,x,y,12,'255,190,90',.7*e*ga)}
+      });
+      // 犬のまわりの光
+      const dg=ga*(0.6+0.25*Math.sin(t*3));
+      glow(c,dx,gy-24,52,'255,190,90',.28*dg);
+    }
+    // 人(16.4〜)
+    const ha=sm(t,16.4,17.3)*(1-sm(t,19.6,20.4));
+    if(ha>0.01){
+      const hx=W/2,hy=top+hh*0.33;
+      c.globalAlpha=ha;
+      glow(c,hx,hy+4,34,'255,150,80',.3);
+      c.fillStyle='rgba(235,225,205,.95)';c.beginPath();c.arc(hx,hy-12,5,0,TAU);c.fill();
+      c.beginPath();c.moveTo(hx-7,hy+14);c.quadraticCurveTo(hx,hy-8,hx+7,hy+14);c.closePath();c.fill();
+      c.strokeStyle='rgba(235,225,205,.9)';c.lineWidth=2;c.beginPath();c.moveTo(hx+4,hy);c.lineTo(hx+14,hy+8);c.stroke();
+      c.globalAlpha=1;
+    }
+    // いつ？ の時間軸(20.4〜)
+    const ta=sm(t,20.4,21.2);
+    if(ta>0.01){
+      const ty=top+hh*0.55,x0=26,x1=W-26;
+      c.globalAlpha=ta;
+      c.strokeStyle='rgba(200,225,200,.6)';c.lineWidth=2;c.beginPath();c.moveTo(x0,ty);c.lineTo(x1,ty);c.stroke();
+      const mk=(x,label,col)=>{c.fillStyle='rgba('+col+',1)';c.beginPath();c.arc(x,ty,5,0,TAU);c.fill();txt(c,label,x,ty-16,11,'rgba('+col+',1)','center',900)};
+      mk(x0+8,'家畜化','190,215,255');mk(x1-8,'農耕','255,215,150');
+      const q=0.6+0.4*Math.sin(t*4);
+      txt(c,'どちら？',W/2,ty+22,14,'rgba(190,255,200,'+q+')','center',900);
+      c.globalAlpha=1;
+    }
+    const pill=(str,x,y,a,col,size)=>{if(a<=0)return;c.font='900 '+size+'px "Noto Sans JP",sans-serif';const w=c.measureText(str).width+16;
+      c.fillStyle='rgba(6,6,14,'+(0.8*a)+')';c.beginPath();c.roundRect(x-w/2,y-size*0.85,w,size*1.7,size*0.85);c.fill();
+      txt(c,str,x,y+0.5,size,'rgba('+col+','+a+')','center',900)};
+    const py0=Math.max(H*0.145,115);
+    pill('オオカミと犬のゲノム',W/2,py0,sm(t,.4,1.2)*(1-sm(t,4,4.5)),'215,230,245',12.5);
+    pill('選ばれた跡が36か所',W/2,py0,sm(t,4.6,5.3)*(1-sm(t,8,8.4)),'170,210,255',12.5);
+    pill('10個はデンプン・脂肪の遺伝子',W/2,py0,sm(t,8.5,9.2)*(1-sm(t,12,12.3)),'255,200,130',12.5);
+    pill('犬はデンプンを分解しやすい',W/2,py0,sm(t,12.4,13.1)*(1-sm(t,16,16.4)),'255,205,140',12.5);
+    pill('人のごはんに合わせた？',W/2,py0,sm(t,16.4,17.1)*(1-sm(t,20,20.4)),'255,215,170',12.5);
+    pill('いつ？ 反論あり',W/2,py0,sm(t,20.4,21.1),'190,255,200',12.5);
+    txt(c,'模式図',W-12,top+hh+10,10,'rgba(225,230,245,.8)','right');
+  }
+});
+
+window.SCENES=[S[71],S[70],S[69],S[68],S[67],S[66],S[65],S[64],S[63],S[62],S[61],S[60],S[59],S[58],S[57],S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
