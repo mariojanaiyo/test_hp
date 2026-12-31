@@ -6469,5 +6469,132 @@ S.push({
   }
 });
 
-window.SCENES=[S[71],S[70],S[69],S[68],S[67],S[66],S[65],S[64],S[63],S[62],S[61],S[60],S[59],S[58],S[57],S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+S.push({
+  id:'anole',pin:{t:12.4,text:'島ごとに別々！'},hook:['島を4回やり直すと、','同じ姿になる？'],tag:'島・トカゲ・収斂進化',dur:24,
+  title:'4つの島で、同じ姿のトカゲが生まれた？',
+  beats:[
+    {t:0,text:'カリブの<b>4つの島</b>に、アノール'},
+    {t:4.4,text:'<b>同じ6タイプ</b>が、島ごとにいる'},
+    {t:8.4,text:'<b>家系図</b>を調べてみた'},
+    {t:12.4,text:'同じタイプは<b>近い親戚じゃない</b>'},
+    {t:16.4,text:'タイプの変化は<b>17回以上</b>'},
+    {t:20.4,text:'進化は<b>くり返せる</b>？'}
+  ],
+  more:'Losos らは、キューバ・ヒスパニョーラ・ジャマイカ・プエルトリコの4つの島のアノールトカゲを調べました。樹冠の大型・草や低木・幹・幹から樹冠・幹から地面・小枝という6つの暮らし方(エコモルフ)のタイプが、ほぼどの島にもいます。ミトコンドリアDNAの家系図では、同じタイプどうしは、ほとんどの場合近い親戚ではなく、島ごとに別々に進化したと分かりました。タイプの間の乗りかえは少なくとも17回で、1回だけ生まれて広がったなら5回のはずなので、その考えは成り立ちません。著者らは、似た環境では歴史の偶然を超えて、よく似た結果になると述べています。',
+  caveat:'画面のトカゲ・島の形・家系図は模式図で、6タイプは全部の島にそろった形で描いています。実際はジャマイカとプエルトリコには、いないタイプがあります。島ごとの進化の順序や家系図の形はちがい、「似ているが、細部まで同じではない」結果です。同じタイプが同じ島で2回生まれたのはごくまれで、著者は先にすんでいる種との競争が理由と考えています。確認できたのは原著の本文PDF(Smithsonian リポジトリの写し)の取得ツールによる要約までです。追って、Mahler ら(2013, Science 341:292)は、体の形の進化の「地形」が4つの島で非常によく似ていたと報告しています(抄録の要旨のみ確認)。',
+  source:{short:'Losos et al. 1998, Science',cite:'Losos, J. B., Jackman, T. R., Larson, A., de Queiroz, K., & Rodríguez-Schettino, L. (1998). Contingency and determinism in replicated adaptive radiations of island lizards. Science, 279(5359), 2115–2118. / 関連: Mahler, D. L., Ingram, T., Revell, L. J., & Losos, J. B. (2013). Exceptional convergence on the macroevolutionary landscape in island lizard radiations. Science, 341(6143), 292–295.',query:'Contingency and determinism in replicated adaptive radiations of island lizards'},
+  init(W,H){const r=rng(7312);
+    const top=Math.max(H*0.175,132),hh=H*0.5;
+    const isl=[{n:'キューバ',cx:78,cy:.28,rx:62,ry:15},{n:'ヒスパニョーラ',cx:212,cy:.3,rx:40,ry:19},{n:'ジャマイカ',cx:112,cy:.74,rx:30,ry:10},{n:'プエルトリコ',cx:292,cy:.7,rx:30,ry:10}];
+    isl.forEach(o=>{o.liz=Array.from({length:6},(_,k)=>({k,a:r()*TAU,rr:.25+r()*.55,sp:.25+r()*.3,p:r()*6}))});
+    const cols=['255,209,102','123,216,143','255,138,92','255,111,181','155,140,255','95,211,255'];
+    const names=['樹冠','草','幹','幹〜樹冠','幹〜地面','小枝'];
+    return{top,hh,isl,cols,names}},
+  draw(c,t,W,H,s){
+    const {top,hh,isl,cols,names}=s;
+    vgrad(c,0,0,W,H,[[0,'#06101a'],[0.55,'#0a2230'],[1,'#040a10']]);
+    vgrad(c,0,top-6,W,hh+16,[[0,'rgba(40,110,140,.16)'],[1,'rgba(20,60,80,.28)']]);
+    const ih=hh*0.46;
+    // 島
+    isl.forEach((o,i)=>{
+      const a=sm(t,.2+i*.25,1+i*.25);if(a<=0.01)return;
+      const cx=o.cx,cy=top+hh*o.cy*0.7+6;
+      c.globalAlpha=a;
+      c.fillStyle='rgba(80,150,110,.38)';c.strokeStyle='rgba(150,225,170,.6)';c.lineWidth=1.3;
+      c.beginPath();c.ellipse(cx,cy,o.rx,o.ry,i===0?-.08:.1,0,TAU);c.fill();c.stroke();
+      const lab=sm(t,1.4+i*.2,2.2+i*.2);
+      txt(c,o.n,cx,cy+o.ry+9,9.5,'rgba(210,235,225,'+(0.95*lab*a)+')','center',900);
+      // トカゲ
+      const col=sm(t,4.4+i*.3,5.4+i*.3);
+      o.liz.forEach(l=>{
+        const wob=t*l.sp+l.p;
+        const lx=cx+Math.cos(l.a+wob*.3)*o.rx*l.rr*.9,ly=cy+Math.sin(l.a+wob*.3)*o.ry*l.rr*.9;
+        const rgb=col>0.5?cols[l.k]:'205,215,205';
+        const dir=Math.cos(l.a+wob*.3+Math.PI/2)>=0?1:-1;
+        c.save();c.translate(lx,ly);c.scale(dir,1);
+        c.fillStyle='rgba('+rgb+',.97)';c.strokeStyle='rgba('+rgb+',.97)';c.lineWidth=1.1;c.lineCap='round';
+        c.beginPath();c.ellipse(0,0,3.2,1.5,0,0,TAU);c.fill();
+        c.beginPath();c.arc(3.6,0,1.4,0,TAU);c.fill();
+        c.beginPath();c.moveTo(-3,0);c.quadraticCurveTo(-6,-1.6+Math.sin(t*3+l.p),-8.5,0);c.stroke();
+        c.restore();
+        if(col>0.5)glow(c,lx,ly,8,rgb,.22*col*a);
+      });
+      c.globalAlpha=1;
+    });
+    // 凡例(4.4〜)
+    const la=sm(t,5.2,6.2)*(1-sm(t,8.2,8.8));
+    if(la>0.01){
+      const ly=top+hh*0.62;
+      names.forEach((n,k)=>{
+        const x=W*(0.1+0.16*k)+6;
+        c.fillStyle='rgba('+cols[k]+','+la+')';c.beginPath();c.arc(x-12,ly,3.4,0,TAU);c.fill();
+        txt(c,n,x-6,ly,k>=3?8.5:9.5,'rgba(225,235,235,'+la+')','left',700);
+      });
+    }
+    // 家系図(8.4〜)
+    const ta=sm(t,8.4,9.4);
+    if(ta>0.01){
+      const ry=top+hh*0.64,by=top+hh*0.78,ty=top+hh*0.94;
+      const cxs=[54,138,222,306];
+      c.globalAlpha=ta;
+      c.strokeStyle='rgba(215,230,240,.65)';c.lineWidth=1.6;
+      c.beginPath();c.moveTo(cxs[0],ry);c.lineTo(cxs[3],ry);c.stroke();
+      c.beginPath();c.moveTo(W/2,ry);c.lineTo(W/2,ry-8);c.stroke();
+      const tips=[];
+      cxs.forEach((cx,i)=>{
+        c.beginPath();c.moveTo(cx,ry);c.lineTo(cx,by);c.stroke();
+        for(let k=0;k<6;k++){
+          const x=cx-30+k*12,y=ty;
+          c.strokeStyle='rgba(215,230,240,.55)';c.lineWidth=1.1;
+          c.beginPath();c.moveTo(cx,by);c.lineTo(x,y);c.stroke();
+          const e=sm(t,9.8+i*.25+k*.05,10.6+i*.25+k*.05);
+          const rgb=e>0.5?cols[k]:'200,210,215';
+          c.fillStyle='rgba('+rgb+',1)';c.beginPath();c.arc(x,y,3.2,0,TAU);c.fill();
+          if(e>0.5)glow(c,x,y,9,rgb,.35*ta);
+          tips.push({x,y,k,i});
+        }
+        txt(c,['キューバ','ヒスパニョーラ','ジャマイカ','プエルトリコ'][i],cx,ty+14,8.5,'rgba(190,215,215,.9)','center',700);
+      });
+      // 同じ色をむすぶ点線(12.4〜): 近い親戚じゃない
+      const da=sm(t,12.4,13.4)*(1-sm(t,19.6,20.4));
+      if(da>0.01){
+        c.setLineDash([3,3]);c.lineWidth=1;
+        for(let k=0;k<6;k++){
+          c.strokeStyle='rgba('+cols[k]+','+(0.75*da)+')';
+          c.beginPath();
+          const a0=tips.filter(p=>p.k===k);
+          a0.forEach((p,j)=>{j?c.lineTo(p.x,p.y-9-k*2):c.moveTo(p.x,p.y-9-k*2)});
+          c.stroke();
+        }
+        c.setLineDash([]);
+      }
+      // 17回(16.4〜)
+      const ca=sm(t,16.4,17.2)*(1-sm(t,19.6,20.4));
+      if(ca>0.01){
+        for(let n=0;n<17;n++){
+          const u=(t*0.9+n/17)%1;
+          const i=n%4;const cx=cxs[i];
+          const ox=cx+((n*37)%50)-25,oy=by+((n*13)%14);
+          const rr=3+u*10;
+          c.strokeStyle='rgba(255,230,140,'+(0.85*(1-u)*ca)+')';c.lineWidth=1.4;
+          c.beginPath();c.arc(ox,oy,rr,0,TAU);c.stroke();
+        }
+      }
+      c.globalAlpha=1;
+    }
+    const pill=(str,x,y,a,col,size)=>{if(a<=0)return;c.font='900 '+size+'px "Noto Sans JP",sans-serif';const w=c.measureText(str).width+16;
+      c.fillStyle='rgba(6,6,14,'+(0.8*a)+')';c.beginPath();c.roundRect(x-w/2,y-size*0.85,w,size*1.7,size*0.85);c.fill();
+      txt(c,str,x,y+0.5,size,'rgba('+col+','+a+')','center',900)};
+    const py0=Math.max(H*0.145,115);
+    pill('カリブの4つの島',W/2,py0,sm(t,.4,1.2)*(1-sm(t,4,4.5)),'215,235,245',12.5);
+    pill('同じ6タイプのトカゲ',W/2,py0,sm(t,4.6,5.3)*(1-sm(t,8,8.4)),'255,215,130',12.5);
+    pill('島ごとの家系図',W/2,py0,sm(t,8.5,9.2)*(1-sm(t,12,12.3)),'170,215,255',12.5);
+    pill('同じ色は、近い親戚じゃない',W/2,py0,sm(t,12.4,13.1)*(1-sm(t,16,16.4)),'255,210,150',12.5);
+    pill('タイプの変化は17回以上',W/2,py0,sm(t,16.4,17.1)*(1-sm(t,20,20.4)),'255,230,150',12.5);
+    pill('くり返せる？ 細部はちがう',W/2,py0,sm(t,20.4,21.1),'190,255,200',12.5);
+    txt(c,'模式図',W-12,top+hh+10,10,'rgba(225,230,245,.8)','right');
+  }
+});
+
+window.SCENES=[S[72],S[71],S[70],S[69],S[68],S[67],S[66],S[65],S[64],S[63],S[62],S[61],S[60],S[59],S[58],S[57],S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
