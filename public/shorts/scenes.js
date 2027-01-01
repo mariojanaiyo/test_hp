@@ -6596,5 +6596,117 @@ S.push({
   }
 });
 
-window.SCENES=[S[72],S[71],S[70],S[69],S[68],S[67],S[66],S[65],S[64],S[63],S[62],S[61],S[60],S[59],S[58],S[57],S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+S.push({
+  id:'taxi',pin:{t:12.4,text:'後ろが大きい！'},hook:['道を覚えた人の脳は、','形が変わる？'],tag:'脳・海馬・経験',dur:24,
+  title:'ロンドンのタクシー運転手は、海馬の後ろが大きい？',
+  beats:[
+    {t:0,text:'入り組んだ街を覚える<b>タクシー運転手</b>'},
+    {t:4.2,text:'運転手16人の脳を<b>MRI</b>で撮った'},
+    {t:8.4,text:'<b>海馬</b>を、対照の人と比べた'},
+    {t:12.4,text:'海馬の<b>後ろ側</b>が大きかった'},
+    {t:16.4,text:'運転歴が長いほど<b>後ろが大きい</b>'},
+    {t:20.4,text:'追跡で、<b>合格者</b>だけ増えた'}
+  ],
+  more:'Maguire らは、ロンドンの免許をもつタクシー運転手16人(男性・平均44歳・運転歴は平均14.3年)と、運転手でない男性50人の脳をMRIで比べました。海馬全体の大きさは両グループでほぼ同じでしたが、運転手は後ろ側(後部)の灰白質が両側で多く、前側は対照群のほうが大きめでした。右の後部は運転歴が長いほど大きい傾向もありました。著者は、海馬の後部が街の空間の記憶をたくわえ、必要に応じて変わるのだと考えています。のちの Woollett & Maguire (2011) は、訓練生79人を3〜4年追い、免許に合格した人だけ両側の後部海馬の灰白質が増えたと報告しています。',
+  caveat:'画面の脳・海馬・散布図・棒は模式図で、実際の値や形ではありません。2000年の研究は、ある時点で運転手と対照群を比べた観察で、運転歴との関係は相関です(前側の差は補正すると確かめられず、運転歴が極端に長い1人は相関から除外)。「経験が脳を変えた」と言い切れるのは追跡研究を合わせた場合ですが、これも小さな男性だけの研究で、もともと変わりやすい人が合格した可能性を著者も残しています。合格者は、図形の遅延再生では対照群より成績が低く、記憶のトレードオフかもしれないとも述べられています。細胞で何が起きたかは、MRIでは分かりません。',
+  source:{short:'Maguire et al. 2000, PNAS',cite:'Maguire, E. A., Gadian, D. G., Johnsrude, I. S., Good, C. D., Ashburner, J., Frackowiak, R. S. J., & Frith, C. D. (2000). Navigation-related structural change in the hippocampi of taxi drivers. Proceedings of the National Academy of Sciences, 97(8), 4398–4403. https://doi.org/10.1073/pnas.070039597 / 追跡: Woollett, K., & Maguire, E. A. (2011). Acquiring "the Knowledge" of London\'s layout drives structural brain changes. Current Biology, 21(24), 2109–2114.',query:'Navigation-related structural change in the hippocampi of taxi drivers'},
+  init(W,H){const r=rng(5521);
+    const top=Math.max(H*0.175,132),hh=H*0.5;
+    const nodes=Array.from({length:26},()=>({x:18+r()*(W-36),y:top+14+r()*(hh-40)}));
+    const edges=[];
+    nodes.forEach((a,i)=>{const d=nodes.map((b,j)=>({j,d:Math.hypot(a.x-b.x,a.y-b.y)})).filter(o=>o.j!==i).sort((p,q)=>p.d-q.d).slice(0,3);d.forEach(o=>{if(i<o.j||r()<.5)edges.push([i,o.j])})});
+    const route=[3,7,12,5,18,9,22,14].map(k=>k%nodes.length).map(k=>[nodes[k].x,nodes[k].y]);
+    const pts=Array.from({length:14},(_,i)=>{const u=i/13;return{x:u*0.92+0.04+(r()-.5)*.05,y:0.2+u*0.55+(r()-.5)*0.3}});
+    return{top,hh,nodes,edges,route,pts}},
+  draw(c,t,W,H,s){
+    const {top,hh,nodes,edges,route,pts}=s;
+    vgrad(c,0,0,W,H,[[0,'#0a0d1c'],[0.55,'#14122a'],[1,'#07060f']]);
+    const pill=(str,x,y,a,col,size)=>{if(a<=0)return;c.font='900 '+size+'px "Noto Sans JP",sans-serif';const w=c.measureText(str).width+16;
+      c.fillStyle='rgba(6,6,14,'+(0.8*a)+')';c.beginPath();c.roundRect(x-w/2,y-size*0.85,w,size*1.7,size*0.85);c.fill();
+      txt(c,str,x,y+0.5,size,'rgba('+col+','+a+')','center',900)};
+    const py0=Math.max(H*0.145,115);
+    // A: 街の道(0〜4.2)。以後は薄く
+    const ca=sm(t,.1,1)*(1-0.92*sm(t,4.2,5));
+    if(ca>0.01){
+      c.lineWidth=1;c.strokeStyle='rgba(150,170,230,'+(0.35*ca)+')';
+      edges.forEach(e=>{c.beginPath();c.moveTo(nodes[e[0]].x,nodes[e[0]].y);c.lineTo(nodes[e[1]].x,nodes[e[1]].y);c.stroke()});
+      nodes.forEach(n=>{c.fillStyle='rgba(190,205,255,'+(0.5*ca)+')';c.beginPath();c.arc(n.x,n.y,1.8,0,TAU);c.fill()});
+      const u=clamp((t-0.8)/3.2);
+      if(u>0){
+        c.strokeStyle='rgba(255,215,110,'+(0.85*ca)+')';c.lineWidth=2;c.beginPath();
+        const N=40;for(let i=0;i<=N*u;i++){const p=polyAt(route,i/N);i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])}c.stroke();
+        const q=polyAt(route,u);glow(c,q[0],q[1],16,'255,215,110',0.7*ca);c.fillStyle='rgba(255,240,180,'+ca+')';c.beginPath();c.arc(q[0],q[1],3.4,0,TAU);c.fill();
+      }
+    }
+    // B〜D: 脳と海馬の比較(4.2〜16.4)
+    const ba=sm(t,4.2,5.2)*(1-sm(t,16,16.6));
+    if(ba>0.01){
+      const g=sm(t,8.6,12.2);
+      const cy=top+hh*0.4;
+      const panels=[{cx:88,drv:true,lab:'運転手 16人'},{cx:272,drv:false,lab:'運転手でない人'}];
+      panels.forEach(p=>{
+        c.globalAlpha=ba;
+        c.strokeStyle='rgba(190,175,240,.55)';c.lineWidth=1.4;c.beginPath();c.ellipse(p.cx,cy,60,42,0,0,TAU);c.stroke();
+        c.strokeStyle='rgba(190,175,240,.25)';c.lineWidth=1;
+        c.beginPath();c.arc(p.cx-14,cy-16,14,3.4,5.6);c.stroke();c.beginPath();c.arc(p.cx+18,cy-14,12,3.6,5.9);c.stroke();c.beginPath();c.arc(p.cx+2,cy-24,10,3.5,5.7);c.stroke();
+        // 海馬
+        for(let i=0;i<=28;i++){
+          const u=i/28;const x=p.cx-36+u*72,y=cy+12-Math.sin(u*Math.PI)*12+(u>.6?(u-.6)*14:0);
+          const post=clamp(1-u/0.55),ant=clamp((u-0.45)/0.55);
+          const w=p.drv?6+g*(4.4*post-2.2*ant):6+g*(1.6*ant);
+          const col=lerpColor([90,230,210],[255,190,100],u);
+          c.fillStyle=col;c.globalAlpha=ba*0.95;c.beginPath();c.arc(x,y,w*0.5+0.5,0,TAU);c.fill();
+        }
+        c.globalAlpha=ba;
+        txt(c,p.lab,p.cx,cy+58,11,'rgba(225,230,245,'+ba+')','center',900);
+        txt(c,'後ろ',p.cx-36,cy+34,9,'rgba(110,235,215,'+(0.9*ba)+')','center',700);
+        txt(c,'前',p.cx+36,cy+34,9,'rgba(255,200,120,'+(0.9*ba)+')','center',700);
+        c.globalAlpha=1;
+      });
+      // 後部の光(12.4〜)
+      const pu=sm(t,12.4,13.2)*(1-sm(t,16,16.5));
+      if(pu>0.01){const q=0.6+0.4*Math.sin(t*5);glow(c,88-28,cy+10,34,'110,245,220',0.55*pu*q)}
+    }
+    // E: 運転歴と後部の大きさ(16.4〜20.4)
+    const ea=sm(t,16.4,17.2)*(1-sm(t,20,20.6));
+    if(ea>0.01){
+      const x0=46,x1=W-28,y0=top+hh-22,y1=top+18;
+      c.strokeStyle='rgba(200,210,240,'+(0.6*ea)+')';c.lineWidth=1.2;c.beginPath();c.moveTo(x0,y1);c.lineTo(x0,y0);c.lineTo(x1,y0);c.stroke();
+      txt(c,'運転歴 →',x1,y0+13,10,'rgba(225,230,245,'+ea+')','right',700);
+      txt(c,'右の後ろ側',x0-6,y1-8,10,'rgba(110,235,215,'+ea+')','left',700);
+      const n=Math.floor(pts.length*sm(t,17,19.4)+0.001);
+      pts.forEach((p,i)=>{if(i>=n)return;const x=mix(x0,x1,p.x),y=mix(y0,y1,p.y);
+        glow(c,x,y,9,'110,245,220',0.3*ea);c.fillStyle='rgba(150,255,235,'+ea+')';c.beginPath();c.arc(x,y,3,0,TAU);c.fill()});
+      const la=sm(t,19,19.8);
+      if(la>0){c.strokeStyle='rgba(255,215,110,'+(0.9*la*ea)+')';c.lineWidth=2;c.setLineDash([5,4]);c.beginPath();c.moveTo(x0+6,mix(y0,y1,0.22));c.lineTo(x1-4,mix(y0,y1,0.72));c.stroke();c.setLineDash([])}
+    }
+    // F: 追跡(20.4〜24)
+    const fa=sm(t,20.4,21.2);
+    if(fa>0.01){
+      const y0=top+hh-26,yh=hh*0.5;
+      const G=[{n:'合格',k:'39人',cx:70,up:.3,col:'110,245,220'},{n:'不合格',k:'20人',cx:180,up:0,col:'200,200,225'},{n:'対照',k:'31人',cx:290,up:0,col:'200,200,225'}];
+      const m=sm(t,21.6,23.2);
+      G.forEach(o=>{
+        const yA=y0-yh*0.42,yB=yA-yh*o.up*m;
+        c.strokeStyle='rgba('+o.col+','+(0.55*fa)+')';c.lineWidth=2;c.beginPath();c.moveTo(o.cx,yA);c.lineTo(o.cx,yB);c.stroke();
+        c.strokeStyle='rgba('+o.col+','+(0.8*fa)+')';c.beginPath();c.arc(o.cx,yA,5,0,TAU);c.stroke();
+        if(o.up>0)glow(c,o.cx,yB,22,o.col,0.6*fa*m);
+        c.fillStyle='rgba('+o.col+','+fa+')';c.beginPath();c.arc(o.cx,yB,5,0,TAU);c.fill();
+        txt(c,o.n+' '+o.k,o.cx,y0+14,11,'rgba(225,230,245,'+fa+')','center',900);
+      });
+      txt(c,'○ 始め → ● 3〜4年後',W/2,top+6,10,'rgba(225,230,245,'+(0.85*fa)+')','center',700);
+    }
+    pill('入り組んだ街の道',W/2,py0,sm(t,.4,1.2)*(1-sm(t,4,4.5)),'215,225,255',12.5);
+    pill('MRIで脳の形を見る',W/2,py0,sm(t,4.6,5.3)*(1-sm(t,8,8.4)),'200,185,255',12.5);
+    pill('海馬(場所の記憶)',W/2,py0,sm(t,8.5,9.2)*(1-sm(t,12,12.3)),'160,245,230',12.5);
+    pill('後ろ側だけ大きい',W/2,py0,sm(t,12.4,13.1)*(1-sm(t,14.2,14.6)),'130,250,225',12.5);
+    pill('海馬ぜんたいは同じ',W/2,py0,sm(t,14.6,15.2)*(1-sm(t,16,16.4)),'255,215,140',12.5);
+    pill('長いほど大きい(相関)',W/2,py0,sm(t,16.6,17.3)*(1-sm(t,20,20.4)),'255,225,150',12.5);
+    pill('訓練生79人を追跡',W/2,py0,sm(t,20.4,21.1)*(1-sm(t,22.6,23)),'215,225,255',12.5);
+    pill('経験で育つ？',W/2,py0,sm(t,23,23.5),'190,255,200',12.5);
+    txt(c,'模式図',W-12,top+hh+10,10,'rgba(225,230,245,.8)','right');
+  }
+});
+
+window.SCENES=[S[73],S[72],S[71],S[70],S[69],S[68],S[67],S[66],S[65],S[64],S[63],S[62],S[61],S[60],S[59],S[58],S[57],S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
