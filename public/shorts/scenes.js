@@ -6708,5 +6708,121 @@ S.push({
   }
 });
 
-window.SCENES=[S[73],S[72],S[71],S[70],S[69],S[68],S[67],S[66],S[65],S[64],S[63],S[62],S[61],S[60],S[59],S[58],S[57],S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
+S.push({
+  id:'epas1',pin:{t:12.4,text:'デニソワ人と同じ！'},hook:['高地で生きる遺伝子は、','別の人類の贈り物？'],tag:'進化・混血・高地',dur:24,
+  title:'チベット人の高地の遺伝子は、デニソワ人に近い？',
+  beats:[
+    {t:0,text:'空気のうすい<b>高地</b>で暮らす人びと'},
+    {t:4.2,text:'低酸素の遺伝子<b>EPAS1</b>を40人ずつ読んだ'},
+    {t:8.4,text:'チベット人の型は、<b>漢民族の40人には無かった</b>'},
+    {t:12.4,text:'絶滅した<b>デニソワ人</b>と同じ型だった'},
+    {t:16.4,text:'近いのは、現代人より<b>デニソワ人</b>'},
+    {t:20.4,text:'混血で受けついだ？ ほかの説明も<b>残る</b>'}
+  ],
+  more:'Huerta-Sánchez らは、低酸素への反応にかかわる遺伝子 EPAS1 のまわりを、チベット人40人と漢民族40人で詳しく読みました。EPAS1 は、すでにチベット人で強い自然選択を受けたと知られていた遺伝子です。チベット人に多い型の一部(5つの変異の並び)は、漢民族の40人には見つからず、絶滅した人類デニソワ人の型と同じでした。特に違いが大きい20か所のうち15か所がデニソワ人の型と一致し、型どうしの近さを調べると、チベット人の型は現代人のどの型よりデニソワ人の型に近いという結果でした。著者らは、ふつうの新しい突然変異よりも、デニソワ人か、その近い仲間からの混血(遺伝子の流入)でこの型が入ったと考えるのが合うと述べています。',
+  caveat:'画面の遺伝子の並び・ネットワークは模式図で、実際の塩基配列ではありません。論文は「デニソワ人そのもの」ではなく「デニソワ人に似た(Denisovan-like)」DNAと書き、ゲノム全体ではデニソワ人の混血の増えは明確に出ていません。推定には突然変異率などの仮定が入り、サンプルも小さいため、著者自身も、別の説明(未知の集団からの混血など)の余地を残しています。この論文は、この型が高地で有利に働く仕組みまでは測っていません。',
+  source:{short:'Huerta-Sánchez et al. 2014, Nature',cite:'Huerta-Sánchez, E., Jin, X., Asan, Bianba, Z., Peter, B. M., Vinckenbosch, N., … Nielsen, R. (2014). Altitude adaptation in Tibetans caused by introgression of Denisovan-like DNA. Nature, 512(7513), 194–197. https://doi.org/10.1038/nature13408',query:'Altitude adaptation in Tibetans caused by introgression of Denisovan-like DNA'},
+  init(W,H){const r=rng(7741);
+    const top=Math.max(H*0.175,132),hh=H*0.5;
+    const dust=Array.from({length:16},()=>({x:r()*W,y:top+r()*hh,v:4+r()*8,p:r()*6}));
+    const ridge=[[0,.78],[.12,.62],[.24,.7],[.38,.34],[.5,.18],[.62,.4],[.76,.3],[.88,.56],[1,.66]];
+    const hum=Array.from({length:8},(_,i)=>({x:34+(i%4)*26+(r()-.5)*8,y:0.3+Math.floor(i/4)*0.32+(r()-.5)*0.1}));
+    return{top,hh,dust,ridge,hum}},
+  draw(c,t,W,H,s){
+    const {top,hh,dust,ridge,hum}=s;
+    vgrad(c,0,0,W,H,[[0,'#0b1024'],[0.55,'#14122a'],[1,'#07060f']]);
+    const pill=(str,x,y,a,col,size)=>{if(a<=0)return;c.font='900 '+size+'px "Noto Sans JP",sans-serif';const w=c.measureText(str).width+16;
+      c.fillStyle='rgba(6,6,14,'+(0.8*a)+')';c.beginPath();c.roundRect(x-w/2,y-size*0.85,w,size*1.7,size*0.85);c.fill();
+      txt(c,str,x,y+0.5,size,'rgba('+col+','+a+')','center',900)};
+    const py0=Math.max(H*0.145,115);
+    const base=top+hh-8;
+    // A: 高い山とうすい空気(0〜4.2)
+    const ca=sm(t,.1,1)*(1-0.92*sm(t,4.2,5));
+    if(ca>0.01){
+      c.fillStyle='rgba(120,140,210,'+(0.22*ca)+')';c.beginPath();c.moveTo(0,base);
+      ridge.forEach(p=>c.lineTo(p[0]*W,top+p[1]*hh));c.lineTo(W,base);c.closePath();c.fill();
+      c.strokeStyle='rgba(190,205,255,'+(0.6*ca)+')';c.lineWidth=1.6;c.beginPath();
+      ridge.forEach((p,i)=>i?c.lineTo(p[0]*W,top+p[1]*hh):c.moveTo(p[0]*W,top+p[1]*hh));c.stroke();
+      dust.forEach(d=>{const y=top+((d.y-top-d.v*t)%hh+hh)%hh;c.fillStyle='rgba(200,215,255,'+(0.35*ca)+')';c.beginPath();c.arc(d.x+Math.sin(t+d.p)*6,y,1.3,0,TAU);c.fill()});
+    }
+    // B〜D: 遺伝子の型の比較(4.2〜16.4)
+    const ba=sm(t,4.2,5.2)*(1-sm(t,16,16.6));
+    if(ba>0.01){
+      const x0=100,x1=W-18,ys=[top+hh*0.2,top+hh*0.44,top+hh*0.68];
+      const rows=[{y:ys[0],lab:'漢民族 40人',t0:8.4,mine:false},{y:ys[1],lab:'チベット人 40人',t0:4.6,mine:true},{y:ys[2],lab:'デニソワ人',t0:12.4,mine:true}];
+      txt(c,'EPAS1 のまわり',(x0+x1)/2,top+2,10,'rgba(225,230,245,'+(0.8*ba)+')','center',700);
+      const dx=i=>x0+28+i*((x1-x0-56)/4);
+      rows.forEach((o,ri)=>{
+        const a=sm(t,o.t0,o.t0+0.8)*ba;if(a<=0.01)return;
+        txt(c,o.lab,10,o.y+4,11,'rgba(225,230,245,'+a+')','left',900);
+        c.strokeStyle='rgba(170,185,235,'+(0.5*a)+')';c.lineWidth=2;c.beginPath();c.moveTo(x0,o.y);c.lineTo(x1,o.y);c.stroke();
+        for(let i=0;i<5;i++){
+          const x=dx(i);
+          if(o.mine){
+            const den=ri===2;const col=den?'255,170,90':'255,215,110';
+            glow(c,x,o.y,13,col,0.45*a);c.fillStyle='rgba('+col+','+a+')';c.beginPath();c.arc(x,o.y,5,0,TAU);c.fill();
+          }else{
+            c.strokeStyle='rgba(170,180,210,'+(0.75*a)+')';c.lineWidth=1.4;c.beginPath();c.arc(x,o.y,4.6,0,TAU);c.stroke();
+          }
+        }
+      });
+      // 一致の線(12.4〜)
+      const la=sm(t,12.6,13.6)*ba;
+      if(la>0.01){
+        for(let i=0;i<5;i++){
+          const x=dx(i);c.strokeStyle='rgba(255,200,110,'+(0.8*la)+')';c.lineWidth=1.6;c.setLineDash([3,3]);
+          c.beginPath();c.moveTo(x,ys[1]+7);c.lineTo(x,ys[2]-7);c.stroke();c.setLineDash([]);
+        }
+        const q=0.7+0.3*Math.sin(t*5);glow(c,(x0+x1)/2,ys[1]+(ys[2]-ys[1])/2,60,'255,190,100',0.3*la*q);
+        txt(c,'5つの変異の並びが同じ',(x0+x1)/2,ys[2]+26,11,'rgba(255,225,160,'+la+')','center',900);
+      }
+      if(t>=8.4){const na=sm(t,9.4,10.2)*ba;txt(c,'漢民族には無かった',x1,ys[0]-14,10,'rgba(200,210,235,'+na+')','right',700)}
+    }
+    // E: 型の近さ(16.4〜20.4)
+    const ea=sm(t,16.4,17.2)*(1-sm(t,20,20.6));
+    if(ea>0.01){
+      const cy=top+hh*0.45;const tib={x:212,y:cy},den={x:306,y:cy};
+      hum.forEach(h=>{const x=h.x,y=top+h.y*hh+hh*0.1;
+        c.strokeStyle='rgba(150,165,205,'+(0.35*ea)+')';c.lineWidth=1;c.beginPath();c.moveTo(x,y);c.lineTo(x+12,cy);c.stroke();
+        c.fillStyle='rgba(175,185,215,'+(0.85*ea)+')';c.beginPath();c.arc(x,y,3.2,0,TAU);c.fill()});
+      txt(c,'現代人の型',76,top+hh*0.1-6,10,'rgba(200,210,235,'+ea+')','center',700);
+      c.strokeStyle='rgba(150,165,205,'+(0.6*ea)+')';c.lineWidth=1.6;c.setLineDash([5,4]);c.beginPath();c.moveTo(110,cy);c.lineTo(tib.x-8,cy);c.stroke();c.setLineDash([]);
+      txt(c,'遠い',160,cy-9,10,'rgba(200,210,235,'+ea+')','center',700);
+      const u=sm(t,17.4,18.6);
+      c.strokeStyle='rgba(255,200,110,'+(0.95*ea)+')';c.lineWidth=2.4;c.beginPath();c.moveTo(tib.x+8,cy);c.lineTo(tib.x+8+(den.x-tib.x-16)*u,cy);c.stroke();
+      glow(c,tib.x,cy,22,'255,215,110',0.55*ea);c.fillStyle='rgba(255,225,130,'+ea+')';c.beginPath();c.arc(tib.x,cy,6,0,TAU);c.fill();
+      glow(c,den.x,cy,26,'255,170,90',0.55*ea*u);c.fillStyle='rgba(255,180,100,'+ea+')';c.beginPath();c.arc(den.x,cy,6,0,TAU);c.fill();
+      txt(c,'チベット人',tib.x,cy+24,10,'rgba(255,230,160,'+ea+')','center',900);
+      txt(c,'デニソワ人',den.x,cy+24,10,'rgba(255,200,140,'+ea+')','center',900);
+      txt(c,'近い',(tib.x+den.x)/2,cy-10,10,'rgba(255,225,160,'+(ea*u)+')','center',900);
+      const ka=sm(t,18.8,19.6)*ea;
+      txt(c,'目立って違う20か所のうち 15か所が一致',W/2,cy+hh*0.36,11,'rgba(255,235,190,'+ka+')','center',900);
+    }
+    // F: 混血?(20.4〜24)
+    const fa=sm(t,20.4,21.2);
+    if(fa>0.01){
+      const cy=top+hh*0.42;const den={x:80,y:cy},tib={x:280,y:cy};
+      const m=sm(t,21,22.6);
+      glow(c,den.x,cy,26,'255,170,90',0.5*fa);c.fillStyle='rgba(255,180,100,'+fa+')';c.beginPath();c.arc(den.x,cy,7,0,TAU);c.fill();
+      glow(c,tib.x,cy,26,'255,215,110',0.5*fa);c.fillStyle='rgba(255,225,130,'+fa+')';c.beginPath();c.arc(tib.x,cy,7,0,TAU);c.fill();
+      txt(c,'デニソワ人',den.x,cy+26,11,'rgba(255,205,150,'+fa+')','center',900);
+      txt(c,'チベット人',tib.x,cy+26,11,'rgba(255,230,160,'+fa+')','center',900);
+      c.strokeStyle='rgba(255,210,130,'+(0.9*fa)+')';c.lineWidth=2.2;c.setLineDash([6,5]);c.beginPath();c.moveTo(den.x+12,cy);c.lineTo(den.x+12+(tib.x-den.x-24)*m,cy);c.stroke();c.setLineDash([]);
+      for(let i=0;i<5;i++){const v=(t*0.35+i/5)%1;if(m<0.95)break;const x=mix(den.x+14,tib.x-14,v);glow(c,x,cy,8,'255,215,130',0.6*fa);}
+      txt(c,'?',(den.x+tib.x)/2,cy-12,22,'rgba(255,240,190,'+(fa*m)+')','center',900);
+      const oa=sm(t,22.4,23.2);
+      txt(c,'ほかの説明も、まだ残る',W/2,cy+hh*0.36,12,'rgba(225,230,245,'+oa+')','center',900);
+    }
+    pill('空気のうすい高地',W/2,py0,sm(t,.4,1.2)*(1-sm(t,4,4.5)),'215,225,255',12.5);
+    pill('EPAS1(低酸素の遺伝子)',W/2,py0,sm(t,4.6,5.3)*(1-sm(t,8,8.4)),'255,225,150',12.5);
+    pill('漢民族と比べる',W/2,py0,sm(t,8.5,9.2)*(1-sm(t,12,12.3)),'200,210,240',12.5);
+    pill('絶滅した人類と同じ型',W/2,py0,sm(t,12.4,13.1)*(1-sm(t,16,16.4)),'255,200,130',12.5);
+    pill('型の近さ(ネットワーク)',W/2,py0,sm(t,16.6,17.3)*(1-sm(t,20,20.4)),'255,225,150',12.5);
+    pill('混血で入った?',W/2,py0,sm(t,20.4,21.1)*(1-sm(t,22.6,23)),'255,215,140',12.5);
+    pill('仮説。決着ではない',W/2,py0,sm(t,23,23.5),'190,255,200',12.5);
+    txt(c,'模式図',W-12,top+hh+10,10,'rgba(225,230,245,.8)','right');
+  }
+});
+
+window.SCENES=[S[74],S[73],S[72],S[71],S[70],S[69],S[68],S[67],S[66],S[65],S[64],S[63],S[62],S[61],S[60],S[59],S[58],S[57],S[56],S[55],S[54],S[53],S[52],S[51],S[50],S[49],S[48],S[47],S[46],S[45],S[44],S[43],S[42],S[41],S[40],S[39],S[38],S[37],S[36],S[35],S[34],S[33],S[32],S[31],S[30],S[29],S[28],S[27],S[26],S[25],S[24],S[23],S[22],S[21],S[20],S[19],S[18],S[17],S[16],S[15],S[14],S[13],S[12],S[10],S[0],S[1],S[2],S[3],S[4],S[5],S[6],S[7],S[8],S[11],S[9]];
 })();
